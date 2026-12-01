@@ -38,6 +38,10 @@ abstract final class MemberScope {
   static const analytics = 'analytics';
   static const analyticsRead = 'analytics.read';
 
+  /// Team pay: staff, pay rules, balances, payouts.
+  static const team = 'team';
+  static const teamRead = 'team.read';
+
   static const wildcard = '*';
 
   static const List<String> all = [
@@ -64,6 +68,8 @@ abstract final class MemberScope {
     financeRead,
     analytics,
     analyticsRead,
+    team,
+    teamRead,
     wildcard,
   ];
 }

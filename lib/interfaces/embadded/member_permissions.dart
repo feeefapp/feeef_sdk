@@ -83,7 +83,13 @@ enum StorePermission {
   analyticsSales(MemberScope.analytics, _editorViewer),
 
   /// Other members' performance (team tables, member breakdowns).
-  analyticsTeam(MemberScope.analytics, _editorOnly);
+  analyticsTeam(MemberScope.analytics, _editorOnly),
+
+  /// Team pay: everyone's balances, statements and pay rules.
+  teamRead(MemberScope.teamRead, _editorOnly),
+
+  /// Staff, plans, rules, bonuses, deductions and payouts.
+  teamWrite(MemberScope.team, _editorOnly);
 
   const StorePermission(this.scope, this.roles);
 

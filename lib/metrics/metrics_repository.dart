@@ -147,6 +147,7 @@ class MetricsRange {
     required this.compare,
     this.previousFrom,
     this.previousTo,
+    this.settling = false,
   });
 
   factory MetricsRange.fromJson(Map<String, dynamic> j) {
@@ -157,6 +158,7 @@ class MetricsRange {
       compare: j['compare'] as String? ?? 'none',
       previousFrom: prev?['from'] as String?,
       previousTo: prev?['to'] as String?,
+      settling: j['settling'] == true,
     );
   }
 
@@ -165,6 +167,10 @@ class MetricsRange {
   final String compare;
   final String? previousFrom;
   final String? previousTo;
+
+  /// The range ends within ~2 weeks: cohort rates (delivery, end-to-end) are
+  /// still moving while parcels arrive.
+  final bool settling;
 }
 
 class MetricsResult {
@@ -280,10 +286,24 @@ class MetricsNow {
       byStatus.where((s) => s.phase == phase).fold(0, (a, s) => a + s.count);
 }
 
+/// One person on the overview team table. [key] is the user id credited
+/// (whoever confirmed the order, any role).
 class TeamRow extends MetricsRow {
-  const TeamRow({required super.key, required super.values, this.name});
+  const TeamRow({
+    required super.key,
+    required super.values,
+    this.name,
+    this.owner = false,
+    this.member = true,
+  });
 
   final String? name;
+
+  /// The store owner.
+  final bool owner;
+
+  /// Still in `store.members` (false for the owner and people who left).
+  final bool member;
 }
 
 /// `GET /stores/:id/overview`.
@@ -353,6 +373,8 @@ class StoreOverview {
                   key: _map(r)['key'] as String? ?? '',
                   values: MetricsRow.fromJson(_map(r)).values,
                   name: _map(r)['name'] as String?,
+                  owner: _map(r)['owner'] == true,
+                  member: _map(r)['member'] != false,
                 ),
             ],
     );

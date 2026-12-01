@@ -43,6 +43,7 @@ import 'package:feeef/products/product_repository.dart';
 import 'package:feeef/realtime/realtime.dart';
 import 'package:feeef/reviews/reviews_repository.dart';
 import 'package:feeef/metrics/metrics_repository.dart';
+import 'package:feeef/team/team_repository.dart';
 import 'package:feeef/messaging/messaging_repository.dart';
 import 'package:feeef/states/state_repository.dart';
 import 'package:feeef/promos/promo_repository.dart';
@@ -170,6 +171,9 @@ class Feeef {
   /// Analytics v2: overview, live counts and the metrics query API.
   late final MetricsRepository metrics;
 
+  /// Team pay: staff, pay plans, balances, payouts, statements.
+  late final TeamRepository team;
+
   /// Feeef Cloud wallet: balance, top-ups, manager review of manual top-ups.
   late final CloudWalletRepository cloudWallet;
 
@@ -223,6 +227,7 @@ class Feeef {
     ai = imageGenerations;
     analytics = Analytics(client: client);
     metrics = MetricsRepository(client: client);
+    team = TeamRepository(client: client);
     stores = StoreRepository(client: client);
     orders = OrderRepository(client: client);
     ordersV1 = OrdersV1Api(client: client);

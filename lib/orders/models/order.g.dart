@@ -61,6 +61,10 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   storeId: json['storeId'] as String,
   source: json['source'] as String?,
   confirmerId: json['confirmerId'] as String?,
+  confirmedById: json['confirmedById'] as String?,
+  confirmedAt: json['confirmedAt'] == null
+      ? null
+      : DateTime.parse(json['confirmedAt'] as String),
   status:
       $enumDecodeNullable(_$OrderStatusEnumMap, json['status']) ??
       OrderStatus.pending,
@@ -123,6 +127,8 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'storeId': instance.storeId,
   'source': instance.source,
   'confirmerId': instance.confirmerId,
+  'confirmedById': instance.confirmedById,
+  'confirmedAt': instance.confirmedAt?.toIso8601String(),
   'status': _$OrderStatusEnumMap[instance.status]!,
   'paymentStatus': _$PaymentStatusEnumMap[instance.paymentStatus]!,
   'deliveryStatus': _$DeliveryStatusEnumMap[instance.deliveryStatus]!,

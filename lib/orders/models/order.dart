@@ -95,6 +95,10 @@ abstract class Order extends OrderEntity
     String? source,
     String? confirmerId,
 
+    /// Who confirmed the order (any role) and when; set by the server, read-only.
+    String? confirmedById,
+    DateTime? confirmedAt,
+
     /// Legacy, still sent by the API until the 2027-01-15 hard cut. Read the
     /// rooms fields ([room], [kind], [statusId], [closeAs]) instead.
     @Deprecated('Use room / kind / statusId / closeAs')

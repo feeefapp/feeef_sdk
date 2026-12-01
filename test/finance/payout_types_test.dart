@@ -2,53 +2,24 @@ import 'package:feeef/finance/models/finance_models.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('Feeef payout types', () {
-    test('confermer defaults to agent; editors/owners to salary', () {
-      expect(inferPayoutTypeFromMemberRole('confermer'), 'agent');
-      expect(inferPayoutTypeFromMemberRole('editor'), 'salary');
-      expect(inferPayoutTypeFromMemberRole('owner'), 'salary');
-      expect(inferPayoutTypeFromMemberRole(null), 'salary');
-    });
-
-    test('legacy marketer is remapped; explicit agent is kept for editors', () {
-      expect(
-        normalizeCreatePayoutType(
-          'marketer',
-          memberRole: 'confermer',
-          hasPayeeUser: true,
-        ),
-        'agent',
-      );
-      expect(
-        normalizeCreatePayoutType(
-          'marketer',
-          memberRole: 'editor',
-          hasPayeeUser: true,
-        ),
-        'salary',
-      );
-      expect(
-        normalizeCreatePayoutType(
-          'agent',
-          memberRole: 'editor',
-          hasPayeeUser: true,
-        ),
-        'agent',
-      );
-      expect(normalizeCreatePayoutType(null, hasPayeeUser: false), 'provider');
-    });
-
-    test('payee json infers defaultPayoutType from confermer role', () {
-      final payee = FinancePayee.fromJson({
-        'id': 'u1',
-        'userId': 'u1',
-        'name': 'Sara',
-        'role': 'confermer',
+  group('payout types', () {
+    test('team payouts point at their Team profile', () {
+      final p = FinancePayout.fromJson({
+        'id': 'po1',
+        'projectId': 'p1',
+        'payoutType': 'team',
+        'beneficiaryName': 'Sara',
+        'amountDue': 1500,
+        'amountPaid': 1500,
+        'amountRemaining': 0,
+        'teamStaffId': 'st1',
       });
-      expect(payee.defaultPayoutType, 'agent');
-      expect(isTeamPayoutType('agent'), isTrue);
-      expect(isTeamPayoutType('marketer'), isTrue);
+      expect(p.isTeam, isTrue);
+      expect(p.teamStaffId, 'st1');
+      expect(isTeamPayoutType('team'), isTrue);
+      expect(isTeamPayoutType('provider'), isFalse);
       expect(isOtherPayoutType('provider'), isTrue);
+      expect(isOtherPayoutType('misc_charges'), isTrue);
       expect(kTeamPayoutTypeFilter, 'team');
       expect(kOtherPayoutTypeFilter, 'other');
     });

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.0
+
+- Recurring expenses: `ff.finance.recurring` (`RecurringRepository`): `list` (with owed / paid-ahead totals), `get` (dues and payments), `create`, `update`, `end`, `delete`, `pay` (wallet, idempotency key; more than owed is paid ahead), `undoPayment`, and `toPay` (`ToPay`: suppliers + recurring + team).
+- Team: `setSalary` / `endSalary` and `TeamStaff.salary` (`TeamSalary`): a salary is a recurring item whose dues post to the person's balance. `updateStaff(userId:)` links an account to a profile.
+- Breaking: `TeamTrigger.monthly` is gone (salaries are recurring items). Finance pays the team only through Team: `listPayees`, `listPayoutDues`, `FinancePayee`, `createPayout(payeeUserId:)` and the agent/salary payout helpers are removed; `FinancePayout.teamStaffId` / `isTeam` mark a Team payment (`payoutType` `team`). Charges are one-off: `FinanceCharge.frequency`, `createCharge(frequency:)` and `chargeAccrual` are removed.
+
 ## 1.8.0
 
 - Team pay: `ff.team` (`TeamRepository`): staff (`list`, `staff`, `createStaff`, `updateStaff`, `assignPlan`), pay plans and rules (`plans`, `createPlan`, `renamePlan`, `archivePlan`, `addRule`, `endRule`; `TeamRuleInput.fixed/percent`, `TeamTrigger`), money (`addEntry` bonus/deduction/adjustment, `pay` with an optional finance wallet, `reverse`), `ledger`, monthly `statement` and `me` (your own pay). A negative `TeamStaff.balance` is an advance.

@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:feeef/finance/recurring.dart';
 
 /// Team pay (feeef.all docs/team-pay/PLAN.md): `ff.team`.
 ///
@@ -82,6 +83,38 @@ class TeamRepository {
       ),
     ),
   );
+
+  /// Sets [staffId]'s salary: a recurring item in Finance whose dues post to their balance
+  /// on each pay day ([startsOn] is the first). A new schedule ends the current one the day
+  /// before; the same schedule changes the amount or end date.
+  Future<TeamStaff> setSalary(
+    String storeId,
+    String staffId, {
+    required num amount,
+    required RecurringFrequency frequency,
+    required String startsOn,
+    int every = 1,
+    String? endsOn,
+  }) async => TeamStaff.fromJson(
+    _m(
+      await client.put(
+        '${_base(storeId)}/staff/$staffId/salary',
+        data: {
+          'amount': amount,
+          'frequency': frequency.name,
+          'every': every,
+          'startsOn': startsOn,
+          'endsOn': endsOn,
+        },
+      ),
+    ),
+  );
+
+  /// Ends [staffId]'s salary today; what was due stays owed.
+  Future<TeamStaff> endSalary(String storeId, String staffId) async =>
+      TeamStaff.fromJson(
+        _m(await client.delete('${_base(storeId)}/staff/$staffId/salary')),
+      );
 
   /// Puts [staffId] on [planId] from now (null = no plan).
   Future<TeamStaff> assignPlan(
@@ -262,13 +295,11 @@ TeamJob _job(Object? v) =>
 
 /// What a rule pays on.
 enum TeamTrigger {
-  monthly,
   orderConfirmed,
   orderDelivered,
   orderReturned;
 
   String get wire => switch (this) {
-    monthly => 'monthly',
     orderConfirmed => 'order_confirmed',
     orderDelivered => 'order_delivered',
     orderReturned => 'order_returned',
@@ -397,6 +428,7 @@ class TeamStaff {
     this.monthEarned = 0,
     this.monthByType = const {},
     this.rules = const [],
+    this.salary,
   });
 
   factory TeamStaff.fromJson(Map<String, dynamic> j) {
@@ -424,6 +456,9 @@ class TeamStaff {
         for (final e in _map(month['byType']).entries) e.key: _n(e.value),
       },
       rules: [for (final r in _list(j['rules'])) TeamRule.fromJson(_map(r))],
+      salary: j['salary'] is Map
+          ? TeamSalary.fromJson(_map(j['salary']))
+          : null,
     );
   }
 
@@ -452,6 +487,42 @@ class TeamStaff {
 
   /// Rules in force: the plan's and the person's own (detail call only).
   final List<TeamRule> rules;
+
+  /// Their salary schedule, if any (a recurring item in Finance).
+  final TeamSalary? salary;
+}
+
+/// A salary: [amount] every [every] × [frequency] from [startsOn] (the first pay day).
+class TeamSalary {
+  const TeamSalary({
+    required this.recurringId,
+    required this.amount,
+    required this.frequency,
+    required this.startsOn,
+    this.every = 1,
+    this.endsOn,
+    this.nextDueOn,
+  });
+
+  factory TeamSalary.fromJson(Map<String, dynamic> j) => TeamSalary(
+    recurringId: '${j['recurringId']}',
+    amount: _n(j['amount']),
+    frequency: RecurringFrequency.parse(j['frequency']),
+    every: (j['every'] as num?)?.toInt() ?? 1,
+    startsOn: '${j['startsOn'] ?? ''}',
+    endsOn: j['endsOn'] as String?,
+    nextDueOn: j['nextDueOn'] as String?,
+  );
+
+  final String recurringId;
+  final num amount;
+  final RecurringFrequency frequency;
+  final int every;
+  final String startsOn;
+  final String? endsOn;
+
+  /// Next pay day not reached yet (null once it has ended).
+  final String? nextDueOn;
 }
 
 class TeamList {

@@ -1,3 +1,4 @@
+import 'package:feeef/finance/recurring.dart';
 import 'package:dio/dio.dart';
 import 'package:feeef/core/batch_models.dart';
 import 'package:feeef/core/list_response.dart';
@@ -130,7 +131,11 @@ class FinanceRepository {
   late final JournalEntryResourceRepository journalEntries;
   late final FinanceTransferResourceRepository transfers;
 
+  /// Recurring expenses and what is to pay (`ff.finance.recurring`).
+  late final RecurringRepository recurring;
+
   FinanceRepository({required this.client}) {
+    recurring = RecurringRepository(client: client);
     suppliers = SupplierResourceRepository(client: client);
     purchaseOrders = PurchaseOrderResourceRepository(client: client);
     purchaseReceipts = PurchaseReceiptResourceRepository(client: client);
@@ -312,7 +317,6 @@ class FinanceRepository {
     double? amountDue,
     double? amountPaid,
     String? financialAccountId,
-    String? payeeUserId,
     String? note,
   }) async {
     final response = await client.post(
@@ -327,7 +331,6 @@ class FinanceRepository {
           'financialAccountId': financialAccountId,
           'walletId': financialAccountId,
         },
-        if (payeeUserId != null) 'payeeUserId': payeeUserId,
         if (note != null) 'note': note,
       },
     );
@@ -360,65 +363,11 @@ class FinanceRepository {
     });
   }
 
-  Future<List<FinancePayee>> listPayees({required String projectId}) async {
-    final response = await client.get(
-      '/finance/payouts/payees',
-      queryParameters: {'projectId': projectId},
-    );
-    final map = response.data is Map
-        ? Map<String, dynamic>.from(response.data as Map)
-        : <String, dynamic>{};
-    final rows = map['data'] is List ? map['data'] as List : const [];
-    return rows
-        .whereType<Map>()
-        .map((e) => FinancePayee.fromJson(Map<String, dynamic>.from(e)))
-        .toList();
-  }
-
   Future<void> deletePayout({
     required String projectId,
     required String id,
   }) async {
     await client.delete('/finance/payouts/$id', data: {'projectId': projectId});
-  }
-
-  /// Remaining due for a payee (Opencod `/payouts/dues`).
-  Future<({double amountDue, double amountPaid, double remaining})>
-  listPayoutDues({
-    required String projectId,
-    String? payeeUserId,
-    String? beneficiaryName,
-  }) async {
-    final response = await client.get(
-      '/finance/payouts/dues',
-      queryParameters: {
-        'projectId': projectId,
-        if (payeeUserId != null) ...{
-          'payeeUserId': payeeUserId,
-          'userId': payeeUserId,
-        },
-        if (beneficiaryName != null) 'beneficiaryName': beneficiaryName,
-      },
-    );
-    final map = response.data is Map
-        ? Map<String, dynamic>.from(response.data as Map)
-        : <String, dynamic>{};
-    final data = map['data'] is Map
-        ? Map<String, dynamic>.from(map['data'] as Map)
-        : map;
-    double asMoney(dynamic a, dynamic b) {
-      if (a is num) return a.toDouble();
-      final parsed = double.tryParse('$a');
-      if (parsed != null) return parsed;
-      if (b is num) return b.toDouble();
-      return double.tryParse('$b') ?? 0;
-    }
-
-    return (
-      amountDue: asMoney(data['amountDue'], data['owedThisPeriod']),
-      amountPaid: asMoney(data['amountPaid'], data['alreadyPaid']),
-      remaining: asMoney(data['remaining'], data['stillOwed']),
-    );
   }
 
   Future<FinancePayout> settlePayout({
@@ -453,7 +402,6 @@ class FinanceRepository {
     required double amount,
     required String chargeType,
     String? category,
-    String? frequency,
     String? financialAccountId,
     String? note,
   }) async {
@@ -465,7 +413,6 @@ class FinanceRepository {
         'amount': amount,
         'chargeType': chargeType,
         if (category != null) 'category': category,
-        if (frequency != null) 'frequency': frequency,
         if (financialAccountId != null) ...{
           'financialAccountId': financialAccountId,
           'walletId': financialAccountId,
@@ -507,23 +454,6 @@ class FinanceRepository {
     required String id,
   }) async {
     await client.delete('/finance/charges/$id', data: {'projectId': projectId});
-  }
-
-  /// Opencod expenses accrual badge for the recurring tab.
-  Future<double> chargeAccrual({required String projectId}) async {
-    final response = await client.get(
-      '/finance/charges/accrual',
-      queryParameters: {'projectId': projectId},
-    );
-    final map = response.data is Map
-        ? Map<String, dynamic>.from(response.data as Map)
-        : <String, dynamic>{};
-    final data = map['data'] is Map
-        ? Map<String, dynamic>.from(map['data'] as Map)
-        : map;
-    final raw = data['accruedThisMonth'] ?? map['accruedThisMonth'] ?? 0;
-    if (raw is num) return raw.toDouble();
-    return double.tryParse(raw.toString()) ?? 0;
   }
 
   Future<CashPosition> cashPosition({required String projectId}) async {

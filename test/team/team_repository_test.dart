@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:feeef/finance/recurring.dart';
 import 'package:feeef/team/team_repository.dart';
 import 'package:test/test.dart';
 
@@ -7,11 +8,10 @@ void main() {
   test(
     'rules go out with the API trigger names, negative only for returns',
     () {
-      expect(const TeamRuleInput.fixed(TeamTrigger.monthly, 30000).toJson(), {
-        'trigger': 'monthly',
-        'amountType': 'fixed',
-        'amount': 30000,
-      });
+      expect(
+        const TeamRuleInput.fixed(TeamTrigger.orderConfirmed, 50).toJson(),
+        {'trigger': 'order_confirmed', 'amountType': 'fixed', 'amount': 50},
+      );
       expect(
         const TeamRuleInput.percent(
           TeamTrigger.orderDelivered,
@@ -55,6 +55,15 @@ void main() {
         'earned': 1200,
         'byType': {'commission': 1200, 'payout': -3500},
       },
+      'salary': {
+        'recurringId': 'rc1',
+        'amount': 30000,
+        'frequency': 'monthly',
+        'every': 1,
+        'startsOn': '2026-12-01',
+        'endsOn': null,
+        'nextDueOn': '2027-01-01',
+      },
       'rules': [
         {
           'id': 'r1',
@@ -76,6 +85,9 @@ void main() {
     expect(s.rules.single.trigger, TeamTrigger.orderReturned);
     expect(s.rules.single.amount, -50);
     expect(TeamJob.values.map((j) => j.name), contains('packer'));
+    expect(s.salary?.amount, 30000);
+    expect(s.salary?.frequency, RecurringFrequency.monthly);
+    expect(s.salary?.nextDueOn, '2027-01-01');
   });
 
   test('pay posts amount, wallet and key; list sums what is owed', () async {

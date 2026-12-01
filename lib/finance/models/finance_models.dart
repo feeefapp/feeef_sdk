@@ -2448,7 +2448,8 @@ class FinanceCourierPayment {
       );
 }
 
-/// Team / supplier payout (`POST /finance/payouts`).
+/// Money paid to a person: a Team payment (`team`, made from the Team pages) or a provider
+/// (`POST /finance/payouts`).
 class FinancePayout {
   final String id;
   final String projectId;
@@ -2458,7 +2459,9 @@ class FinancePayout {
   final double amountPaid;
   final double amountRemaining;
   final String? financialAccountId;
-  final String? payeeUserId;
+
+  /// The Team profile paid (`team` payouts).
+  final String? teamStaffId;
   final String? note;
   final DateTime? occurredAt;
 
@@ -2471,10 +2474,12 @@ class FinancePayout {
     required this.amountPaid,
     required this.amountRemaining,
     this.financialAccountId,
-    this.payeeUserId,
+    this.teamStaffId,
     this.note,
     this.occurredAt,
   });
+
+  bool get isTeam => payoutType == 'team';
 
   factory FinancePayout.fromJson(Map<String, dynamic> json) => FinancePayout(
     id: json['id']?.toString() ?? '',
@@ -2487,7 +2492,7 @@ class FinancePayout {
     amountRemaining: _toDouble(json['amountRemaining']),
     financialAccountId: (json['financialAccountId'] ?? json['walletId'])
         ?.toString(),
-    payeeUserId: json['payeeUserId']?.toString(),
+    teamStaffId: json['teamStaffId']?.toString(),
     note: json['note']?.toString(),
     occurredAt: json['occurredAt'] != null
         ? _parseFinanceDate(json['occurredAt'])
@@ -2495,37 +2500,18 @@ class FinancePayout {
   );
 }
 
-/// Feeef team payouts: confirmers (`agent`) and editors/owners (`salary`).
-/// Legacy Opencod `marketer` rows still list with the team filter.
+/// Team payments (made from the Team pages).
 const kTeamPayoutTypeFilter = 'team';
 
 /// External beneficiaries (`provider` + `misc_charges`).
 const kOtherPayoutTypeFilter = 'other';
 
-/// Default ledger type from a payee `role` (`owner` / `editor` / `confermer`).
-String inferPayoutTypeFromMemberRole(String? role) =>
-    role == 'confermer' ? 'agent' : 'salary';
-
-/// Persistable create type: never write `marketer`.
-String normalizeCreatePayoutType(
-  String? requested, {
-  String? memberRole,
-  bool hasPayeeUser = false,
-}) {
-  final inferred = inferPayoutTypeFromMemberRole(memberRole);
-  if (requested == null || requested.isEmpty || requested == 'marketer') {
-    return hasPayeeUser ? inferred : 'provider';
-  }
-  return requested;
-}
-
-bool isTeamPayoutType(String type) =>
-    type == 'agent' || type == 'salary' || type == 'marketer';
+bool isTeamPayoutType(String type) => type == 'team';
 
 bool isOtherPayoutType(String type) =>
     type == 'provider' || type == 'misc_charges';
 
-/// Operating charge catalog row (`POST /finance/charges`).
+/// One-off operating charge (`POST /finance/charges`). Repeated expenses: [RecurringItem].
 class FinanceCharge {
   final String id;
   final String projectId;
@@ -2533,7 +2519,6 @@ class FinanceCharge {
   final double amount;
   final String chargeType;
   final String? category;
-  final String? frequency;
   final String? financialAccountId;
   final bool walletLedgerApplied;
   final String? note;
@@ -2546,7 +2531,6 @@ class FinanceCharge {
     required this.amount,
     required this.chargeType,
     this.category,
-    this.frequency,
     this.financialAccountId,
     this.walletLedgerApplied = false,
     this.note,
@@ -2560,7 +2544,6 @@ class FinanceCharge {
     amount: _toDouble(json['amount']),
     chargeType: (json['chargeType'] ?? json['type'] ?? 'normal').toString(),
     category: json['category']?.toString(),
-    frequency: json['frequency']?.toString(),
     financialAccountId: (json['financialAccountId'] ?? json['walletId'])
         ?.toString(),
     walletLedgerApplied: json['walletLedgerApplied'] == true,
@@ -2571,31 +2554,3 @@ class FinanceCharge {
   );
 }
 
-/// Roster row from `GET /finance/payouts/payees`.
-class FinancePayee {
-  final String id;
-  final String userId;
-  final String name;
-  final String? role;
-
-  /// Suggested ledger type from [role] (`agent` for confermers, else `salary`).
-  final String? defaultPayoutType;
-
-  const FinancePayee({
-    required this.id,
-    required this.userId,
-    required this.name,
-    this.role,
-    this.defaultPayoutType,
-  });
-
-  factory FinancePayee.fromJson(Map<String, dynamic> json) => FinancePayee(
-    id: json['id']?.toString() ?? '',
-    userId: (json['userId'] ?? json['id'])?.toString() ?? '',
-    name: json['name']?.toString() ?? '',
-    role: json['role']?.toString(),
-    defaultPayoutType:
-        json['defaultPayoutType']?.toString() ??
-        inferPayoutTypeFromMemberRole(json['role']?.toString()),
-  );
-}

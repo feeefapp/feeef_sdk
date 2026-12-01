@@ -804,11 +804,11 @@ void main() {
     expect(box.props.keys, containsAll(['direction', 'phoneDirection', 'columns', 'phoneColumns', 'gap', 'phoneGap', 'align', 'justify', 'padding', 'maxWidth']));
     expect((box.props['phoneColumns'] as Map)['default'], 1);
     expect(coreBlock('core/order-form')!.slots, {'main': 'Fields'});
-    expect(coreBlock('core/order-form')!.props.keys, containsAll(['title', 'gap', 'padding', 'border', 'borderColor', 'radius', 'background', 'maxWidth']));
+    expect(coreBlock('core/order-form')!.props.keys, containsAll(['title', 'gap', 'padding', 'borderWidth', 'borderStyle', 'borderColor', 'radius', 'background', 'maxWidth']));
     expect(coreBlock('core/order-location'), isNull);
     expect((coreBlock('core/order-country')!.props['hidden'] as Map)['default'], true);
     expect((coreBlock('core/order-state')!.props['sort'] as Map)['enum'], ['code', 'name']);
-    expect((coreBlock('core/order-gps')!.props['style'] as Map)['enum'], ['icon', 'button']);
+    expect((coreBlock('core/order-gps')!.props['style'] as Map)['enum'], ['button', 'icon', 'row']);
     expect(coreBlock('core/order-name')!.category, 'Order form');
   });
 }

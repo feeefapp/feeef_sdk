@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0
+
+- Team pay: `ff.team` (`TeamRepository`): staff (`list`, `staff`, `createStaff`, `updateStaff`, `assignPlan`), pay plans and rules (`plans`, `createPlan`, `renamePlan`, `archivePlan`, `addRule`, `endRule`; `TeamRuleInput.fixed/percent`, `TeamTrigger`), money (`addEntry` bonus/deduction/adjustment, `pay` with an optional finance wallet, `reverse`), `ledger`, monthly `statement` and `me` (your own pay). A negative `TeamStaff.balance` is an advance.
+- `MemberScope.team` / `teamRead`, `StorePermission.teamRead` / `teamWrite`.
+- Overview: `MetricsRange.settling`; `TeamRow.owner` / `member`.
+
 ## 1.7.3
 
 - `LabImageApi.generate(fields:)`: extra form fields for the Lab image request (Lab Brand sends `brand`, so the server applies Brandstudio's art-direction contract).

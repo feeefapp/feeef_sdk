@@ -65,6 +65,7 @@ class TeamRepository {
     String? startedOn,
     String? endedOn,
     bool? archived,
+    String? userId,
   }) async => TeamStaff.fromJson(
     _m(
       await client.put(
@@ -76,6 +77,7 @@ class TeamRepository {
           'startedOn': ?startedOn,
           'endedOn': ?endedOn,
           if (archived != null) 'status': archived ? 'archived' : 'active',
+          'userId': ?userId,
         },
       ),
     ),

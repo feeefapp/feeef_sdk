@@ -104,7 +104,7 @@ class TeamRepository {
           'frequency': frequency.name,
           'every': every,
           'startsOn': startsOn,
-          'endsOn': endsOn,
+          'endsOn': ?endsOn,
         },
       ),
     ),

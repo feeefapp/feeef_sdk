@@ -3,7 +3,7 @@ import 'package:dio/dio.dart';
 /// Recurring expenses (feeef.all docs/team-pay/PLAN.md D15): `ff.finance.recurring`.
 ///
 /// Rent, internet, a salary… [RecurringItem.amount] every [RecurringItem.every] ×
-/// [RecurringItem.frequency] from [RecurringItem.startsOn] (the first due date). Each due date
+/// [RecurringItem.frequency] (daily, weekly, monthly, yearly) from [RecurringItem.startsOn] (the first due date). Each due date
 /// adds to what is owed; payments from a wallet bring it down (below zero is paid ahead). A
 /// salary ([RecurringItem.teamStaffId]) is set and paid from Team; its dues post to the
 /// person's Team balance, so it lists here with [RecurringItem.owed] 0.
@@ -172,6 +172,7 @@ class RecurringRepository {
 }
 
 enum RecurringFrequency {
+  daily,
   weekly,
   monthly,
   yearly;
@@ -231,6 +232,8 @@ class RecurringItem {
     this.dueTotal = 0,
     this.paidTotal = 0,
     this.owed = 0,
+    this.unpaidSince,
+    this.unpaidCount = 0,
     this.dues = const [],
     this.payments = const [],
   });
@@ -253,6 +256,8 @@ class RecurringItem {
     dueTotal: _n(j['dueTotal']),
     paidTotal: _n(j['paidTotal']),
     owed: _n(j['owed']),
+    unpaidSince: j['unpaidSince'] as String?,
+    unpaidCount: _n(j['unpaidCount']).toInt(),
     dues: [
       for (final d in (j['dues'] as List? ?? const []))
         RecurringDue.fromJson(Map<String, dynamic>.from(d as Map)),
@@ -287,6 +292,10 @@ class RecurringItem {
   /// Owed now; negative = paid ahead. 0 for a salary (see the person's Team balance).
   final num owed;
 
+  /// Oldest due not paid yet (payments cover the oldest first), and how many are unpaid.
+  final String? unpaidSince;
+  final int unpaidCount;
+
   /// Detail call only.
   final List<RecurringDue> dues;
   final List<RecurringPayment> payments;
@@ -299,17 +308,22 @@ class RecurringDue {
     required this.id,
     required this.dueOn,
     required this.amount,
+    this.paid,
   });
 
   factory RecurringDue.fromJson(Map<String, dynamic> j) => RecurringDue(
     id: '${j['id']}',
     dueOn: '${j['dueOn']}',
     amount: _n(j['amount']),
+    paid: j['paid'] as bool?,
   );
 
   final String id;
   final String dueOn;
   final num amount;
+
+  /// Covered by payments (oldest first); null for a salary (paid from Team).
+  final bool? paid;
 }
 
 class RecurringPayment {

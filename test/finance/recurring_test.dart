@@ -18,6 +18,11 @@ void main() {
       'dueTotal': 20000,
       'paidTotal': 25000,
       'owed': -5000,
+      'unpaidSince': null,
+      'unpaidCount': 0,
+      'dues': [
+        {'id': 'd1', 'dueOn': '2026-12-05', 'amount': 20000, 'paid': true},
+      ],
       'payments': [
         {'id': 'p1', 'amount': 25000, 'paidAt': '2026-12-06T10:00:00Z'},
       ],
@@ -77,6 +82,9 @@ void main() {
     });
     expect(paid.owed, -5000, reason: 'paid ahead');
     expect(paid.payments.single.amount, 25000);
+    expect(paid.dues.single.paid, isTrue);
+    expect(paid.unpaidCount, 0);
+    expect(RecurringFrequency.parse('daily'), RecurringFrequency.daily);
     final list = await r.list('p1');
     expect(list.ahead, 5000);
     expect(list.items.single.isSalary, isFalse);

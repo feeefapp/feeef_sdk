@@ -228,6 +228,7 @@ class LabHttp {
         options: Options(
           method: method,
           responseType: ResponseType.stream,
+          receiveTimeout: const Duration(minutes: 20),
           validateStatus: (_) => true,
           headers: {
             'Accept': 'text/event-stream',

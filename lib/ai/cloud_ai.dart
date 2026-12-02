@@ -305,6 +305,7 @@ class CloudAiApi {
       cancelToken: cancelToken,
       options: Options(
         responseType: ResponseType.stream,
+        receiveTimeout: const Duration(minutes: 20),
         headers: {'Idempotency-Key': idempotencyKey},
       ),
     );

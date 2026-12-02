@@ -205,7 +205,16 @@ class Feeef {
   static final Feeef _instance = Feeef._();
   static Feeef get instance => _instance;
   Feeef._() {
-    client = Dio(BaseOptions(baseUrl: 'http://localhost:3333/api/v1'));
+    // Without timeouts a stalled mobile connection hangs a request forever (the stores page
+    // stayed on its loading state and retries were skipped). Calls that legitimately run longer
+    // set their own receiveTimeout.
+    client = Dio(
+      BaseOptions(
+        baseUrl: 'http://localhost:3333/api/v1',
+        connectTimeout: const Duration(seconds: 15),
+        receiveTimeout: const Duration(seconds: 90),
+      ),
+    );
     // Decode JSON off the UI isolate on VM targets (Dio 5+). Skipped on web:
     // BackgroundTransformer spawns a real isolate and fails with
     // IsolateSpawnException in Flutter web / dart2js.

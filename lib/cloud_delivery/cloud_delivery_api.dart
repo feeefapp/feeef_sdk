@@ -689,6 +689,141 @@ class CloudQuotesResult {
   }
 }
 
+/// A courier account in a [CloudSendPlan].
+class CloudSendPlanAccount {
+  const CloudSendPlanAccount({
+    required this.id,
+    required this.name,
+    this.courierId = '',
+    this.provider = '',
+  });
+
+  final String id;
+  final String name;
+  final String courierId;
+  final String provider;
+
+  factory CloudSendPlanAccount.fromJson(Map<String, dynamic> json) =>
+      CloudSendPlanAccount(
+        id: _cloudString(json['id']),
+        name: _cloudString(json['name'], _cloudString(json['id'])),
+        courierId: _cloudString(json['courierId']),
+        provider: _cloudString(json['provider']),
+      );
+}
+
+/// One order in a [CloudSendPlan]: the courier it is assigned to, if any.
+class CloudSendPlanOrder {
+  const CloudSendPlanOrder({
+    required this.orderId,
+    this.destination,
+    this.accountId,
+    this.source,
+    this.mixed = const [],
+    this.unlinkedAccountId,
+  });
+
+  final String orderId;
+
+  /// Key into [CloudSendPlan.destinations]; null without a wilaya.
+  final String? destination;
+
+  /// Linked account this order is assigned to; null when none applies.
+  final String? accountId;
+
+  /// `order` (checkout parcels) | `product` | `store`.
+  final String? source;
+
+  /// Linked accounts the order's products split across (pick one).
+  final List<String> mixed;
+
+  /// Assigned account that is no longer linked to the store.
+  final String? unlinkedAccountId;
+
+  factory CloudSendPlanOrder.fromJson(Map<String, dynamic> json) =>
+      CloudSendPlanOrder(
+        orderId: _cloudString(json['orderId']),
+        destination: _cloudStringOrNull(json['destination']),
+        accountId: _cloudStringOrNull(json['accountId']),
+        source: _cloudStringOrNull(json['source']),
+        mixed: [
+          for (final id in (json['mixed'] as List? ?? const []))
+            if (id != null && id.toString().isNotEmpty) id.toString(),
+        ],
+        unlinkedAccountId: _cloudStringOrNull(json['unlinkedAccountId']),
+      );
+}
+
+/// Every linked account's quote for one destination of a [CloudSendPlan].
+class CloudSendPlanDestination {
+  const CloudSendPlanDestination({
+    required this.key,
+    required this.state,
+    this.city,
+    this.deliveryType = 'home',
+    this.quotes = const [],
+    this.error,
+  });
+
+  final String key;
+  final String state;
+  final String? city;
+  final String deliveryType;
+  final List<CloudQuote> quotes;
+  final String? error;
+
+  factory CloudSendPlanDestination.fromJson(Map<String, dynamic> json) {
+    final raw = json['quotes'] as List? ?? const [];
+    return CloudSendPlanDestination(
+      key: _cloudString(json['key']),
+      state: _cloudString(json['state']),
+      city: _cloudStringOrNull(json['city']),
+      deliveryType: _cloudString(json['deliveryType'], 'home'),
+      quotes: [
+        for (var i = 0; i < raw.length; i++)
+          if (raw[i] is Map)
+            CloudQuote.fromJson(
+              Map<String, dynamic>.from(raw[i] as Map),
+              index: i,
+            ),
+      ],
+      error: _cloudStringOrNull(json['error']),
+    );
+  }
+}
+
+/// `POST /stores/:id/orders/cloud-parcels/plan`: assigned couriers and quotes in one call.
+class CloudSendPlan {
+  const CloudSendPlan({
+    this.accounts = const [],
+    this.orders = const [],
+    this.destinations = const {},
+  });
+
+  final List<CloudSendPlanAccount> accounts;
+  final List<CloudSendPlanOrder> orders;
+
+  /// By [CloudSendPlanDestination.key].
+  final Map<String, CloudSendPlanDestination> destinations;
+
+  factory CloudSendPlan.fromJson(dynamic data) {
+    if (data is! Map) return const CloudSendPlan();
+    List<Map<String, dynamic>> maps(Object? raw) => [
+      for (final row in (raw as List? ?? const []))
+        if (row is Map) Map<String, dynamic>.from(row),
+    ];
+    final destinations = maps(data['destinations'])
+        .map(CloudSendPlanDestination.fromJson);
+    return CloudSendPlan(
+      accounts: maps(data['accounts'])
+          .map(CloudSendPlanAccount.fromJson)
+          .toList(),
+      orders: maps(data['orders']).map(CloudSendPlanOrder.fromJson).toList(),
+      destinations: {for (final d in destinations) d.key: d},
+    );
+  }
+}
+
 /// One row from batch `POST …/carrier-accounts/fees/resolve`.
 class CloudFeeResolveRow {
   const CloudFeeResolveRow({
@@ -1382,7 +1517,22 @@ class CloudDeliveryApi {
     return _unwrapMap(res);
   }
 
-  /// Ships many orders. Without [carrierAccountId] each order uses its
+  /// Plans a send for [orderIds] (at most 500): each order's assigned courier
+  /// and every linked account's quote per destination, in one call.
+  Future<CloudSendPlan> planSend(
+    String storeId, {
+    required List<String> orderIds,
+  }) async {
+    final res = await client.post(
+      '/stores/$storeId/orders/cloud-parcels/plan',
+      options: Options(receiveTimeout: const Duration(minutes: 2)),
+      data: {'orderIds': orderIds},
+    );
+    return CloudSendPlan.fromJson(res.data['data']);
+  }
+
+  /// Ships many orders. An item's own `carrierAccountId` wins over
+  /// [carrierAccountId]. Without either, each order uses its
   /// products' default courier account; mixed orders come back in `failed`
   /// with code [kMixedCourierAccountsCode] and `details.accounts`.
   Future<Map<String, dynamic>> shipOrders(

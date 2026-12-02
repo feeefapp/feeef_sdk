@@ -271,6 +271,23 @@ class LabChatApi {
   );
   Future<LabJson> executeStudio(String runId, String inputId) async =>
       labMap(await _json('runs/$runId/studio', body: {'input_id': inputId}));
+
+  /// Answers a pending `app_*` tool of the run: what the app did ([output], a small JSON object)
+  /// or why it could not ([error], one line). The server relays only these two.
+  Future<LabJson> answerApp(
+    String runId,
+    String inputId, {
+    LabJson? output,
+    String? error,
+  }) async => labMap(
+    await _json(
+      'runs/$runId/app',
+      body: {
+        'input_id': inputId,
+        if (error != null) 'error': error else 'output': output ?? const {},
+      },
+    ),
+  );
   Future<LabJson> studioStatus({
     required String kind,
     required String projectId,

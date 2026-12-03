@@ -1,3 +1,5 @@
+import 'package:feeef/core/request_cancel.dart';
+
 import 'dart:async';
 import 'dart:developer' as developer;
 
@@ -134,7 +136,11 @@ mixin ModelListMixin<T extends Model> on ModelRepository<T> {
       _modelListStreamController.stream;
 
   final _modelListCancelToken = CancelToken();
-  CancelToken get modelListCancelToken => _modelListCancelToken;
+
+  /// The token every `list` call passes. Inside a [RequestCancelScope] it is the scope's token
+  /// (so a controller can cancel a superseded or abandoned load); otherwise the repository's own.
+  CancelToken get modelListCancelToken =>
+      RequestCancelScope.current ?? _modelListCancelToken;
 
   Future<ListResponse<T>> list({
     int? page,

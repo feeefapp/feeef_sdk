@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 
 import 'package:feeef/ai/ai_repository.dart';
 import 'package:feeef/ai/workflow_intents.dart';
+import 'package:feeef/core/request_cancel.dart';
 import 'package:feeef/ai/brand_studios_repository.dart';
 import 'package:feeef/ai/post_studios_repository.dart';
 import 'package:feeef/ai/ui_studios_repository.dart';
@@ -227,6 +228,8 @@ class Feeef {
     if (!Platforms.isWeb) {
       client.options.headers['X-Requested-With'] = 'XMLHttpRequest';
     }
+
+    client.interceptors.add(ZoneCancelInterceptor());
 
     actions = Actions(client: client);
     imageGenerations = ImageGenerationsRepository(client: client);

@@ -45,7 +45,9 @@ class LabSendInput {
   final ({String name, String? args})? template;
   final ({String name, String? args})? skill;
 
-  /// Media kinds the client can render (`image`, `voice`).
+  /// What the client can do with this turn: media kinds it can render (`image`, `voice`, `motion`,
+  /// `brand`), `app` (it runs the host app's screen tools) and `talk` (the merchant is speaking and
+  /// a voice reads a short version of the reply, so the reply starts with words that can be said).
   final List<String>? capabilities;
   final String? captchaToken;
 
@@ -302,6 +304,26 @@ class LabChatApi {
       labMap(await _json('runs/$runId/cancel', method: 'POST'));
   Future<LabJson> steer(String runId, String text) async =>
       labMap(await _json('runs/$runId/steer', body: {'text': text}));
+
+  /// Talk (docs/lab-voice.md): the short line to say aloud for a long or structured [answer],
+  /// written by a small model for the merchant's [question] in [locale] (`ar`, `fr`, `en`).
+  /// `null` means "say the answer's plain words yourself": a spent usage window, a limit, no model
+  /// or any error on the server.
+  Future<String?> talkLine(
+    String conversationId, {
+    required String question,
+    required String answer,
+    required String locale,
+  }) async {
+    final r = labMap(
+      await _json(
+        'conversations/$conversationId/talk',
+        body: {'question': question, 'answer': answer, 'locale': locale},
+      ),
+    );
+    final line = r['line'];
+    return line is String && line.trim().isNotEmpty ? line.trim() : null;
+  }
 
   Stream<LabChatEvent> _chunks(Stream<LabSseFrame> frames) async* {
     await for (final f in frames) {

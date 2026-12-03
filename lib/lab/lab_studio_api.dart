@@ -245,7 +245,14 @@ class LabVoiceApi {
     String? method,
     Object? body,
     Map<String, dynamic>? query,
-  }) => _http.json<T>(_p(path), method: method, body: body, query: query);
+    String? key,
+  }) => _http.json<T>(
+    _p(path),
+    method: method,
+    body: body,
+    query: query,
+    key: key,
+  );
 
   /// `{tier, account, usage, jobs, …}`.
   Future<LabJson> state() async => labMap(await _json('state'));
@@ -303,9 +310,12 @@ class LabVoiceApi {
     await _json('projects/$projectId/takes/$takeId/share', method: 'POST'),
   );
 
-  /// Live dictation: one-use ticket for the realtime transcription socket.
-  Future<LabJson> liveSession(LabJson body) async =>
-      labMap(await _json('ai/live-sessions', body: body));
+  /// Live dictation: one-use ticket for the realtime transcription socket. The server refuses a
+  /// start without an `Idempotency-Key` and keeps the session under it, so every start takes a
+  /// fresh [key] (the web does the same); pass one only to repeat the very same start.
+  Future<LabJson> liveSession(LabJson body, {String? key}) async => labMap(
+    await _json('ai/live-sessions', body: body, key: key ?? labRequestId()),
+  );
   Future<void> finishLiveSession(String id, [LabJson body = const {}]) =>
       _json('ai/live-sessions/$id/finish', body: body);
 

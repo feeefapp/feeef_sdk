@@ -21,7 +21,12 @@ class ConfigRepository {
     }
 
     try {
-      final response = await client.get('/configs');
+      // The splash waits on this call: a stalled network must fail fast, not hold it for the
+      // client's general 90 s receive limit.
+      final response = await client.get(
+        '/configs',
+        options: Options(receiveTimeout: const Duration(seconds: 20)),
+      );
       _cachedConfig = AppConfig.fromJson(response.data);
       final domain = _cachedConfig!.storefrontDomain;
       if (domain != null && domain.isNotEmpty) storefrontDomain = domain;

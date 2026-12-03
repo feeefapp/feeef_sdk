@@ -132,6 +132,15 @@ class CloudAiWorkflowIntents extends QueuedInterceptor {
     final key = response.requestOptions.extra['feeefAiIntentKey'];
     final active = response.requestOptions.extra['feeefAiActiveSlot'];
     final digest = response.requestOptions.extra['feeefAiFingerprint'];
+    // Everything below is AI workflow bookkeeping. A plain API response (an orders page, the
+    // stores list) used to be re-encoded to JSON in full here, on the UI isolate and inside this
+    // queued interceptor, only to be thrown away: tens of milliseconds per large response.
+    if (slot is! String &&
+        active is! String &&
+        !response.requestOptions.uri.path.contains('/ai/')) {
+      handler.next(response);
+      return;
+    }
     final body = jsonEncode(response.data);
     final data = response.data is Map ? response.data as Map : const {};
     final status =

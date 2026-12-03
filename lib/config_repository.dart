@@ -15,6 +15,15 @@ class ConfigRepository {
 
   ConfigRepository({required this.client});
 
+  /// The splash waits on `/configs`: at most 20 s, or less when the client is set tighter.
+  Duration get _startupLimit {
+    const limit = Duration(seconds: 20);
+    final general = client.options.receiveTimeout;
+    return (general == null || general == Duration.zero || general > limit)
+        ? limit
+        : general;
+  }
+
   Future<AppConfig> fetch() async {
     if (_cachedConfig != null) {
       return _cachedConfig!;
@@ -25,7 +34,7 @@ class ConfigRepository {
       // client's general 90 s receive limit.
       final response = await client.get(
         '/configs',
-        options: Options(receiveTimeout: const Duration(seconds: 20)),
+        options: Options(receiveTimeout: _startupLimit),
       );
       _cachedConfig = AppConfig.fromJson(response.data);
       final domain = _cachedConfig!.storefrontDomain;

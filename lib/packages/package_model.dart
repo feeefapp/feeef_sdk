@@ -98,6 +98,30 @@ const Map<String, Object?> _color = {
   'default': '',
 };
 
+Map<String, Object?> _text(String title, {int max = 200, String description = '', String? ui}) => {
+  'type': 'string',
+  'title': title,
+  if (description.isNotEmpty) 'description': description,
+  'ui': ?ui,
+  'maxLength': max,
+  'default': '',
+};
+Map<String, Object?> _int(String title, int max, {String description = ''}) => {
+  'type': 'integer',
+  'title': title,
+  if (description.isNotEmpty) 'description': description,
+  'minimum': 0,
+  'maximum': max,
+  'default': 0,
+};
+const _aspects = ['auto', '1:1', '4:5', '3:4', '4:3', '16:9', '9:16', '21:9'];
+final Map<String, Object?> _hosts = _text(
+  'Other script hosts',
+  max: 500,
+  description:
+      'Page scope only: https origins the code loads more scripts or frames from, separated by spaces (https://widget.example.com).',
+);
+
 /// Mirror of `@feeef/engine` CORE_COMPONENTS (blocks contract: ids, titles, props, slots).
 final coreBlocks = <CoreBlock>[
   CoreBlock(
@@ -303,6 +327,84 @@ final coreBlocks = <CoreBlock>[
     icon: 'shopping-cart',
     category: 'Order form',
   ),
+  CoreBlock(
+    'image',
+    'Image',
+    icon: 'image',
+    category: 'Media',
+    props: {
+      'src': _text('Image', max: 2000, ui: 'image'),
+      'alt': _text('Description', description: 'What the image shows, for screen readers and search engines.'),
+      'width': _int('Width', 2400, description: '0 fills the column.'),
+      'aspect': _choice('Shape', _aspects, 'auto'),
+      'fit': _choice('Fit', const ['cover', 'contain'], 'cover'),
+      'radius': _slider('Corner radius', 0, 48, 0),
+      'align': _choice('Align', const ['start', 'center', 'end'], 'center'),
+      'href': _text('Link', max: 2000, ui: 'link'),
+      'eager': const {
+        'type': 'boolean',
+        'title': 'Load first',
+        'description': 'For the first image at the top of the page.',
+        'default': false,
+      },
+    },
+  ),
+  CoreBlock(
+    'video',
+    'Video',
+    icon: 'video',
+    category: 'Media',
+    props: {
+      'src': _text('Video', max: 2000, description: 'An .mp4 or .webm file, or a YouTube link.'),
+      'poster': _text('Poster', max: 2000, ui: 'image', description: 'Shown before it plays. YouTube videos default to their own.'),
+      'title': _text('Title', description: 'Read by screen readers.'),
+      'playback': _choice('Playback', const ['controls', 'muted-loop'], 'controls'),
+      'aspect': _choice('Shape', _aspects, 'auto'),
+      'radius': _slider('Corner radius', 0, 48, 0),
+      'maxWidth': _int('Max width', 4000, description: '0 fills the column.'),
+    },
+  ),
+  CoreBlock(
+    'audio',
+    'Audio',
+    icon: 'music-note',
+    category: 'Media',
+    props: {
+      'src': _text('Audio', max: 2000, description: 'An .mp3, .m4a, .ogg or .wav file.'),
+      'title': _text('Title', description: 'Shown above the player.'),
+      'maxWidth': _int('Max width', 4000, description: '0 fills the column.'),
+    },
+  ),
+  CoreBlock(
+    'html',
+    'HTML',
+    icon: 'code',
+    category: 'Code',
+    props: {
+      'html': _text('HTML', max: 50000, ui: 'textarea'),
+      'scope': _choice('Runs in', const ['frame', 'page'], 'frame'),
+      'height': _int('Height', 4000, description: 'Frame only. 0 fits the content.'),
+      'hosts': _hosts,
+    },
+  ),
+  CoreBlock(
+    'javascript',
+    'JavaScript',
+    icon: 'brackets-curly',
+    category: 'Code',
+    props: {
+      'code': _text('JavaScript', max: 50000, ui: 'textarea'),
+      'hosts': _hosts,
+    },
+  ),
+  CoreBlock(
+    'css',
+    'CSS',
+    icon: 'paint-brush',
+    category: 'Code',
+    props: {'css': _text('CSS', max: 50000, ui: 'textarea')},
+  ),
+  const CoreBlock('feeef-credit', 'Protected by feeef', icon: 'shield-check', category: 'Store'),
 ];
 
 CoreBlock? coreBlock(String use) {

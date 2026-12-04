@@ -811,4 +811,18 @@ void main() {
     expect((coreBlock('core/order-gps')!.props['style'] as Map)['enum'], ['button', 'icon', 'row']);
     expect(coreBlock('core/order-name')!.category, 'Order form');
   });
+  test('the core catalog offers the media and code blocks', () {
+    expect(coreBlock('core/image')!.props.keys, containsAll(['src', 'alt', 'width', 'aspect', 'fit', 'radius', 'align', 'href', 'eager']));
+    expect((coreBlock('core/image')!.props['src'] as Map)['ui'], 'image');
+    expect((coreBlock('core/image')!.props['href'] as Map)['ui'], 'link');
+    expect(coreBlock('core/video')!.category, 'Media');
+    expect(coreBlock('core/audio')!.props.keys, containsAll(['src', 'title', 'maxWidth']));
+    expect((coreBlock('core/html')!.props['scope'] as Map)['enum'], ['frame', 'page']);
+    expect((coreBlock('core/html')!.props['html'] as Map)['ui'], 'textarea');
+    expect(coreBlock('core/javascript')!.props.keys, containsAll(['code', 'hosts']));
+    expect(coreBlock('core/css')!.props.keys, ['css']);
+    expect(coreBlock('core/feeef-credit'), isNotNull);
+    final info = ComponentInfo.fromCore(coreBlock('core/html')!);
+    expect(info.propsDefault['scope'], 'frame');
+  });
 }

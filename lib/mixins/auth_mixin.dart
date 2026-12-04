@@ -536,7 +536,8 @@ mixin ModelAuthMixin<T extends Model> on ModelRepository<T> {
     try {
       await client.post(
         '/$table/auth/reset-password',
-        queryParameters: {'email': email},
+        // Body, not query string: keeps the address out of access logs.
+        data: {'email': email},
       );
     } on DioException catch (e) {
       if (e.response?.statusCode != null &&

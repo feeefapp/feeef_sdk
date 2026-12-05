@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 
 import 'package:feeef/ai/ai_repository.dart';
 import 'package:feeef/ai/workflow_intents.dart';
+import 'package:feeef/core/public_sign_in.dart';
 import 'package:feeef/core/request_cancel.dart';
 import 'package:feeef/ai/brand_studios_repository.dart';
 import 'package:feeef/ai/post_studios_repository.dart';
@@ -230,6 +231,7 @@ class Feeef {
     }
 
     client.interceptors.add(ZoneCancelInterceptor());
+    client.interceptors.add(PublicSignInInterceptor());
 
     actions = Actions(client: client);
     imageGenerations = ImageGenerationsRepository(client: client);

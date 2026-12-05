@@ -1043,6 +1043,24 @@ class CloudDeliveryApi {
     return _unwrapMap(res);
   }
 
+  /// Accurate Logistics login (username/password → bearer token). Password is not stored.
+  Future<Map<String, dynamic>> accuratessLogin(
+    String storeId, {
+    required String username,
+    required String password,
+    String? baseUrl,
+  }) async {
+    final res = await client.post(
+      '/stores/$storeId/carrier-accounts/accuratess-login',
+      data: {
+        'username': username,
+        'password': password,
+        if (baseUrl != null && baseUrl.trim().isNotEmpty) 'baseUrl': baseUrl.trim(),
+      },
+    );
+    return _unwrapMap(res);
+  }
+
   Future<List<CloudParcel>> listParcels(
     String storeId, {
     Map<String, dynamic>? query,

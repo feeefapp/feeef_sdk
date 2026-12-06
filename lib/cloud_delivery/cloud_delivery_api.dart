@@ -1002,14 +1002,20 @@ class CloudDeliveryApi {
     await client.delete('/stores/$storeId/carrier-accounts/$accountId');
   }
 
+  /// Catalog for the connect wizard. Omit [country] (or pass `ALL`) to include
+  /// every operating country — Libya-only carriers (Turbo, AccurateSS) otherwise
+  /// never appear when the default was Algeria.
   Future<List<CloudCourier>> listCouriers(
     String storeId, {
-    String country = 'DZ',
+    String? country,
     String lang = 'fr',
   }) async {
     final res = await client.get(
       '/stores/$storeId/couriers',
-      queryParameters: {'country': country, 'lang': lang},
+      queryParameters: {
+        'lang': lang,
+        if (country != null && country.isNotEmpty) 'country': country,
+      },
     );
     return _unwrapList(res)
         .map(CloudCourier.fromJson)

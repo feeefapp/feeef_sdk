@@ -24,7 +24,21 @@ class OrderRepository extends ModelRepository<Order>
   OrderCreate createFromJson(json) => OrderCreate.fromJson(json);
 
   @override
-  Map<String, dynamic> createToJson(OrderCreate model) => model.toJson();
+  Map<String, dynamic> createToJson(OrderCreate model) {
+    // freezed/json_serializable emits every key including nulls. Vine keeps
+    // nullable optionals (e.g. shippingAddress2: null), which used to 500 when
+    // Lucid wrote the wrong DB column name. Omit nulls so unset fields stay unset.
+    return _omitNulls(model.toJson());
+  }
+
+  @override
+  Map<String, dynamic> updateToJson(OrderUpdate model) =>
+      _omitNulls(model.toJson());
+
+  static Map<String, dynamic> _omitNulls(Map<String, dynamic> json) {
+    json.removeWhere((_, value) => value == null);
+    return json;
+  }
 
   @override
   Order modelFromJson(json) => Order.fromJson(json);
@@ -34,9 +48,6 @@ class OrderRepository extends ModelRepository<Order>
 
   @override
   OrderUpdate updateFromJson(json) => OrderUpdate.fromJson(json);
-
-  @override
-  Map<String, dynamic> updateToJson(OrderUpdate model) => model.toJson();
 
   /// AIP-style batch update (`POST /orders:batchUpdate`).
   ///

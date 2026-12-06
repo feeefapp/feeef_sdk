@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.9.1
+
+- Orders: `createToJson` / `updateToJson` omit null fields so unset optionals (notably `shippingAddress2`) are not sent. Avoids a backend Lucid column-name bug that answered those writes with `INTERNAL_ERROR`.
+
 ## 1.9.0
 
 - Recurring expenses: `ff.finance.recurring` (`RecurringRepository`): `list` (with owed / paid-ahead totals), `get` (dues and payments), `create`, `update`, `end`, `delete`, `pay` (wallet, idempotency key; more than owed is paid ahead), `undoPayment`, and `toPay` (`ToPay`: suppliers + recurring + team).

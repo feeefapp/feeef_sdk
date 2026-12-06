@@ -1396,11 +1396,17 @@ class CloudDeliveryApi {
         job.error ?? 'The carrier failed to provide its rate card.',
       );
     }
-    final matrix = await getFees(storeId, accountId);
-    if (matrix.rows.isEmpty) {
-      throw Exception('The carrier returned no rates.');
+    // Import writes the matrix in one shot at the end — brief retries cover
+    // gateway lag before GET …/fees sees the new rows.
+    CloudFeesMatrix? matrix;
+    for (var attempt = 0; attempt < 5; attempt++) {
+      if (attempt > 0) {
+        await Future<void>.delayed(Duration(milliseconds: 400 * attempt));
+      }
+      matrix = await getFees(storeId, accountId);
+      if (matrix.rows.isNotEmpty) return matrix;
     }
-    return matrix;
+    throw Exception('The carrier returned no rates.');
   }
 
   Future<Map<String, dynamic>> syncAccount(

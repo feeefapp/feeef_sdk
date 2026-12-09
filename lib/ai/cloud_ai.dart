@@ -48,6 +48,12 @@ class CloudImageCapabilities {
   List<String> get referenceFormats =>
       _strings(_map(raw['references'])['formats']);
   bool get masks => _map(raw['references'])['masks'] == true;
+
+  /// Native provider tasks, e.g. `upscale` (Nano Banana 3: image in, no prompt).
+  List<String> get tasks => choices('tasks');
+
+  /// Thinking levels the model accepts, e.g. `minimal`, `medium`, `high`.
+  List<String> get thinkingLevels => choices('thinkingLevels');
   int? get compressionMaximum => (raw['outputCompressionMax'] as num?)?.toInt();
   Map<String, dynamic> get dimensions => _map(raw['customDimensions']);
   Map<String, dynamic> defaults() {
@@ -89,6 +95,8 @@ class CloudImageCapabilities {
       'quality': 'quality',
       'background': 'background',
       'outputFormat': 'outputFormats',
+      'task': 'tasks',
+      'thinkingLevel': 'thinkingLevels',
     };
     for (final entry in options.entries) {
       if (entry.key == 'outputCompression') {

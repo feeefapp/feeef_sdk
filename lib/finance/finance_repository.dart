@@ -131,6 +131,9 @@ class FinanceRepository {
   late final JournalEntryResourceRepository journalEntries;
   late final FinanceTransferResourceRepository transfers;
 
+  /// Investors (`ff.finance.investors`): who put money in and took it out.
+  late final FinanceInvestorResourceRepository investors;
+
   /// Recurring expenses and what is to pay (`ff.finance.recurring`).
   late final RecurringRepository recurring;
 
@@ -153,6 +156,7 @@ class FinanceRepository {
     glAccounts = GlAccountResourceRepository(client: client);
     journalEntries = JournalEntryResourceRepository(client: client);
     transfers = FinanceTransferResourceRepository(client: client);
+    investors = FinanceInvestorResourceRepository(client: client);
   }
 
   /// Post a receipt: stock goods into inventory at batch cost (idempotent).
@@ -290,6 +294,12 @@ class FinanceRepository {
     required String kind, // in | out
     required double amount,
     String? note,
+
+    /// In → investor contribution; out → investor withdraw (needs [equityKind]).
+    /// Without an investor, "out" counts as an expense.
+    String? investorId,
+    FinanceEquityKind? equityKind,
+    bool allowOverReturn = false,
   }) async {
     final response = await client.post(
       '/finance/wallets/flow',
@@ -300,6 +310,10 @@ class FinanceRepository {
         'kind': kind,
         'amount': amount,
         if (note != null) 'note': note,
+        if (investorId != null) 'investorId': investorId,
+        if (equityKind != null)
+          'equityKind': financeEquityKindToApi(equityKind),
+        if (allowOverReturn) 'allowOverReturn': true,
       },
     );
     final map = response.data is Map
@@ -2193,6 +2207,9 @@ class FinanceTransferResourceRepository
       referenceId: m['referenceId'] as String?,
       note: m['note'] as String?,
       attachmentUrl: m['attachmentUrl'] as String?,
+      investorId: m['investorId'] as String?,
+      equityKind: financeEquityKindFrom(m['equityKind'] as String?),
+      allowOverReturn: m['allowOverReturn'] == true,
     );
   }
 
@@ -2256,5 +2273,190 @@ class FinanceTransferResourceRepository
       data: {'projectId': projectId},
     );
     return modelFromJson(response.data);
+  }
+
+  /// Set or clear the investor on a capital / withdraw row. The server voids
+  /// the row and returns a tagged copy (same amount, date, wallet).
+  Future<FinanceTransfer> reassign({
+    required String projectId,
+    required String id,
+    required String? investorId,
+    FinanceEquityKind? equityKind,
+    bool allowOverReturn = false,
+  }) async {
+    final response = await client.post(
+      '/finance/transfers/$id/reassign',
+      data: {
+        'projectId': projectId,
+        'investorId': investorId,
+        if (equityKind != null)
+          'equityKind': financeEquityKindToApi(equityKind),
+        if (allowOverReturn) 'allowOverReturn': true,
+      },
+    );
+    return modelFromJson(response.data);
+  }
+}
+
+/// Finance investors (docs/finance-investors/PLAN.md). Balances come from
+/// tagged transfers: list an investor's rows with
+/// `transfers.list(params: {'projectId': …, 'investorId': …})`.
+class FinanceInvestorResourceRepository
+    extends
+        ResourceRepository<
+          FinanceInvestor,
+          FinanceInvestorCreate,
+          FinanceInvestorUpdate
+        > {
+  FinanceInvestorResourceRepository({required Dio client})
+    : super(client: client, table: 'finance/investors');
+
+  @override
+  FinanceInvestor modelFromJson(dynamic json) =>
+      FinanceInvestor.fromJson(Map<String, dynamic>.from(json as Map));
+
+  @override
+  Map<String, dynamic> modelToJson(FinanceInvestor model) => model.toJson();
+
+  @override
+  FinanceInvestorCreate createFromJson(dynamic json) {
+    final m = Map<String, dynamic>.from(json as Map);
+    return FinanceInvestorCreate(
+      projectId: m['projectId'] as String? ?? '',
+      name: m['name'] as String? ?? '',
+      userId: m['userId'] as String?,
+      phone: m['phone'] as String?,
+      note: m['note'] as String?,
+      sharePercent: (m['sharePercent'] as num?)?.toDouble(),
+      openingCapital: (m['openingCapital'] as num?)?.toDouble(),
+      openingAsOf: m['openingAsOf'] != null
+          ? DateTime.tryParse(m['openingAsOf'].toString())
+          : null,
+      joinedOn: m['joinedOn'] != null
+          ? DateTime.tryParse(m['joinedOn'].toString())
+          : null,
+    );
+  }
+
+  @override
+  Map<String, dynamic> createToJson(FinanceInvestorCreate model) =>
+      model.toJson();
+
+  @override
+  FinanceInvestorUpdate updateFromJson(dynamic json) {
+    final m = Map<String, dynamic>.from(json as Map);
+    return FinanceInvestorUpdate(
+      name: m['name'] as String?,
+      userId: m['userId'] as String?,
+      phone: m['phone'] as String?,
+      note: m['note'] as String?,
+      sharePercent: (m['sharePercent'] as num?)?.toDouble(),
+      openingCapital: (m['openingCapital'] as num?)?.toDouble(),
+      openingAsOf: m['openingAsOf'] != null
+          ? DateTime.tryParse(m['openingAsOf'].toString())
+          : null,
+      status: m['status'] == 'left'
+          ? FinanceInvestorStatus.left
+          : m['status'] == 'active'
+          ? FinanceInvestorStatus.active
+          : null,
+      leftOn: m['leftOn'] != null
+          ? DateTime.tryParse(m['leftOn'].toString())
+          : null,
+      setToNull:
+          (m['setToNull'] as List?)?.map((e) => e.toString()).toList() ??
+          const [],
+    );
+  }
+
+  @override
+  Map<String, dynamic> updateToJson(FinanceInvestorUpdate model) =>
+      model.toJson();
+
+  @override
+  Future<ListResponse<FinanceInvestor>> list({
+    int? page,
+    int? offset,
+    int? limit,
+    Map<String, dynamic>? params,
+  }) async {
+    if (!_hasFinanceProjectId(params)) {
+      return ListResponse(data: const []);
+    }
+    final response = await client.get(
+      '/finance/investors',
+      queryParameters: _financeListQuery(
+        params: params,
+        page: page,
+        offset: offset,
+        limit: limit,
+      ),
+      cancelToken: modelListCancelToken,
+    );
+    return parseFinanceListResponse(response.data, modelFromJson);
+  }
+
+  @override
+  Future<FinanceInvestor> create({
+    required FinanceInvestorCreate data,
+    Map<String, dynamic>? params,
+  }) async {
+    final response = await client.post(
+      '/finance/investors',
+      data: {...data.toJson(), if (params != null) ...params},
+      cancelToken: modelCreateCancelToken,
+    );
+    final model = modelFromJson(response.data);
+    addToCreateStream(model);
+    return model;
+  }
+
+  @override
+  Future<FinanceInvestor> update({
+    required String id,
+    FinanceInvestor? old,
+    required FinanceInvestorUpdate data,
+    Map<String, dynamic>? params,
+  }) async {
+    final response = await client.put(
+      '/finance/investors/$id',
+      data: {...data.toUpdateJson(), if (params != null) ...params},
+      cancelToken: modelUpdateCancelToken,
+    );
+    final model = modelFromJson(response.data);
+    addToUpdateStream(id, data);
+    return model;
+  }
+
+  @override
+  Future<void> delete({
+    required String id,
+    Map<String, dynamic>? params,
+  }) async {
+    await client.delete(
+      '/finance/investors/$id',
+      queryParameters: params,
+      cancelToken: modelDeleteCancelToken,
+    );
+  }
+
+  /// Every investor with balances, plus the project check line.
+  Future<FinanceInvestorsSummary> summary({required String projectId}) async {
+    final response = await client.get(
+      '/finance/investors/summary',
+      queryParameters: {'projectId': projectId},
+    );
+    return FinanceInvestorsSummary.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
+  }
+
+  /// One investor with its balance.
+  Future<FinanceInvestorWithBalance> detail({required String id}) async {
+    final response = await client.get('/finance/investors/$id');
+    final map = Map<String, dynamic>.from(response.data as Map);
+    return FinanceInvestorWithBalance.fromJson(
+      map['data'] is Map ? Map<String, dynamic>.from(map['data'] as Map) : map,
+    );
   }
 }

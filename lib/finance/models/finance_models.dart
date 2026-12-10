@@ -1526,6 +1526,11 @@ class FinanceHubActivityRow {
   final String? accountId;
   final String? accountName;
 
+  /// Investor-tagged rows (title is the investor name).
+  final String? investorId;
+  final String? investorName;
+  final FinanceEquityKind? equityKind;
+
   const FinanceHubActivityRow({
     required this.id,
     required this.kind,
@@ -1537,6 +1542,9 @@ class FinanceHubActivityRow {
     this.occurredAt,
     this.accountId,
     this.accountName,
+    this.investorId,
+    this.investorName,
+    this.equityKind,
   });
 
   factory FinanceHubActivityRow.fromJson(Map<String, dynamic> json) =>
@@ -1553,6 +1561,9 @@ class FinanceHubActivityRow {
             : null,
         accountId: json['accountId']?.toString(),
         accountName: json['accountName']?.toString(),
+        investorId: json['investorId']?.toString(),
+        investorName: json['investorName']?.toString(),
+        equityKind: financeEquityKindFrom(json['equityKind']?.toString()),
       );
 }
 
@@ -2272,6 +2283,9 @@ class FinanceTransfer implements Model {
   final String? transferGroupId;
   final String? partyType;
   final String? partyId;
+
+  /// Investor rows only: contribution | capital_return | profit_payout.
+  final FinanceEquityKind? equityKind;
   final String? referenceType;
   final String? referenceId;
   final String? note;
@@ -2293,6 +2307,7 @@ class FinanceTransfer implements Model {
     this.transferGroupId,
     this.partyType,
     this.partyId,
+    this.equityKind,
     this.referenceType,
     this.referenceId,
     this.note,
@@ -2304,6 +2319,9 @@ class FinanceTransfer implements Model {
   });
 
   bool get isVoided => voidedAt != null;
+
+  /// Investor id when this row is tagged to an investor.
+  String? get investorId => partyType == 'investor' ? partyId : null;
 
   factory FinanceTransfer.fromJson(Map<String, dynamic> json) =>
       FinanceTransfer(
@@ -2322,6 +2340,9 @@ class FinanceTransfer implements Model {
             ?.toString(),
         partyType: (json['partyType'] ?? json['party_type'])?.toString(),
         partyId: (json['partyId'] ?? json['party_id'])?.toString(),
+        equityKind: financeEquityKindFrom(
+          (json['equityKind'] ?? json['equity_kind'])?.toString(),
+        ),
         referenceType: (json['referenceType'] ?? json['reference_type'])
             ?.toString(),
         referenceId: (json['referenceId'] ?? json['reference_id'])?.toString(),
@@ -2341,7 +2362,25 @@ class FinanceTransfer implements Model {
     'id': id,
     'projectId': projectId,
     'amount': amount,
+    'occurredAt': occurredAt.toUtc().toIso8601String(),
     'type': financeTransferTypeToApi(type),
+    'fromAccountId': fromAccountId,
+    'toAccountId': toAccountId,
+    'categoryId': categoryId,
+    'transferGroupId': transferGroupId,
+    'partyType': partyType,
+    'partyId': partyId,
+    'equityKind': equityKind == null
+        ? null
+        : financeEquityKindToApi(equityKind!),
+    'referenceType': referenceType,
+    'referenceId': referenceId,
+    'note': note,
+    'attachmentUrl': attachmentUrl,
+    'createdByUserId': createdByUserId,
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+    'voidedAt': voidedAt?.toUtc().toIso8601String(),
   };
 }
 
@@ -2360,6 +2399,15 @@ class FinanceTransferCreate implements ModelCreate {
   final String? note;
   final String? attachmentUrl;
 
+  /// Tag a capital / withdraw row to an investor; the server sets the party.
+  final String? investorId;
+
+  /// Required for an investor withdraw (capitalReturn | profitPayout).
+  final FinanceEquityKind? equityKind;
+
+  /// Let a capital return exceed the investor's capital still in.
+  final bool allowOverReturn;
+
   const FinanceTransferCreate({
     required this.projectId,
     required this.amount,
@@ -2374,6 +2422,9 @@ class FinanceTransferCreate implements ModelCreate {
     this.referenceId,
     this.note,
     this.attachmentUrl,
+    this.investorId,
+    this.equityKind,
+    this.allowOverReturn = false,
   });
 
   @override
@@ -2381,6 +2432,9 @@ class FinanceTransferCreate implements ModelCreate {
     'projectId': projectId,
     'amount': amount,
     'type': financeTransferTypeToApi(type),
+    if (investorId != null) 'investorId': investorId,
+    if (equityKind != null) 'equityKind': financeEquityKindToApi(equityKind!),
+    if (allowOverReturn) 'allowOverReturn': true,
     if (occurredAt != null) 'occurredAt': occurredAt!.toUtc().toIso8601String(),
     if (fromAccountId != null) 'fromAccountId': fromAccountId,
     if (toAccountId != null) 'toAccountId': toAccountId,
@@ -2554,3 +2608,360 @@ class FinanceCharge {
   );
 }
 
+// ─── Finance investors (docs/finance-investors/PLAN.md) ─────────────────────
+
+/// What an investor-tagged transfer is.
+enum FinanceEquityKind { contribution, capitalReturn, profitPayout }
+
+FinanceEquityKind? financeEquityKindFrom(String? raw) {
+  switch (raw) {
+    case 'contribution':
+      return FinanceEquityKind.contribution;
+    case 'capital_return':
+      return FinanceEquityKind.capitalReturn;
+    case 'profit_payout':
+      return FinanceEquityKind.profitPayout;
+    default:
+      return null;
+  }
+}
+
+String financeEquityKindToApi(FinanceEquityKind kind) {
+  switch (kind) {
+    case FinanceEquityKind.contribution:
+      return 'contribution';
+    case FinanceEquityKind.capitalReturn:
+      return 'capital_return';
+    case FinanceEquityKind.profitPayout:
+      return 'profit_payout';
+  }
+}
+
+enum FinanceInvestorStatus { active, left }
+
+String? _isoDay(DateTime? d) => d == null
+    ? null
+    : '${d.year.toString().padLeft(4, '0')}-'
+          '${d.month.toString().padLeft(2, '0')}-'
+          '${d.day.toString().padLeft(2, '0')}';
+
+DateTime? _parseDay(dynamic v) {
+  if (v == null) return null;
+  final raw = v.toString();
+  // Date-only columns: read the calendar day as written, never shift it by
+  // a time zone (`2026-11-01T00:00:00+01:00` is still Nov 1).
+  final m = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(raw);
+  if (m == null) return null;
+  return DateTime(
+    int.parse(m.group(1)!),
+    int.parse(m.group(2)!),
+    int.parse(m.group(3)!),
+  );
+}
+
+double? _toDoubleOrNull(dynamic v) => v == null ? null : _toDouble(v);
+
+/// Someone who put money into the project's business.
+class FinanceInvestor implements Model {
+  @override
+  final String id;
+  final String projectId;
+  final String name;
+  final String? userId;
+  final String? phone;
+  final String? note;
+
+  /// Information only (0–100). Feeds the profit-share estimate.
+  final double? sharePercent;
+
+  /// Money already in the business before tracking started.
+  final double openingCapital;
+  final DateTime? openingAsOf;
+  final FinanceInvestorStatus status;
+  final DateTime joinedOn;
+  final DateTime? leftOn;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+
+  const FinanceInvestor({
+    required this.id,
+    required this.projectId,
+    required this.name,
+    this.userId,
+    this.phone,
+    this.note,
+    this.sharePercent,
+    this.openingCapital = 0,
+    this.openingAsOf,
+    this.status = FinanceInvestorStatus.active,
+    required this.joinedOn,
+    this.leftOn,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  bool get isActive => status == FinanceInvestorStatus.active;
+
+  factory FinanceInvestor.fromJson(Map<String, dynamic> json) =>
+      FinanceInvestor(
+        id: json['id']?.toString() ?? '',
+        projectId: (json['projectId'] ?? json['project_id'])?.toString() ?? '',
+        name: json['name']?.toString() ?? '',
+        userId: (json['userId'] ?? json['user_id'])?.toString(),
+        phone: json['phone']?.toString(),
+        note: json['note']?.toString(),
+        sharePercent: _toDoubleOrNull(
+          json['sharePercent'] ?? json['share_percent'],
+        ),
+        openingCapital: _toDouble(
+          json['openingCapital'] ?? json['opening_capital'],
+        ),
+        openingAsOf: _parseDay(json['openingAsOf'] ?? json['opening_as_of']),
+        status: (json['status']?.toString() ?? 'active') == 'left'
+            ? FinanceInvestorStatus.left
+            : FinanceInvestorStatus.active,
+        joinedOn:
+            _parseDay(json['joinedOn'] ?? json['joined_on']) ?? DateTime.now(),
+        leftOn: _parseDay(json['leftOn'] ?? json['left_on']),
+        createdAt: _parseFinanceDate(json['createdAt'] ?? json['created_at']),
+        updatedAt: _parseFinanceDate(json['updatedAt'] ?? json['updated_at']),
+      );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'projectId': projectId,
+    'name': name,
+    'userId': userId,
+    'phone': phone,
+    'note': note,
+    'sharePercent': sharePercent,
+    'openingCapital': openingCapital,
+    'openingAsOf': _isoDay(openingAsOf),
+    'status': status.name,
+    'joinedOn': _isoDay(joinedOn),
+    'leftOn': _isoDay(leftOn),
+    'createdAt': createdAt.toUtc().toIso8601String(),
+    'updatedAt': updatedAt.toUtc().toIso8601String(),
+  };
+}
+
+class FinanceInvestorCreate implements ModelCreate {
+  final String projectId;
+  final String name;
+  final String? userId;
+  final String? phone;
+  final String? note;
+  final double? sharePercent;
+  final double? openingCapital;
+  final DateTime? openingAsOf;
+  final DateTime? joinedOn;
+
+  const FinanceInvestorCreate({
+    required this.projectId,
+    required this.name,
+    this.userId,
+    this.phone,
+    this.note,
+    this.sharePercent,
+    this.openingCapital,
+    this.openingAsOf,
+    this.joinedOn,
+  });
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'projectId': projectId,
+    'name': name,
+    if (userId != null) 'userId': userId,
+    if (phone != null) 'phone': phone,
+    if (note != null) 'note': note,
+    if (sharePercent != null) 'sharePercent': sharePercent,
+    if (openingCapital != null) 'openingCapital': openingCapital,
+    if (openingAsOf != null) 'openingAsOf': _isoDay(openingAsOf),
+    if (joinedOn != null) 'joinedOn': _isoDay(joinedOn),
+  };
+}
+
+class FinanceInvestorUpdate implements ModelUpdate {
+  final String? name;
+  final String? userId;
+  final String? phone;
+  final String? note;
+  final double? sharePercent;
+  final double? openingCapital;
+  final DateTime? openingAsOf;
+  final DateTime? joinedOn;
+  final FinanceInvestorStatus? status;
+  final DateTime? leftOn;
+
+  const FinanceInvestorUpdate({
+    this.name,
+    this.userId,
+    this.phone,
+    this.note,
+    this.sharePercent,
+    this.openingCapital,
+    this.openingAsOf,
+    this.joinedOn,
+    this.status,
+    this.leftOn,
+    this.setToNull = const [],
+  });
+
+  /// Keys to clear (e.g. `userId`, `sharePercent`, `phone`, `note`).
+  @override
+  final List<String> setToNull;
+
+  @override
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'userId': userId,
+    'phone': phone,
+    'note': note,
+    'sharePercent': sharePercent,
+    'openingCapital': openingCapital,
+    'openingAsOf': _isoDay(openingAsOf),
+    'joinedOn': _isoDay(joinedOn),
+    'status': status?.name,
+    'leftOn': _isoDay(leftOn),
+  };
+}
+
+/// Computed money position of one investor. Never stored server-side.
+class FinanceInvestorBalance {
+  final double openingCapital;
+  final double contributed;
+  final double capitalReturned;
+  final double profitTaken;
+  final double capitalIn;
+  final double? sharePercent;
+  final double? profitShareEstimate;
+  final double? profitUnpaidEstimate;
+  final double? owedIfLeavingEstimate;
+
+  const FinanceInvestorBalance({
+    this.openingCapital = 0,
+    this.contributed = 0,
+    this.capitalReturned = 0,
+    this.profitTaken = 0,
+    this.capitalIn = 0,
+    this.sharePercent,
+    this.profitShareEstimate,
+    this.profitUnpaidEstimate,
+    this.owedIfLeavingEstimate,
+  });
+
+  factory FinanceInvestorBalance.fromJson(Map<String, dynamic> json) =>
+      FinanceInvestorBalance(
+        openingCapital: _toDouble(json['openingCapital']),
+        contributed: _toDouble(json['contributed']),
+        capitalReturned: _toDouble(json['capitalReturned']),
+        profitTaken: _toDouble(json['profitTaken']),
+        capitalIn: _toDouble(json['capitalIn']),
+        sharePercent: _toDoubleOrNull(json['sharePercent']),
+        profitShareEstimate: _toDoubleOrNull(json['profitShareEstimate']),
+        profitUnpaidEstimate: _toDoubleOrNull(json['profitUnpaidEstimate']),
+        owedIfLeavingEstimate: _toDoubleOrNull(json['owedIfLeavingEstimate']),
+      );
+}
+
+class FinanceInvestorWithBalance {
+  final FinanceInvestor investor;
+  final FinanceInvestorBalance balance;
+
+  const FinanceInvestorWithBalance({
+    required this.investor,
+    required this.balance,
+  });
+
+  factory FinanceInvestorWithBalance.fromJson(Map<String, dynamic> json) =>
+      FinanceInvestorWithBalance(
+        investor: FinanceInvestor.fromJson(
+          Map<String, dynamic>.from(json['investor'] as Map? ?? const {}),
+        ),
+        balance: FinanceInvestorBalance.fromJson(
+          Map<String, dynamic>.from(json['balance'] as Map? ?? const {}),
+        ),
+      );
+}
+
+/// Investors tab payload: every investor + project check line.
+class FinanceInvestorsSummary {
+  final List<FinanceInvestorWithBalance> investors;
+  final double totalCapitalIn;
+  final double totalProfitTaken;
+
+  /// Sum of active investors' share %.
+  final double shareTotal;
+
+  /// Money in / withdrawals not tagged to any investor yet.
+  final double unassignedCapitalIn;
+  final double unassignedWithdrawn;
+  final double unassignedNet;
+
+  final double cash;
+
+  /// Null when the stock valuation is unavailable.
+  final double? inventoryValuation;
+  final double accountsPayable;
+  final double? netPosition;
+  final double netProfitToDate;
+  final double retainedProfit;
+  final double explained;
+
+  /// netPosition − explained. Null without a valuation.
+  final double? difference;
+
+  const FinanceInvestorsSummary({
+    this.investors = const [],
+    this.totalCapitalIn = 0,
+    this.totalProfitTaken = 0,
+    this.shareTotal = 0,
+    this.unassignedCapitalIn = 0,
+    this.unassignedWithdrawn = 0,
+    this.unassignedNet = 0,
+    this.cash = 0,
+    this.inventoryValuation,
+    this.accountsPayable = 0,
+    this.netPosition,
+    this.netProfitToDate = 0,
+    this.retainedProfit = 0,
+    this.explained = 0,
+    this.difference,
+  });
+
+  factory FinanceInvestorsSummary.fromJson(Map<String, dynamic> raw) {
+    final json = raw['data'] is Map
+        ? Map<String, dynamic>.from(raw['data'] as Map)
+        : raw;
+    final totals = Map<String, dynamic>.from(json['totals'] as Map? ?? {});
+    final unassigned = Map<String, dynamic>.from(
+      json['unassigned'] as Map? ?? {},
+    );
+    final position = Map<String, dynamic>.from(json['position'] as Map? ?? {});
+    return FinanceInvestorsSummary(
+      investors: (json['investors'] as List? ?? const [])
+          .whereType<Map>()
+          .map(
+            (e) => FinanceInvestorWithBalance.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
+          )
+          .toList(),
+      totalCapitalIn: _toDouble(totals['capitalIn']),
+      totalProfitTaken: _toDouble(totals['profitTaken']),
+      shareTotal: _toDouble(totals['shareTotal']),
+      unassignedCapitalIn: _toDouble(unassigned['capitalIn']),
+      unassignedWithdrawn: _toDouble(unassigned['withdrawn']),
+      unassignedNet: _toDouble(unassigned['net']),
+      cash: _toDouble(position['cash']),
+      inventoryValuation: _toDoubleOrNull(position['inventoryValuation']),
+      accountsPayable: _toDouble(position['accountsPayable']),
+      netPosition: _toDoubleOrNull(position['netPosition']),
+      netProfitToDate: _toDouble(position['netProfitToDate']),
+      retainedProfit: _toDouble(position['retainedProfit']),
+      explained: _toDouble(position['explained']),
+      difference: _toDoubleOrNull(position['difference']),
+    );
+  }
+}

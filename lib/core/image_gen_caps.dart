@@ -59,7 +59,9 @@ List<String> imageOutputTiersForCatalogRow(ModelCatalogRow? row) {
   if (raw is! Map) return const [];
   final tiers = _stringList(raw['output_size_tiers']);
   if (tiers == null) return const [];
-  return tiers.where((t) => t == '1K' || t == '2K' || t == '4K').toList();
+  // Nano Banana 3 adds 512 and 8K to the usual 1K/2K/4K.
+  const known = {'512', '1K', '2K', '4K', '8K'};
+  return tiers.where(known.contains).toList();
 }
 
 /// Catalog-driven preferred over id heuristics. When [row] is provided, the

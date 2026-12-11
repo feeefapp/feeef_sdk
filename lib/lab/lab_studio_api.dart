@@ -16,6 +16,9 @@ class LabUpload {
   String get ext => switch (mediaType) {
     'image/png' => 'png',
     'image/webp' => 'webp',
+    'video/mp4' => 'mp4',
+    'video/quicktime' => 'mov',
+    'video/webm' => 'webm',
     _ => 'jpg',
   };
 
@@ -126,6 +129,8 @@ class LabImageApi {
     LabUpload? image,
     List<LabUpload> references = const [],
     Uint8List? mask,
+    /// One clip the model reads with the prompt (`videoFile`; models with `videos` caps).
+    LabUpload? video,
     List<String> products = const [],
     Map<String, String> fields = const {},
     CancelToken? cancel,
@@ -170,6 +175,7 @@ class LabImageApi {
         ),
       );
     }
+    if (video != null) form.files.add(MapEntry('videoFile', video.part('video')));
     return labMap(
       await _http.json(_p('generations'), body: form, key: key, cancel: cancel),
     );

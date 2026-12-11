@@ -928,7 +928,8 @@ enum SecurityMatch {
 /// - `phone` ("Same phone number"): [match]; no window (an order still in
 ///   progress is the test).
 /// - `fingerprint` ("Same browser"): [ttl] + [match].
-/// - `ip` ("Same connection"): [ttl].
+/// - `ip` ("Same connection"): [ttl] + [match] (`anyProduct`: any order from
+///   the IP; `sameProducts`: only the same products and wilaya).
 /// - `unverified`, `history`: switch and treatment only.
 /// - `bots`, `hostingNetwork` (Feeef Cloud Guard only): switch and treatment
 ///   only; `hostingNetwork` takes warning|block.

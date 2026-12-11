@@ -20,6 +20,84 @@ String? _cloudStringOrNull(dynamic value) {
   return text.isEmpty ? null : text;
 }
 
+/// How a carrier's status updates reach a courier account, and whether they do.
+class CloudWebhookStatus {
+  const CloudWebhookStatus({
+    this.mode = CloudWebhookMode.none,
+    this.state = CloudWebhookState.off,
+    this.url,
+    this.polling = false,
+    this.canRefresh = false,
+    this.lastEventAt,
+    this.error,
+  });
+
+  /// `auto`: Cloud tells the carrier our link · `manual`: the merchant pastes
+  /// [url] in the carrier's dashboard · `none`: the carrier sends no updates.
+  final CloudWebhookMode mode;
+  final CloudWebhookState state;
+  final String? url;
+
+  /// Cloud also asks the carrier for statuses on a schedule.
+  final bool polling;
+
+  /// "Refresh statuses" can pull the carrier's current status for open parcels.
+  final bool canRefresh;
+  final String? lastEventAt;
+
+  /// Why registering the link at the carrier failed.
+  final String? error;
+
+  factory CloudWebhookStatus.fromJson(Map<String, dynamic> json) {
+    return CloudWebhookStatus(
+      mode: CloudWebhookMode.parse(json['mode']),
+      state: CloudWebhookState.parse(json['state']),
+      url: _cloudStringOrNull(json['url']),
+      polling: json['polling'] == true,
+      canRefresh: json['canRefresh'] == true,
+      lastEventAt: _cloudStringOrNull(json['lastEventAt']),
+      error: _cloudStringOrNull(json['error']),
+    );
+  }
+
+  static CloudWebhookStatus? fromJsonOrNull(Object? json) =>
+      json is Map ? CloudWebhookStatus.fromJson(json.cast<String, dynamic>()) : null;
+
+  Map<String, dynamic> toJson() => {
+    'mode': mode.name,
+    'state': state.name,
+    'url': url,
+    'polling': polling,
+    'canRefresh': canRefresh,
+    'lastEventAt': lastEventAt,
+    'error': error,
+  };
+
+  bool get isAuto => mode == CloudWebhookMode.auto;
+  bool get isManual => mode == CloudWebhookMode.manual;
+  bool get hasWebhook => mode != CloudWebhookMode.none;
+  bool get isHealthy => state == CloudWebhookState.active;
+}
+
+enum CloudWebhookMode {
+  auto,
+  manual,
+  none;
+
+  static CloudWebhookMode parse(Object? value) => CloudWebhookMode.values
+      .firstWhere((m) => m.name == value, orElse: () => CloudWebhookMode.none);
+}
+
+enum CloudWebhookState {
+  active,
+  waiting,
+  error,
+  off;
+
+  static CloudWebhookState parse(Object? value) => CloudWebhookState.values
+      .firstWhere((s) => s.name == value, orElse: () => CloudWebhookState.off);
+}
+
 /// Cloud carrier account (Opencod / Feeef Cloud Parcel API).
 class CloudCarrierAccount implements Model {
   const CloudCarrierAccount({
@@ -31,6 +109,7 @@ class CloudCarrierAccount implements Model {
     this.samePriceAllWilayas = false,
     this.fees = const {},
     this.webhookUrl,
+    this.webhook = const CloudWebhookStatus(),
     this.configPreview = const {},
     this.labelSource,
     this.createdAt,
@@ -51,6 +130,9 @@ class CloudCarrierAccount implements Model {
   final bool samePriceAllWilayas;
   final Map<String, dynamic> fees;
   final String? webhookUrl;
+
+  /// Status-update link health; older Cloud builds omit it (then [CloudWebhookStatus.mode] is `none`).
+  final CloudWebhookStatus webhook;
   final Map<String, dynamic> configPreview;
   final String? labelSource;
   final String? createdAt;
@@ -69,6 +151,17 @@ class CloudCarrierAccount implements Model {
       samePriceAllWilayas: json['samePriceAllWilayas'] as bool? ?? false,
       fees: (json['fees'] as Map?)?.cast<String, dynamic>() ?? const {},
       webhookUrl: _cloudStringOrNull(json['webhookUrl']),
+      webhook:
+          CloudWebhookStatus.fromJsonOrNull(json['webhook']) ??
+          CloudWebhookStatus(
+            mode: _cloudStringOrNull(json['webhookUrl']) == null
+                ? CloudWebhookMode.none
+                : CloudWebhookMode.manual,
+            state: _cloudStringOrNull(json['webhookUrl']) == null
+                ? CloudWebhookState.off
+                : CloudWebhookState.waiting,
+            url: _cloudStringOrNull(json['webhookUrl']),
+          ),
       configPreview:
           (json['configPreview'] as Map?)?.cast<String, dynamic>() ?? const {},
       labelSource: _cloudStringOrNull(json['labelSource']),
@@ -89,6 +182,7 @@ class CloudCarrierAccount implements Model {
     'samePriceAllWilayas': samePriceAllWilayas,
     'fees': fees,
     'webhookUrl': webhookUrl,
+    'webhook': webhook.toJson(),
     'configPreview': configPreview,
     'labelSource': labelSource,
     'createdAt': createdAt,
@@ -102,6 +196,7 @@ class CloudCarrierAccount implements Model {
     bool? samePriceAllWilayas,
     Map<String, dynamic>? fees,
     String? webhookUrl,
+    CloudWebhookStatus? webhook,
     DeliveryPolicy? deliveryPolicy,
     bool clearDeliveryPolicy = false,
   }) {
@@ -114,6 +209,7 @@ class CloudCarrierAccount implements Model {
       samePriceAllWilayas: samePriceAllWilayas ?? this.samePriceAllWilayas,
       fees: fees ?? this.fees,
       webhookUrl: webhookUrl ?? this.webhookUrl,
+      webhook: webhook ?? this.webhook,
       configPreview: configPreview,
       labelSource: labelSource,
       createdAt: createdAt,
@@ -505,14 +601,22 @@ class CloudWebhookEvent implements Model {
     required this.type,
     this.createdAt,
     this.tracking,
+    this.outcome,
+    this.reason,
     this.raw = const {},
   });
 
   @override
   final String id;
+
+  /// The carrier's own status word (`sortie_en_livraison`, `Livré`, …).
   final String type;
   final String? createdAt;
   final String? tracking;
+
+  /// What Cloud did with it: `applied` · `ignored` · `unmapped` · `error`.
+  final String? outcome;
+  final String? reason;
   final Map<String, dynamic> raw;
 
   factory CloudWebhookEvent.fromJson(
@@ -520,12 +624,12 @@ class CloudWebhookEvent implements Model {
     int index = 0,
   }) {
     final type = _cloudString(
-      json['type'] ?? json['event'] ?? json['status'],
+      json['rawStatus'] ?? json['type'] ?? json['event'] ?? json['status'],
       'event',
     );
     final createdAt = _cloudStringOrNull(json['createdAt'] ?? json['at']);
     final tracking = _cloudStringOrNull(
-      json['tracking'] ?? json['trackingCode'],
+      json['tracking'] ?? json['trackingCode'] ?? json['trackingId'],
     );
     final id = _cloudString(
       json['id'] ?? '$type-${createdAt ?? index}-$tracking',
@@ -535,6 +639,8 @@ class CloudWebhookEvent implements Model {
       type: type,
       createdAt: createdAt,
       tracking: tracking,
+      outcome: _cloudStringOrNull(json['outcome']),
+      reason: _cloudStringOrNull(json['reason']),
       raw: Map<String, dynamic>.from(json),
     );
   }
@@ -1417,6 +1523,18 @@ class CloudDeliveryApi {
       '/stores/$storeId/carrier-accounts/$accountId/sync',
     );
     return _unwrapMap(res);
+  }
+
+  /// Verifies the account's status-update link and repairs it where Cloud can
+  /// (ZR Express: re-registers at the carrier). A failure is on [CloudCarrierAccount.webhook].
+  Future<CloudCarrierAccount> checkWebhook(
+    String storeId,
+    String accountId,
+  ) async {
+    final res = await client.post(
+      '/stores/$storeId/carrier-accounts/$accountId/webhook/check',
+    );
+    return CloudCarrierAccount.fromJson(_unwrapMap(res));
   }
 
   Future<List<Map<String, dynamic>>> listWebhookEvents(

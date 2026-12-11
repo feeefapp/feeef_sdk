@@ -1087,6 +1087,9 @@ _SecurityOptions _$SecurityOptionsFromJson(
   hostingNetwork: json['hostingNetwork'] == null
       ? null
       : SecurityOption.fromJson(json['hostingNetwork'] as Map<String, dynamic>),
+  visit: json['visit'] == null
+      ? null
+      : SecurityOption.fromJson(json['visit'] as Map<String, dynamic>),
   challenge: json['challenge'] == null
       ? null
       : SecurityChallengeOption.fromJson(
@@ -1117,6 +1120,7 @@ Map<String, dynamic> _$SecurityOptionsToJson(_SecurityOptions instance) =>
       'bots': ?instance.bots?.toJson(),
       'botScore': ?instance.botScore?.toJson(),
       'hostingNetwork': ?instance.hostingNetwork?.toJson(),
+      'visit': ?instance.visit?.toJson(),
       'challenge': ?instance.challenge?.toJson(),
       'history': instance.history?.toJson(),
       'countries': instance.countries?.toJson(),

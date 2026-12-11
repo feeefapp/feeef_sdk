@@ -12047,7 +12047,7 @@ as List<SecurityCityRef>,
 /// @nodoc
 mixin _$SecurityOptions {
 
- SecurityOption? get phone; SecurityOption? get fingerprint; SecurityOption? get ip; SecurityMinTimeOption? get minTimeInPage; SecurityOption? get unverified;@JsonKey(includeIfNull: false) SecurityOption? get bots;@JsonKey(includeIfNull: false) SecurityBotScoreOption? get botScore;@JsonKey(includeIfNull: false) SecurityOption? get hostingNetwork;@JsonKey(includeIfNull: false) SecurityChallengeOption? get challenge; SecurityOption? get history; SecurityCountriesOption? get countries; SecuritySourcesOption? get sources;/// Visitor wilaya rule (ISO 3166-2 codes). Omitted from JSON when null;
+ SecurityOption? get phone; SecurityOption? get fingerprint; SecurityOption? get ip; SecurityMinTimeOption? get minTimeInPage; SecurityOption? get unverified;@JsonKey(includeIfNull: false) SecurityOption? get bots;@JsonKey(includeIfNull: false) SecurityBotScoreOption? get botScore;@JsonKey(includeIfNull: false) SecurityOption? get hostingNetwork;@JsonKey(includeIfNull: false) SecurityOption? get visit;@JsonKey(includeIfNull: false) SecurityChallengeOption? get challenge; SecurityOption? get history; SecurityCountriesOption? get countries; SecuritySourcesOption? get sources;/// Visitor wilaya rule (ISO 3166-2 codes). Omitted from JSON when null;
 /// a non-object value parses as null.
 @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? get regions;/// Visitor city rule (`{name, id?}` entries). Omitted from JSON when null.
 @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? get cities;
@@ -12064,20 +12064,20 @@ $SecurityOptionsCopyWith<SecurityOptions> get copyWith => _$SecurityOptionsCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as SecurityOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityOptions&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.minTimeInPage, _this.minTimeInPage) || other.minTimeInPage == _this.minTimeInPage)&&(identical(other.unverified, _this.unverified) || other.unverified == _this.unverified)&&(identical(other.bots, _this.bots) || other.bots == _this.bots)&&(identical(other.botScore, _this.botScore) || other.botScore == _this.botScore)&&(identical(other.hostingNetwork, _this.hostingNetwork) || other.hostingNetwork == _this.hostingNetwork)&&(identical(other.challenge, _this.challenge) || other.challenge == _this.challenge)&&(identical(other.history, _this.history) || other.history == _this.history)&&(identical(other.countries, _this.countries) || other.countries == _this.countries)&&(identical(other.sources, _this.sources) || other.sources == _this.sources)&&(identical(other.regions, _this.regions) || other.regions == _this.regions)&&(identical(other.cities, _this.cities) || other.cities == _this.cities));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityOptions&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.minTimeInPage, _this.minTimeInPage) || other.minTimeInPage == _this.minTimeInPage)&&(identical(other.unverified, _this.unverified) || other.unverified == _this.unverified)&&(identical(other.bots, _this.bots) || other.bots == _this.bots)&&(identical(other.botScore, _this.botScore) || other.botScore == _this.botScore)&&(identical(other.hostingNetwork, _this.hostingNetwork) || other.hostingNetwork == _this.hostingNetwork)&&(identical(other.visit, _this.visit) || other.visit == _this.visit)&&(identical(other.challenge, _this.challenge) || other.challenge == _this.challenge)&&(identical(other.history, _this.history) || other.history == _this.history)&&(identical(other.countries, _this.countries) || other.countries == _this.countries)&&(identical(other.sources, _this.sources) || other.sources == _this.sources)&&(identical(other.regions, _this.regions) || other.regions == _this.regions)&&(identical(other.cities, _this.cities) || other.cities == _this.cities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SecurityOptions;
-  return Object.hash(runtimeType,_this.phone,_this.fingerprint,_this.ip,_this.minTimeInPage,_this.unverified,_this.bots,_this.botScore,_this.hostingNetwork,_this.challenge,_this.history,_this.countries,_this.sources,_this.regions,_this.cities);
+  return Object.hash(runtimeType,_this.phone,_this.fingerprint,_this.ip,_this.minTimeInPage,_this.unverified,_this.bots,_this.botScore,_this.hostingNetwork,_this.visit,_this.challenge,_this.history,_this.countries,_this.sources,_this.regions,_this.cities);
 }
 
 @override
 String toString() {
   final _this = this as SecurityOptions;
-  return 'SecurityOptions(phone: ${_this.phone}, fingerprint: ${_this.fingerprint}, ip: ${_this.ip}, minTimeInPage: ${_this.minTimeInPage}, unverified: ${_this.unverified}, bots: ${_this.bots}, botScore: ${_this.botScore}, hostingNetwork: ${_this.hostingNetwork}, challenge: ${_this.challenge}, history: ${_this.history}, countries: ${_this.countries}, sources: ${_this.sources}, regions: ${_this.regions}, cities: ${_this.cities})';
+  return 'SecurityOptions(phone: ${_this.phone}, fingerprint: ${_this.fingerprint}, ip: ${_this.ip}, minTimeInPage: ${_this.minTimeInPage}, unverified: ${_this.unverified}, bots: ${_this.bots}, botScore: ${_this.botScore}, hostingNetwork: ${_this.hostingNetwork}, visit: ${_this.visit}, challenge: ${_this.challenge}, history: ${_this.history}, countries: ${_this.countries}, sources: ${_this.sources}, regions: ${_this.regions}, cities: ${_this.cities})';
 }
 
 
@@ -12088,11 +12088,11 @@ abstract mixin class $SecurityOptionsCopyWith<$Res>  {
   factory $SecurityOptionsCopyWith(SecurityOptions value, $Res Function(SecurityOptions) _then) = _$SecurityOptionsCopyWithImpl;
 @useResult
 $Res call({
- SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
+ SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityOption? visit,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
 });
 
 
-$SecurityOptionCopyWith<$Res>? get phone;$SecurityOptionCopyWith<$Res>? get fingerprint;$SecurityOptionCopyWith<$Res>? get ip;$SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;$SecurityOptionCopyWith<$Res>? get unverified;$SecurityOptionCopyWith<$Res>? get bots;$SecurityBotScoreOptionCopyWith<$Res>? get botScore;$SecurityOptionCopyWith<$Res>? get hostingNetwork;$SecurityChallengeOptionCopyWith<$Res>? get challenge;$SecurityOptionCopyWith<$Res>? get history;$SecurityCountriesOptionCopyWith<$Res>? get countries;$SecuritySourcesOptionCopyWith<$Res>? get sources;$SecurityGeoListOptionCopyWith<$Res>? get regions;$SecurityCityListOptionCopyWith<$Res>? get cities;
+$SecurityOptionCopyWith<$Res>? get phone;$SecurityOptionCopyWith<$Res>? get fingerprint;$SecurityOptionCopyWith<$Res>? get ip;$SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;$SecurityOptionCopyWith<$Res>? get unverified;$SecurityOptionCopyWith<$Res>? get bots;$SecurityBotScoreOptionCopyWith<$Res>? get botScore;$SecurityOptionCopyWith<$Res>? get hostingNetwork;$SecurityOptionCopyWith<$Res>? get visit;$SecurityChallengeOptionCopyWith<$Res>? get challenge;$SecurityOptionCopyWith<$Res>? get history;$SecurityCountriesOptionCopyWith<$Res>? get countries;$SecuritySourcesOptionCopyWith<$Res>? get sources;$SecurityGeoListOptionCopyWith<$Res>? get regions;$SecurityCityListOptionCopyWith<$Res>? get cities;
 
 }
 /// @nodoc
@@ -12105,7 +12105,7 @@ class _$SecurityOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? regions = freezed,Object? cities = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? visit = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? regions = freezed,Object? cities = freezed,}) {
   return _then(SecurityOptions(
 phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,fingerprint: freezed == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
@@ -12115,6 +12115,7 @@ as SecurityMinTimeOption?,unverified: freezed == unverified ? _self.unverified :
 as SecurityOption?,bots: freezed == bots ? _self.bots : bots // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,botScore: freezed == botScore ? _self.botScore : botScore // ignore: cast_nullable_to_non_nullable
 as SecurityBotScoreOption?,hostingNetwork: freezed == hostingNetwork ? _self.hostingNetwork : hostingNetwork // ignore: cast_nullable_to_non_nullable
+as SecurityOption?,visit: freezed == visit ? _self.visit : visit // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,challenge: freezed == challenge ? _self.challenge : challenge // ignore: cast_nullable_to_non_nullable
 as SecurityChallengeOption?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,countries: freezed == countries ? _self.countries : countries // ignore: cast_nullable_to_non_nullable
@@ -12219,6 +12220,18 @@ $SecurityOptionCopyWith<$Res>? get hostingNetwork {
 
   return $SecurityOptionCopyWith<$Res>(_self.hostingNetwork!, (value) {
     return _then(_self.copyWith(hostingNetwork: value));
+  });
+}/// Create a copy of SecurityOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SecurityOptionCopyWith<$Res>? get visit {
+    if (_self.visit == null) {
+    return null;
+  }
+
+  return $SecurityOptionCopyWith<$Res>(_self.visit!, (value) {
+    return _then(_self.copyWith(visit: value));
   });
 }/// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -12374,10 +12387,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecurityOptions() when $default != null:
-return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
+return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
   return orElse();
 
 }
@@ -12395,10 +12408,10 @@ return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)  $default,) {final _that = this;
 switch (_that) {
 case _SecurityOptions():
-return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
+return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -12415,10 +12428,10 @@ return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,) {final _that = this;
 switch (_that) {
 case _SecurityOptions() when $default != null:
-return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
+return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
   return null;
 
 }
@@ -12430,7 +12443,7 @@ return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that
 @JsonSerializable()
 
 class _SecurityOptions extends SecurityOptions {
-  const _SecurityOptions({this.phone, this.fingerprint, this.ip, this.minTimeInPage, this.unverified, @JsonKey(includeIfNull: false) this.bots, @JsonKey(includeIfNull: false) this.botScore, @JsonKey(includeIfNull: false) this.hostingNetwork, @JsonKey(includeIfNull: false) this.challenge, this.history, this.countries, this.sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) this.regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) this.cities}): super._();
+  const _SecurityOptions({this.phone, this.fingerprint, this.ip, this.minTimeInPage, this.unverified, @JsonKey(includeIfNull: false) this.bots, @JsonKey(includeIfNull: false) this.botScore, @JsonKey(includeIfNull: false) this.hostingNetwork, @JsonKey(includeIfNull: false) this.visit, @JsonKey(includeIfNull: false) this.challenge, this.history, this.countries, this.sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) this.regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) this.cities}): super._();
   factory _SecurityOptions.fromJson(Map<String, dynamic> json) => _$SecurityOptionsFromJson(json);
 
 @override final  SecurityOption? phone;
@@ -12441,6 +12454,7 @@ class _SecurityOptions extends SecurityOptions {
 @override@JsonKey(includeIfNull: false) final  SecurityOption? bots;
 @override@JsonKey(includeIfNull: false) final  SecurityBotScoreOption? botScore;
 @override@JsonKey(includeIfNull: false) final  SecurityOption? hostingNetwork;
+@override@JsonKey(includeIfNull: false) final  SecurityOption? visit;
 @override@JsonKey(includeIfNull: false) final  SecurityChallengeOption? challenge;
 @override final  SecurityOption? history;
 @override final  SecurityCountriesOption? countries;
@@ -12464,18 +12478,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityOptions&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.minTimeInPage, minTimeInPage) || other.minTimeInPage == minTimeInPage)&&(identical(other.unverified, unverified) || other.unverified == unverified)&&(identical(other.bots, bots) || other.bots == bots)&&(identical(other.botScore, botScore) || other.botScore == botScore)&&(identical(other.hostingNetwork, hostingNetwork) || other.hostingNetwork == hostingNetwork)&&(identical(other.challenge, challenge) || other.challenge == challenge)&&(identical(other.history, history) || other.history == history)&&(identical(other.countries, countries) || other.countries == countries)&&(identical(other.sources, sources) || other.sources == sources)&&(identical(other.regions, regions) || other.regions == regions)&&(identical(other.cities, cities) || other.cities == cities));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityOptions&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.minTimeInPage, minTimeInPage) || other.minTimeInPage == minTimeInPage)&&(identical(other.unverified, unverified) || other.unverified == unverified)&&(identical(other.bots, bots) || other.bots == bots)&&(identical(other.botScore, botScore) || other.botScore == botScore)&&(identical(other.hostingNetwork, hostingNetwork) || other.hostingNetwork == hostingNetwork)&&(identical(other.visit, visit) || other.visit == visit)&&(identical(other.challenge, challenge) || other.challenge == challenge)&&(identical(other.history, history) || other.history == history)&&(identical(other.countries, countries) || other.countries == countries)&&(identical(other.sources, sources) || other.sources == sources)&&(identical(other.regions, regions) || other.regions == regions)&&(identical(other.cities, cities) || other.cities == cities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phone,fingerprint,ip,minTimeInPage,unverified,bots,botScore,hostingNetwork,challenge,history,countries,sources,regions,cities);
+    return Object.hash(runtimeType,phone,fingerprint,ip,minTimeInPage,unverified,bots,botScore,hostingNetwork,visit,challenge,history,countries,sources,regions,cities);
 }
 
 @override
 String toString() {
-    return 'SecurityOptions(phone: $phone, fingerprint: $fingerprint, ip: $ip, minTimeInPage: $minTimeInPage, unverified: $unverified, bots: $bots, botScore: $botScore, hostingNetwork: $hostingNetwork, challenge: $challenge, history: $history, countries: $countries, sources: $sources, regions: $regions, cities: $cities)';
+    return 'SecurityOptions(phone: $phone, fingerprint: $fingerprint, ip: $ip, minTimeInPage: $minTimeInPage, unverified: $unverified, bots: $bots, botScore: $botScore, hostingNetwork: $hostingNetwork, visit: $visit, challenge: $challenge, history: $history, countries: $countries, sources: $sources, regions: $regions, cities: $cities)';
 }
 
 
@@ -12486,11 +12500,11 @@ abstract mixin class _$SecurityOptionsCopyWith<$Res> implements $SecurityOptions
   factory _$SecurityOptionsCopyWith(_SecurityOptions value, $Res Function(_SecurityOptions) _then) = __$SecurityOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
+ SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityOption? visit,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
 });
 
 
-@override $SecurityOptionCopyWith<$Res>? get phone;@override $SecurityOptionCopyWith<$Res>? get fingerprint;@override $SecurityOptionCopyWith<$Res>? get ip;@override $SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;@override $SecurityOptionCopyWith<$Res>? get unverified;@override $SecurityOptionCopyWith<$Res>? get bots;@override $SecurityBotScoreOptionCopyWith<$Res>? get botScore;@override $SecurityOptionCopyWith<$Res>? get hostingNetwork;@override $SecurityChallengeOptionCopyWith<$Res>? get challenge;@override $SecurityOptionCopyWith<$Res>? get history;@override $SecurityCountriesOptionCopyWith<$Res>? get countries;@override $SecuritySourcesOptionCopyWith<$Res>? get sources;@override $SecurityGeoListOptionCopyWith<$Res>? get regions;@override $SecurityCityListOptionCopyWith<$Res>? get cities;
+@override $SecurityOptionCopyWith<$Res>? get phone;@override $SecurityOptionCopyWith<$Res>? get fingerprint;@override $SecurityOptionCopyWith<$Res>? get ip;@override $SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;@override $SecurityOptionCopyWith<$Res>? get unverified;@override $SecurityOptionCopyWith<$Res>? get bots;@override $SecurityBotScoreOptionCopyWith<$Res>? get botScore;@override $SecurityOptionCopyWith<$Res>? get hostingNetwork;@override $SecurityOptionCopyWith<$Res>? get visit;@override $SecurityChallengeOptionCopyWith<$Res>? get challenge;@override $SecurityOptionCopyWith<$Res>? get history;@override $SecurityCountriesOptionCopyWith<$Res>? get countries;@override $SecuritySourcesOptionCopyWith<$Res>? get sources;@override $SecurityGeoListOptionCopyWith<$Res>? get regions;@override $SecurityCityListOptionCopyWith<$Res>? get cities;
 
 }
 /// @nodoc
@@ -12503,7 +12517,7 @@ class __$SecurityOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? regions = freezed,Object? cities = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? visit = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? regions = freezed,Object? cities = freezed,}) {
   return _then(_SecurityOptions(
 phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,fingerprint: freezed == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
@@ -12513,6 +12527,7 @@ as SecurityMinTimeOption?,unverified: freezed == unverified ? _self.unverified :
 as SecurityOption?,bots: freezed == bots ? _self.bots : bots // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,botScore: freezed == botScore ? _self.botScore : botScore // ignore: cast_nullable_to_non_nullable
 as SecurityBotScoreOption?,hostingNetwork: freezed == hostingNetwork ? _self.hostingNetwork : hostingNetwork // ignore: cast_nullable_to_non_nullable
+as SecurityOption?,visit: freezed == visit ? _self.visit : visit // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,challenge: freezed == challenge ? _self.challenge : challenge // ignore: cast_nullable_to_non_nullable
 as SecurityChallengeOption?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,countries: freezed == countries ? _self.countries : countries // ignore: cast_nullable_to_non_nullable
@@ -12618,6 +12633,18 @@ $SecurityOptionCopyWith<$Res>? get hostingNetwork {
 
   return $SecurityOptionCopyWith<$Res>(_self.hostingNetwork!, (value) {
     return _then(_self.copyWith(hostingNetwork: value));
+  });
+}/// Create a copy of SecurityOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SecurityOptionCopyWith<$Res>? get visit {
+    if (_self.visit == null) {
+    return null;
+  }
+
+  return $SecurityOptionCopyWith<$Res>(_self.visit!, (value) {
+    return _then(_self.copyWith(visit: value));
   });
 }/// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.

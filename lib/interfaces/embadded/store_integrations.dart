@@ -931,8 +931,12 @@ enum SecurityMatch {
 /// - `ip` ("Same connection"): [ttl] + [match] (`anyProduct`: any order from
 ///   the IP; `sameProducts`: only the same products and wilaya).
 /// - `unverified`, `history`: switch and treatment only.
-/// - `bots`, `hostingNetwork` (Feeef Cloud Guard only): switch and treatment
-///   only; `hostingNetwork` takes warning|block.
+/// - `bots`, `hostingNetwork`, `visit` (Feeef Cloud Guard only): switch and
+///   treatment only; `hostingNetwork` and `visit` take warning|block. `visit`
+///   ("Network changed", not part of the levels): Guard remembers the network
+///   (IPv4 /24, IPv6 /48) the order form was opened from; an order sent from
+///   another network is flagged, and Block also refuses a form session used
+///   from three or more networks.
 @freezed
 abstract class SecurityOption with _$SecurityOption {
   const SecurityOption._();
@@ -1311,6 +1315,7 @@ abstract class SecurityOptions with _$SecurityOptions {
     @JsonKey(includeIfNull: false) SecurityOption? bots,
     @JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,
     @JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,
+    @JsonKey(includeIfNull: false) SecurityOption? visit,
     @JsonKey(includeIfNull: false) SecurityChallengeOption? challenge,
     // Customer history
     SecurityOption? history,

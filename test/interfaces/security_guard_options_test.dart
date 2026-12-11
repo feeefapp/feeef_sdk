@@ -12,10 +12,11 @@ void main() {
       'bots': {'active': true, 'treatment': 'fake'},
       'botScore': {'active': true, 'treatment': 'warning', 'min': 85},
       'hostingNetwork': {'active': false, 'treatment': 'block'},
+      'visit': {'active': true, 'treatment': 'warning'},
       'challenge': {'active': true, 'minScore': 20},
     };
 
-    test('parses all four', () {
+    test('parses all five', () {
       final o = SecurityOptions.fromJson(json);
       expect(
         o.bots,
@@ -30,6 +31,13 @@ void main() {
         ),
       );
       expect(o.hostingNetwork, const SecurityOption());
+      expect(
+        o.visit,
+        const SecurityOption(
+          active: true,
+          treatment: SecurityTreatment.warning,
+        ),
+      );
       expect(
         o.challenge,
         const SecurityChallengeOption(active: true, minScore: 20),
@@ -57,9 +65,27 @@ void main() {
 
     test('absent keys are omitted', () {
       final out = _wire(const SecurityOptions().toJson());
-      for (final k in ['bots', 'botScore', 'hostingNetwork', 'challenge']) {
+      for (final k in [
+        'bots',
+        'botScore',
+        'hostingNetwork',
+        'visit',
+        'challenge',
+      ]) {
         expect(out.containsKey(k), isFalse, reason: k);
       }
+    });
+
+    test('visit carries no window and no match', () {
+      final out = _wire(
+        const SecurityOptions(
+          visit: SecurityOption(
+            active: true,
+            treatment: SecurityTreatment.block,
+          ),
+        ).toJson(),
+      );
+      expect(out['visit'], {'active': true, 'treatment': 'block'});
     });
   });
 }

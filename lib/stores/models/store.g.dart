@@ -282,6 +282,7 @@ _StoreIntegrationSubscription _$StoreIntegrationSubscriptionFromJson(
   nextRetryAt: json['nextRetryAt'] == null
       ? null
       : DateTime.parse(json['nextRetryAt'] as String),
+  discount: SubscriptionDiscount.maybeFromJson(json['discount']),
 );
 
 Map<String, dynamic> _$StoreIntegrationSubscriptionToJson(
@@ -294,6 +295,7 @@ Map<String, dynamic> _$StoreIntegrationSubscriptionToJson(
   'autoRenew': instance.autoRenew,
   'failedAttempts': instance.failedAttempts,
   'nextRetryAt': instance.nextRetryAt?.toIso8601String(),
+  'discount': _subscriptionDiscountToJson(instance.discount),
 };
 
 const _$IntegrationBillingStatusEnumMap = {

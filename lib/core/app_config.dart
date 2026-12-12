@@ -1,3 +1,4 @@
+import 'package:feeef/billing/billing_prices.dart';
 import 'package:feeef/core/models_catalog.dart';
 
 enum PopupStrategy { once, always, eachDay, tillInteract, dailyTillInteract }
@@ -1081,6 +1082,10 @@ class AppConfig {
   /// Host suffix of store addresses on this API's environment (`{slug}.{storefrontDomain}`).
   final String? storefrontDomain;
 
+  /// Automatic sales not over yet (Black Friday…). Show one only while
+  /// [PublicSale.isRunning]; prices come from `StoreRepository.billingPrices`.
+  final List<PublicSale> sales;
+
   AppConfig({
     required this.update,
     required this.popups,
@@ -1095,6 +1100,7 @@ class AppConfig {
     this.models,
     this.integrations,
     this.storefrontDomain,
+    this.sales = const [],
   });
 
   factory AppConfig.fromJson(Map<String, dynamic> json) {
@@ -1162,6 +1168,12 @@ class AppConfig {
             )
           : null,
       storefrontDomain: (json['storefrontDomain'] as String?)?.trim(),
+      sales:
+          (json['sales'] as List?)
+              ?.whereType<Map>()
+              .map((e) => PublicSale.fromJson(Map<String, dynamic>.from(e)))
+              .toList() ??
+          const [],
     );
   }
 
@@ -1180,5 +1192,6 @@ class AppConfig {
     if (extra != null) 'extra': extra!.toJson(),
     if (integrations != null) 'integrations': {'billing': {}, 'items': {}},
     'storefrontDomain': ?storefrontDomain,
+    'sales': sales.map((e) => e.toJson()).toList(),
   };
 }

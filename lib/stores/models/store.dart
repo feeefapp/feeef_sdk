@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:feeef/billing/billing_prices.dart';
 import 'package:feeef/core/storefront.dart';
 import 'package:feeef/core/string_extensions.dart';
 import 'package:feeef/interfaces/embadded/embadded_category.dart';
@@ -513,6 +514,15 @@ Map<String, dynamic> _normalizeSubscriptionJson(Map<String, dynamic> json) {
 Object? _storeSubscriptionToJson(StoreSubscription? subscription) =>
     subscription?.toJson();
 
+Object? _subscriptionDiscountToJson(SubscriptionDiscount? discount) =>
+    discount?.toJson();
+
+/// The offer a store plan was bought with (`metadata.discount`), if any.
+extension StoreSubscriptionDiscount on StoreSubscription {
+  SubscriptionDiscount? get discount =>
+      SubscriptionDiscount.maybeFromJson(metadata['discount']);
+}
+
 /// Per-integration billing lifecycle (on store.subscription.integrations).
 enum IntegrationBillingStatus { active, grace, past_due, canceled }
 
@@ -527,6 +537,13 @@ abstract class StoreIntegrationSubscription
     @Default(true) bool autoRenew,
     @Default(0) int failedAttempts,
     DateTime? nextRetryAt,
+
+    /// The offer this subscription was bought with, while it still matters.
+    @JsonKey(
+      fromJson: SubscriptionDiscount.maybeFromJson,
+      toJson: _subscriptionDiscountToJson,
+    )
+    SubscriptionDiscount? discount,
   }) = _StoreIntegrationSubscription;
 
   const StoreIntegrationSubscription._();

@@ -21,14 +21,22 @@ class IntegrationSubscriptionApi {
     return Map<String, dynamic>.from(res.data as Map);
   }
 
+  /// Subscribe to a paid integration. Running sales apply on their own; [code]
+  /// is a promo code the merchant typed.
   Future<Map<String, dynamic>> subscribe({
     required String storeId,
     required String integrationId,
+    bool? autoRenew,
+    String? code,
   }) async {
     try {
       final res = await client.post(
         '/stores/$storeId/integrations/subscription/subscribe',
-        data: {'integrationId': integrationId},
+        data: {
+          'integrationId': integrationId,
+          'autoRenew': ?autoRenew,
+          if (code != null && code.trim().isNotEmpty) 'code': code.trim(),
+        },
       );
       return Map<String, dynamic>.from(res.data as Map);
     } on DioException catch (e) {

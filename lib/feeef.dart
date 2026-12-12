@@ -13,6 +13,7 @@ export 'ai/brand_studios_repository.dart';
 export 'ai/post_studios_repository.dart';
 export 'ai/ui_studios_repository.dart';
 export 'attachments/attachment.dart';
+export 'billing/billing_prices.dart';
 export 'core/errors.dart';
 export 'core/image_gen_caps.dart';
 export 'core/storefront.dart';

@@ -2,6 +2,7 @@ import 'dart:developer' as developer;
 
 import 'package:dio/dio.dart';
 
+import 'package:feeef/billing/billing_prices.dart';
 import 'package:feeef/core/list_response.dart';
 import 'package:feeef/core/model_repository.dart';
 import 'package:feeef/core/validation/validation_exception.dart';
@@ -318,6 +319,23 @@ class StoreRepository extends ModelRepository<Store>
       }
       rethrow;
     }
+  }
+
+  /// What every plan term and paid integration costs this store's owner now,
+  /// with running sales and an optional promo [code] applied.
+  Future<BillingPrices> billingPrices({
+    required String storeId,
+    String? code,
+  }) async {
+    final response = await client.get(
+      '/$table/$storeId/billing/prices',
+      queryParameters: {
+        if (code != null && code.trim().isNotEmpty) 'code': code.trim(),
+      },
+    );
+    return BillingPrices.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
   }
 
   Future<void> charge({required String id, required int points}) async {

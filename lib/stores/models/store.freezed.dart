@@ -1673,7 +1673,8 @@ $StoreConfigsCopyWith<$Res>? get configs {
 /// @nodoc
 mixin _$StoreIntegrationSubscription {
 
- DateTime get startAt; DateTime? get expiresAt; IntegrationBillingStatus get status; num get price; bool get autoRenew; int get failedAttempts; DateTime? get nextRetryAt;
+ DateTime get startAt; DateTime? get expiresAt; IntegrationBillingStatus get status; num get price; bool get autoRenew; int get failedAttempts; DateTime? get nextRetryAt;/// The offer this subscription was bought with, while it still matters.
+@JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson) SubscriptionDiscount? get discount;
 /// Create a copy of StoreIntegrationSubscription
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1687,20 +1688,20 @@ $StoreIntegrationSubscriptionCopyWith<StoreIntegrationSubscription> get copyWith
 @override
 bool operator ==(Object other) {
   final _this = this as StoreIntegrationSubscription;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is StoreIntegrationSubscription&&(identical(other.startAt, _this.startAt) || other.startAt == _this.startAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.autoRenew, _this.autoRenew) || other.autoRenew == _this.autoRenew)&&(identical(other.failedAttempts, _this.failedAttempts) || other.failedAttempts == _this.failedAttempts)&&(identical(other.nextRetryAt, _this.nextRetryAt) || other.nextRetryAt == _this.nextRetryAt));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is StoreIntegrationSubscription&&(identical(other.startAt, _this.startAt) || other.startAt == _this.startAt)&&(identical(other.expiresAt, _this.expiresAt) || other.expiresAt == _this.expiresAt)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.price, _this.price) || other.price == _this.price)&&(identical(other.autoRenew, _this.autoRenew) || other.autoRenew == _this.autoRenew)&&(identical(other.failedAttempts, _this.failedAttempts) || other.failedAttempts == _this.failedAttempts)&&(identical(other.nextRetryAt, _this.nextRetryAt) || other.nextRetryAt == _this.nextRetryAt)&&(identical(other.discount, _this.discount) || other.discount == _this.discount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as StoreIntegrationSubscription;
-  return Object.hash(runtimeType,_this.startAt,_this.expiresAt,_this.status,_this.price,_this.autoRenew,_this.failedAttempts,_this.nextRetryAt);
+  return Object.hash(runtimeType,_this.startAt,_this.expiresAt,_this.status,_this.price,_this.autoRenew,_this.failedAttempts,_this.nextRetryAt,_this.discount);
 }
 
 @override
 String toString() {
   final _this = this as StoreIntegrationSubscription;
-  return 'StoreIntegrationSubscription(startAt: ${_this.startAt}, expiresAt: ${_this.expiresAt}, status: ${_this.status}, price: ${_this.price}, autoRenew: ${_this.autoRenew}, failedAttempts: ${_this.failedAttempts}, nextRetryAt: ${_this.nextRetryAt})';
+  return 'StoreIntegrationSubscription(startAt: ${_this.startAt}, expiresAt: ${_this.expiresAt}, status: ${_this.status}, price: ${_this.price}, autoRenew: ${_this.autoRenew}, failedAttempts: ${_this.failedAttempts}, nextRetryAt: ${_this.nextRetryAt}, discount: ${_this.discount})';
 }
 
 
@@ -1711,7 +1712,7 @@ abstract mixin class $StoreIntegrationSubscriptionCopyWith<$Res>  {
   factory $StoreIntegrationSubscriptionCopyWith(StoreIntegrationSubscription value, $Res Function(StoreIntegrationSubscription) _then) = _$StoreIntegrationSubscriptionCopyWithImpl;
 @useResult
 $Res call({
- DateTime startAt, DateTime? expiresAt, IntegrationBillingStatus status, num price, bool autoRenew, int failedAttempts, DateTime? nextRetryAt
+ DateTime startAt, DateTime? expiresAt, IntegrationBillingStatus status, num price, bool autoRenew, int failedAttempts, DateTime? nextRetryAt,@JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson) SubscriptionDiscount? discount
 });
 
 
@@ -1728,7 +1729,7 @@ class _$StoreIntegrationSubscriptionCopyWithImpl<$Res>
 
 /// Create a copy of StoreIntegrationSubscription
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? startAt = null,Object? expiresAt = freezed,Object? status = null,Object? price = null,Object? autoRenew = null,Object? failedAttempts = null,Object? nextRetryAt = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? startAt = null,Object? expiresAt = freezed,Object? status = null,Object? price = null,Object? autoRenew = null,Object? failedAttempts = null,Object? nextRetryAt = freezed,Object? discount = freezed,}) {
   return _then(StoreIntegrationSubscription(
 startAt: null == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
@@ -1737,7 +1738,8 @@ as IntegrationBillingStatus,price: null == price ? _self.price : price // ignore
 as num,autoRenew: null == autoRenew ? _self.autoRenew : autoRenew // ignore: cast_nullable_to_non_nullable
 as bool,failedAttempts: null == failedAttempts ? _self.failedAttempts : failedAttempts // ignore: cast_nullable_to_non_nullable
 as int,nextRetryAt: freezed == nextRetryAt ? _self.nextRetryAt : nextRetryAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,discount: freezed == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
+as SubscriptionDiscount?,
   ));
 }
 
@@ -1822,10 +1824,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime startAt,  DateTime? expiresAt,  IntegrationBillingStatus status,  num price,  bool autoRenew,  int failedAttempts,  DateTime? nextRetryAt)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DateTime startAt,  DateTime? expiresAt,  IntegrationBillingStatus status,  num price,  bool autoRenew,  int failedAttempts,  DateTime? nextRetryAt, @JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson)  SubscriptionDiscount? discount)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _StoreIntegrationSubscription() when $default != null:
-return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.autoRenew,_that.failedAttempts,_that.nextRetryAt);case _:
+return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.autoRenew,_that.failedAttempts,_that.nextRetryAt,_that.discount);case _:
   return orElse();
 
 }
@@ -1843,10 +1845,10 @@ return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.aut
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime startAt,  DateTime? expiresAt,  IntegrationBillingStatus status,  num price,  bool autoRenew,  int failedAttempts,  DateTime? nextRetryAt)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DateTime startAt,  DateTime? expiresAt,  IntegrationBillingStatus status,  num price,  bool autoRenew,  int failedAttempts,  DateTime? nextRetryAt, @JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson)  SubscriptionDiscount? discount)  $default,) {final _that = this;
 switch (_that) {
 case _StoreIntegrationSubscription():
-return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.autoRenew,_that.failedAttempts,_that.nextRetryAt);case _:
+return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.autoRenew,_that.failedAttempts,_that.nextRetryAt,_that.discount);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1863,10 +1865,10 @@ return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.aut
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime startAt,  DateTime? expiresAt,  IntegrationBillingStatus status,  num price,  bool autoRenew,  int failedAttempts,  DateTime? nextRetryAt)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DateTime startAt,  DateTime? expiresAt,  IntegrationBillingStatus status,  num price,  bool autoRenew,  int failedAttempts,  DateTime? nextRetryAt, @JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson)  SubscriptionDiscount? discount)?  $default,) {final _that = this;
 switch (_that) {
 case _StoreIntegrationSubscription() when $default != null:
-return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.autoRenew,_that.failedAttempts,_that.nextRetryAt);case _:
+return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.autoRenew,_that.failedAttempts,_that.nextRetryAt,_that.discount);case _:
   return null;
 
 }
@@ -1878,7 +1880,7 @@ return $default(_that.startAt,_that.expiresAt,_that.status,_that.price,_that.aut
 @JsonSerializable()
 
 class _StoreIntegrationSubscription extends StoreIntegrationSubscription {
-  const _StoreIntegrationSubscription({required this.startAt, this.expiresAt, this.status = IntegrationBillingStatus.active, this.price = 0, this.autoRenew = true, this.failedAttempts = 0, this.nextRetryAt}): super._();
+  const _StoreIntegrationSubscription({required this.startAt, this.expiresAt, this.status = IntegrationBillingStatus.active, this.price = 0, this.autoRenew = true, this.failedAttempts = 0, this.nextRetryAt, @JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson) this.discount}): super._();
   factory _StoreIntegrationSubscription.fromJson(Map<String, dynamic> json) => _$StoreIntegrationSubscriptionFromJson(json);
 
 @override final  DateTime startAt;
@@ -1888,6 +1890,8 @@ class _StoreIntegrationSubscription extends StoreIntegrationSubscription {
 @override@JsonKey() final  bool autoRenew;
 @override@JsonKey() final  int failedAttempts;
 @override final  DateTime? nextRetryAt;
+/// The offer this subscription was bought with, while it still matters.
+@override@JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson) final  SubscriptionDiscount? discount;
 
 /// Create a copy of StoreIntegrationSubscription
 /// with the given fields replaced by the non-null parameter values.
@@ -1902,18 +1906,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StoreIntegrationSubscription&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.price, price) || other.price == price)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&(identical(other.failedAttempts, failedAttempts) || other.failedAttempts == failedAttempts)&&(identical(other.nextRetryAt, nextRetryAt) || other.nextRetryAt == nextRetryAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _StoreIntegrationSubscription&&(identical(other.startAt, startAt) || other.startAt == startAt)&&(identical(other.expiresAt, expiresAt) || other.expiresAt == expiresAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.price, price) || other.price == price)&&(identical(other.autoRenew, autoRenew) || other.autoRenew == autoRenew)&&(identical(other.failedAttempts, failedAttempts) || other.failedAttempts == failedAttempts)&&(identical(other.nextRetryAt, nextRetryAt) || other.nextRetryAt == nextRetryAt)&&(identical(other.discount, discount) || other.discount == discount));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,startAt,expiresAt,status,price,autoRenew,failedAttempts,nextRetryAt);
+    return Object.hash(runtimeType,startAt,expiresAt,status,price,autoRenew,failedAttempts,nextRetryAt,discount);
 }
 
 @override
 String toString() {
-    return 'StoreIntegrationSubscription(startAt: $startAt, expiresAt: $expiresAt, status: $status, price: $price, autoRenew: $autoRenew, failedAttempts: $failedAttempts, nextRetryAt: $nextRetryAt)';
+    return 'StoreIntegrationSubscription(startAt: $startAt, expiresAt: $expiresAt, status: $status, price: $price, autoRenew: $autoRenew, failedAttempts: $failedAttempts, nextRetryAt: $nextRetryAt, discount: $discount)';
 }
 
 
@@ -1924,7 +1928,7 @@ abstract mixin class _$StoreIntegrationSubscriptionCopyWith<$Res> implements $St
   factory _$StoreIntegrationSubscriptionCopyWith(_StoreIntegrationSubscription value, $Res Function(_StoreIntegrationSubscription) _then) = __$StoreIntegrationSubscriptionCopyWithImpl;
 @override @useResult
 $Res call({
- DateTime startAt, DateTime? expiresAt, IntegrationBillingStatus status, num price, bool autoRenew, int failedAttempts, DateTime? nextRetryAt
+ DateTime startAt, DateTime? expiresAt, IntegrationBillingStatus status, num price, bool autoRenew, int failedAttempts, DateTime? nextRetryAt,@JsonKey(fromJson: SubscriptionDiscount.maybeFromJson, toJson: _subscriptionDiscountToJson) SubscriptionDiscount? discount
 });
 
 
@@ -1941,7 +1945,7 @@ class __$StoreIntegrationSubscriptionCopyWithImpl<$Res>
 
 /// Create a copy of StoreIntegrationSubscription
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? startAt = null,Object? expiresAt = freezed,Object? status = null,Object? price = null,Object? autoRenew = null,Object? failedAttempts = null,Object? nextRetryAt = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? startAt = null,Object? expiresAt = freezed,Object? status = null,Object? price = null,Object? autoRenew = null,Object? failedAttempts = null,Object? nextRetryAt = freezed,Object? discount = freezed,}) {
   return _then(_StoreIntegrationSubscription(
 startAt: null == startAt ? _self.startAt : startAt // ignore: cast_nullable_to_non_nullable
 as DateTime,expiresAt: freezed == expiresAt ? _self.expiresAt : expiresAt // ignore: cast_nullable_to_non_nullable
@@ -1950,7 +1954,8 @@ as IntegrationBillingStatus,price: null == price ? _self.price : price // ignore
 as num,autoRenew: null == autoRenew ? _self.autoRenew : autoRenew // ignore: cast_nullable_to_non_nullable
 as bool,failedAttempts: null == failedAttempts ? _self.failedAttempts : failedAttempts // ignore: cast_nullable_to_non_nullable
 as int,nextRetryAt: freezed == nextRetryAt ? _self.nextRetryAt : nextRetryAt // ignore: cast_nullable_to_non_nullable
-as DateTime?,
+as DateTime?,discount: freezed == discount ? _self.discount : discount // ignore: cast_nullable_to_non_nullable
+as SubscriptionDiscount?,
   ));
 }
 

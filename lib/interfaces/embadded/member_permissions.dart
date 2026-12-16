@@ -85,6 +85,21 @@ enum StorePermission {
   /// Other members' performance (team tables, member breakdowns).
   analyticsTeam(MemberScope.analytics, _editorOnly),
 
+  /// Team inbox: read threads (a confermer reads their own, or all with `canSeeAllThreads`).
+  inboxRead(MemberScope.inboxRead, _readRoles),
+
+  /// Reply, notes, status, labels, refs, mark read (a confermer: own threads only).
+  inboxReply(MemberScope.inbox, _editorConfermer),
+
+  /// Assign threads and manage contacts.
+  inboxAssign(MemberScope.inbox, _editorOnly),
+
+  /// Batch sends (up to 100 messages).
+  inboxBulk(MemberScope.inbox, _editorOnly),
+
+  /// The store's contacts. Never a confermer.
+  contactsRead(MemberScope.inboxRead, _editorViewer),
+
   /// Team pay: everyone's balances, statements and pay rules.
   teamRead(MemberScope.teamRead, _editorOnly),
 

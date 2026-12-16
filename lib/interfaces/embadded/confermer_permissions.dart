@@ -26,6 +26,9 @@ abstract class ConfermerPermissions with _$ConfermerPermissions {
 
     /// Store-wide order counts and rates in analytics (never money).
     @Default(false) bool canSeeStoreStats,
+
+    /// Read every inbox thread, not just the ones assigned to them (replies stay on their own).
+    @Default(false) bool canSeeAllThreads,
     @Default({}) Map<String, dynamic> metadata,
   }) = _ConfermerPermissions;
 
@@ -52,6 +55,7 @@ extension StoreMemberConfermerX on StoreMember {
       canSeeAllOrders: metadata['canSeeAllOrders'] == true,
       canAssignOrder: metadata['canAssignOrder'] == true,
       canReAssignOrder: metadata['canReAssignOrder'] == true,
+      canSeeAllThreads: metadata['canSeeAllThreads'] == true,
     );
   }
 }

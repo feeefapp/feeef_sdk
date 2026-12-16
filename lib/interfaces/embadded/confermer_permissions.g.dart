@@ -13,6 +13,7 @@ _ConfermerPermissions _$ConfermerPermissionsFromJson(
   canAssignOrder: json['canAssignOrder'] as bool? ?? false,
   canReAssignOrder: json['canReAssignOrder'] as bool? ?? false,
   canSeeStoreStats: json['canSeeStoreStats'] as bool? ?? false,
+  canSeeAllThreads: json['canSeeAllThreads'] as bool? ?? false,
   metadata: json['metadata'] as Map<String, dynamic>? ?? const {},
 );
 
@@ -23,5 +24,6 @@ Map<String, dynamic> _$ConfermerPermissionsToJson(
   'canAssignOrder': instance.canAssignOrder,
   'canReAssignOrder': instance.canReAssignOrder,
   'canSeeStoreStats': instance.canSeeStoreStats,
+  'canSeeAllThreads': instance.canSeeAllThreads,
   'metadata': instance.metadata,
 };

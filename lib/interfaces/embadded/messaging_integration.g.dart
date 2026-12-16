@@ -45,6 +45,10 @@ _MessagingRule _$MessagingRuleFromJson(
   channels:
       (json['channels'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [MessagingChannels.whatsapp],
+  assignTo: json['assignTo'] as String?,
+  addLabels:
+      (json['addLabels'] as List<dynamic>?)?.map((e) => e as String).toList() ??
+      const [],
 );
 
 Map<String, dynamic> _$MessagingRuleToJson(_MessagingRule instance) =>
@@ -55,6 +59,8 @@ Map<String, dynamic> _$MessagingRuleToJson(_MessagingRule instance) =>
       'locale': instance.locale,
       'variables': instance.variables,
       'channels': instance.channels,
+      'assignTo': instance.assignTo,
+      'addLabels': instance.addLabels,
     };
 
 _MessagingConfirmation _$MessagingConfirmationFromJson(

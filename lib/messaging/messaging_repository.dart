@@ -14,6 +14,9 @@ import 'dart:math';
 
 import 'package:dio/dio.dart';
 
+import '../realtime/realtime.dart';
+import 'inbox_repository.dart';
+
 /// A sender in Cloud: Feeef's shared one (`platform`) or the store's own WhatsApp number.
 class MessagingSender {
   const MessagingSender({
@@ -689,6 +692,13 @@ class MessagingError {
   /// The name is taken in this language, or Meta still holds a deleted one (up to 4 weeks).
   bool get templateExists => code == 'messaging_template_exists';
 
+  /// The store's daily spend limit stopped a send (402; `details`: `day`, `daily_cap_micros`,
+  /// `spent_micros`, `estimated_micros`).
+  bool get spendCapReached => code == 'messaging_spend_cap_reached';
+
+  /// The balance cannot pay for the send (402 `insufficient_balance`).
+  bool get insufficientBalance => code == 'insufficient_balance';
+
   /// Templates need the store's own WhatsApp number (`messaging_no_own_number`).
   bool get noOwnNumber => code == 'messaging_no_own_number';
 
@@ -726,9 +736,38 @@ class MessagingError {
 
 /// `ff.messaging`: the merchant side of WhatsApp & SMS for one store.
 class MessagingRepository {
-  MessagingRepository({required this.client});
+  MessagingRepository({required this.client})
+    : conversations = ConversationsRepository(client),
+      notes = NotesRepository(client),
+      contacts = ContactsRepository(client),
+      messages = InboxMessagesRepository(client),
+      batch = MessagingBatchRepository(client),
+      spend = MessagingSpendRepository(client);
 
   final Dio client;
+
+  /// The team inbox: threads (`inbox.read` / `inbox.reply` / `inbox.assign`).
+  final ConversationsRepository conversations;
+
+  /// Internal notes on threads.
+  final NotesRepository notes;
+
+  /// The store's contacts (`contacts.read`).
+  final ContactsRepository contacts;
+
+  /// Message history across threads, e.g. one order's by `ref: ['order:<id>']`.
+  final InboxMessagesRepository messages;
+
+  /// Batch sends (`inbox.bulk`).
+  final MessagingBatchRepository batch;
+
+  /// Prices, spend and the daily cap (`messaging.spend.read`; the cap is the owner's).
+  final MessagingSpendRepository spend;
+
+  /// Live hints for the store's inbox (`{type, id, revision, updatedAt}`, never text): refetch
+  /// the named thread.
+  Stream<InboxLiveEvent> live(Realtime realtime, String storeId) =>
+      inboxLiveEvents(realtime, storeId);
 
   String _base(String storeId) =>
       '/stores/${Uri.encodeComponent(storeId)}/messaging';

@@ -76,6 +76,12 @@ abstract class MessagingRule with _$MessagingRule {
 
     /// [MessagingChannels] values, 1–2, distinct; WhatsApp first is the usual choice.
     @Default([MessagingChannels.whatsapp]) List<String> channels,
+
+    /// `user:<id>` of a store member: after the send, an unassigned thread goes to them.
+    String? assignTo,
+
+    /// Up to 5 labels (`a-z`, digits, `_`) added to the thread after the send.
+    @Default([]) List<String> addLabels,
   }) = _MessagingRule;
 
   factory MessagingRule.fromJson(Map<String, dynamic> json) =>

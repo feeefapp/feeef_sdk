@@ -42,6 +42,10 @@ abstract final class MemberScope {
   static const team = 'team';
   static const teamRead = 'team.read';
 
+  /// Team inbox (WhatsApp & SMS threads): `inbox` replies and assigns, `inbox.read` only reads.
+  static const inbox = 'inbox';
+  static const inboxRead = 'inbox.read';
+
   static const wildcard = '*';
 
   static const List<String> all = [
@@ -70,6 +74,8 @@ abstract final class MemberScope {
     analyticsRead,
     team,
     teamRead,
+    inbox,
+    inboxRead,
     wildcard,
   ];
 }

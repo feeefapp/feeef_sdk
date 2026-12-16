@@ -91,7 +91,15 @@ void main() {
       expect(m.confirmation!.confirmStatusId, isNull);
 
       final json = jsonDecode(jsonEncode(m.toJson())) as Map<String, dynamic>;
-      expect(json['rules'], _settings['rules']);
+      // Rule actions are optional in the validator; the model writes them as empty.
+      expect(json['rules'], [
+        for (final rule in _settings['rules'] as List)
+          {
+            ...(rule as Map<String, dynamic>),
+            'assignTo': null,
+            'addLabels': <String>[],
+          },
+      ]);
       final confirmation = json['confirmation'] as Map<String, dynamic>;
       // The validator requires these keys (nullable, not optional).
       expect(confirmation.containsKey('cancelButton'), isTrue);

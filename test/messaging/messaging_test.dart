@@ -230,40 +230,72 @@ void main() {
       expect(sender.id, 'snd_new');
     });
 
-    test('connectTelegram sends the channel and the bot token trimmed', () async {
-      final r = _Recorder(
-        (_) => (
-          201,
-          {
-            'data': {
-              'id': 'snd_tg',
-              'scope': 'own',
-              'channel': 'telegram',
-              'provider': 'telegram_bot',
-              'display_name': 'Shop bot',
-              'address': '@shop_bot',
-              'status': 'active',
-              'quality': 'unknown',
+    test(
+      'whatsappSignup returns the page URL; senders read embeddedSignup',
+      () async {
+        final r = _Recorder((o) {
+          if (o.path.endsWith('/whatsapp-signup')) {
+            return (
+              200,
+              {
+                'data': {
+                  'url': 'https://api.test/v1/integrations/whatsapp/signup?state=abc',
+                  'expiresAt': '2026-12-17T10:20:00.000Z',
+                },
+              },
+            );
+          }
+          return (
+            200,
+            {'data': <Object>[], 'selected': null, 'embeddedSignup': true},
+          );
+        });
+        final url = await r.messaging.whatsappSignup('s1');
+        expect(url.queryParameters['state'], 'abc');
+        expect(r.calls.single.method, 'POST');
+        expect(r.calls.single.path, '/stores/s1/messaging/whatsapp-signup');
+        final senders = await r.messaging.senders('s1');
+        expect(senders.embeddedSignup, isTrue);
+      },
+    );
+
+    test(
+      'connectTelegram sends the channel and the bot token trimmed',
+      () async {
+        final r = _Recorder(
+          (_) => (
+            201,
+            {
+              'data': {
+                'id': 'snd_tg',
+                'scope': 'own',
+                'channel': 'telegram',
+                'provider': 'telegram_bot',
+                'display_name': 'Shop bot',
+                'address': '@shop_bot',
+                'status': 'active',
+                'quality': 'unknown',
+              },
             },
-          },
-        ),
-      );
-      final sender = await r.messaging.connectTelegram(
-        's1',
-        botToken: ' 123:abc ',
-        name: 'Shop bot',
-      );
-      final call = r.calls.single;
-      expect(call.method, 'POST');
-      expect(call.path, '/stores/s1/messaging/senders');
-      expect(call.data, {
-        'channel': 'telegram',
-        'botToken': '123:abc',
-        'name': 'Shop bot',
-      });
-      expect(sender.channel, 'telegram');
-      expect(sender.address, '@shop_bot');
-    });
+          ),
+        );
+        final sender = await r.messaging.connectTelegram(
+          's1',
+          botToken: ' 123:abc ',
+          name: 'Shop bot',
+        );
+        final call = r.calls.single;
+        expect(call.method, 'POST');
+        expect(call.path, '/stores/s1/messaging/senders');
+        expect(call.data, {
+          'channel': 'telegram',
+          'botToken': '123:abc',
+          'name': 'Shop bot',
+        });
+        expect(sender.channel, 'telegram');
+        expect(sender.address, '@shop_bot');
+      },
+    );
 
     test('templates, sync, delete and test hit their routes', () async {
       final r = _Recorder((o) {

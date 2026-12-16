@@ -83,10 +83,18 @@ class MessagingSender {
 /// `GET stores/:id/messaging/senders`: every sender the store may use and the one its settings
 /// pick (null = Feeef's shared senders).
 class MessagingSenders {
-  const MessagingSenders({required this.data, this.selected});
+  const MessagingSenders({
+    required this.data,
+    this.selected,
+    this.embeddedSignup = false,
+  });
 
   final List<MessagingSender> data;
   final String? selected;
+
+  /// "Connect with Facebook" (WhatsApp Embedded Signup) is offered; see
+  /// [MessagingRepository.whatsappSignup]. The pasted-credentials connect stays available.
+  final bool embeddedSignup;
 
   List<MessagingSender> get own => [
     for (final s in data)
@@ -104,6 +112,7 @@ class MessagingSenders {
             MessagingSender.fromJson(Map<String, dynamic>.from(row as Map)),
         ],
         selected: json['selected'] as String?,
+        embeddedSignup: json['embeddedSignup'] == true,
       );
 }
 
@@ -814,6 +823,18 @@ class MessagingRepository {
     return MessagingSender.fromJson(
       Map<String, dynamic>.from(_map(res)['data'] as Map),
     );
+  }
+
+  /// Starts "Connect with Facebook" (WhatsApp Embedded Signup): a page URL, valid 20 minutes, to
+  /// open in a browser. The merchant signs in with Facebook there and picks or creates the
+  /// WhatsApp account and number; the page connects it. Reload [senders] when the user comes back.
+  Future<Uri> whatsappSignup(String storeId, {CancelToken? cancelToken}) async {
+    final res = await client.post(
+      '${_base(storeId)}/whatsapp-signup',
+      cancelToken: cancelToken,
+    );
+    final data = Map<String, dynamic>.from(_map(res)['data'] as Map);
+    return Uri.parse(data['url'] as String);
   }
 
   /// Connects the store's own Telegram bot ([botToken] from @BotFather). Customers who message

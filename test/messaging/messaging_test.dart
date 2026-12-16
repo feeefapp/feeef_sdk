@@ -230,6 +230,41 @@ void main() {
       expect(sender.id, 'snd_new');
     });
 
+    test('connectTelegram sends the channel and the bot token trimmed', () async {
+      final r = _Recorder(
+        (_) => (
+          201,
+          {
+            'data': {
+              'id': 'snd_tg',
+              'scope': 'own',
+              'channel': 'telegram',
+              'provider': 'telegram_bot',
+              'display_name': 'Shop bot',
+              'address': '@shop_bot',
+              'status': 'active',
+              'quality': 'unknown',
+            },
+          },
+        ),
+      );
+      final sender = await r.messaging.connectTelegram(
+        's1',
+        botToken: ' 123:abc ',
+        name: 'Shop bot',
+      );
+      final call = r.calls.single;
+      expect(call.method, 'POST');
+      expect(call.path, '/stores/s1/messaging/senders');
+      expect(call.data, {
+        'channel': 'telegram',
+        'botToken': '123:abc',
+        'name': 'Shop bot',
+      });
+      expect(sender.channel, 'telegram');
+      expect(sender.address, '@shop_bot');
+    });
+
     test('templates, sync, delete and test hit their routes', () async {
       final r = _Recorder((o) {
         if (o.path.endsWith('/templates')) {

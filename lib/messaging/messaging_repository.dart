@@ -816,6 +816,30 @@ class MessagingRepository {
     );
   }
 
+  /// Connects the store's own Telegram bot ([botToken] from @BotFather). Customers who message
+  /// the bot land in the inbox and get their replies there. A bot can't write to anyone first,
+  /// so it is never the order-confirmation sender (`senderId` stays a WhatsApp number).
+  Future<MessagingSender> connectTelegram(
+    String storeId, {
+    required String botToken,
+    String? name,
+    CancelToken? cancelToken,
+  }) async {
+    final trimmed = name?.trim();
+    final res = await client.post(
+      '${_base(storeId)}/senders',
+      data: {
+        'channel': 'telegram',
+        'botToken': botToken.trim(),
+        if (trimmed != null && trimmed.isNotEmpty) 'name': trimmed,
+      },
+      cancelToken: cancelToken,
+    );
+    return MessagingSender.fromJson(
+      Map<String, dynamic>.from(_map(res)['data'] as Map),
+    );
+  }
+
   /// Removes one of the store's own senders (the backend clears `senderId` when it was picked).
   Future<void> deleteSender(
     String storeId,

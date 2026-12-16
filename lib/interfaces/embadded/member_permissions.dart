@@ -27,6 +27,9 @@ enum StorePermission {
   /// Delete the store — owner only.
   storeDelete(MemberScope.store, _ownerOnly),
 
+  /// Store plan and dues billing, and the messaging daily spend limit — owner only.
+  storeBilling(MemberScope.store, _ownerOnly),
+
   /// Read integration configs (private member view).
   integrationsRead(MemberScope.storeIntegrations, _readRoles),
 
@@ -99,6 +102,9 @@ enum StorePermission {
 
   /// The store's contacts. Never a confermer.
   contactsRead(MemberScope.inboxRead, _editorViewer),
+
+  /// What messaging costs the store: prices, spend, the daily limit. Never a confermer.
+  messagingSpendRead(MemberScope.storeIntegrations, _editorViewer),
 
   /// Team pay: everyone's balances, statements and pay rules.
   teamRead(MemberScope.teamRead, _editorOnly),

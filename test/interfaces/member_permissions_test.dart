@@ -93,7 +93,10 @@ void main() {
 
     test('editor holds everything except owner-only', () {
       for (final p in StorePermission.values) {
-        if (p == StorePermission.storeDelete) continue;
+        if (p == StorePermission.storeDelete ||
+            p == StorePermission.storeBilling) {
+          continue;
+        }
         expect(
           roleAllowsPermission(StoreMemberRole.editor, p),
           isTrue,

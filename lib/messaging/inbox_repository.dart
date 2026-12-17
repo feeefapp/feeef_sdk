@@ -369,7 +369,10 @@ class InboxContact {
 
   /// Cloud answers `telegram: {chat_id, username}`; older rows may nest it under `channels`.
   static String? _telegramUsername(Json json) {
-    for (final holder in [json['telegram'], (json['channels'] as Map?)?['telegram']]) {
+    for (final holder in [
+      json['telegram'],
+      (json['channels'] as Map?)?['telegram'],
+    ]) {
       if (holder is Map && holder['username'] is String) {
         final name = (holder['username'] as String).trim();
         if (name.isNotEmpty) return name;
@@ -524,7 +527,8 @@ class ConversationsRepository {
     };
     return ConversationCounts(
       groups,
-      total: (body['total'] as num?)?.toInt() ??
+      total:
+          (body['total'] as num?)?.toInt() ??
           groups.values.fold<int>(0, (a, b) => a + b),
     );
   }
@@ -659,6 +663,54 @@ class ConversationsRepository {
         'reply_to': ?replyTo,
         'refs': ?refs,
         'purpose': ?purpose,
+      },
+      options: _key(idempotencyKey),
+    );
+    return InboxMessage.fromJson(_body(res));
+  }
+
+  /// The thread [phone] already has on [sender] (`snd_…`), or null when there is none yet (or it
+  /// is another confermer's). The number may be written nationally; the store's country applies.
+  Future<InboxConversation?> lookup(
+    String storeId, {
+    required String sender,
+    required String phone,
+  }) async {
+    try {
+      final res = await client.get(
+        '${_base(storeId)}/conversations/lookup',
+        queryParameters: {'sender': sender, 'phone': phone},
+      );
+      return InboxConversation.fromJson(_body(res));
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) return null;
+      rethrow;
+    }
+  }
+
+  /// The first message to [to] from [sender] (`inbox.reply`): opens the thread, or continues the
+  /// one the number already has. [channel] is `whatsapp` or `sms`. The answer's
+  /// [InboxMessage.conversation] is the thread to open. A confermer's new thread is assigned to
+  /// them; a number held by someone else answers 403 `thread_not_yours`.
+  Future<InboxMessage> start(
+    String storeId, {
+    required String sender,
+    required String to,
+    required Json content,
+    String? channel,
+    String? contactName,
+    List<String>? refs,
+    String? idempotencyKey,
+  }) async {
+    final res = await client.post(
+      '${_base(storeId)}/messages',
+      data: {
+        'sender': sender,
+        'to': to,
+        'content': content,
+        'channel': ?channel,
+        'contact_name': ?contactName,
+        'refs': ?refs,
       },
       options: _key(idempotencyKey),
     );

@@ -54,6 +54,68 @@ const _thread = {
 };
 
 void main() {
+  group('new conversation', () {
+    test('lookup returns the thread or null on 404; start posts the allowlisted body', () async {
+      var missing = false;
+      final dio = Dio(BaseOptions(baseUrl: 'https://feeef.test/v1'));
+      final calls = <RequestOptions>[];
+      dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) {
+            calls.add(options);
+            if (missing && options.path.endsWith('/lookup')) {
+              handler.reject(
+                DioException(
+                  requestOptions: options,
+                  response: Response(requestOptions: options, statusCode: 404),
+                  type: DioExceptionType.badResponse,
+                ),
+              );
+              return;
+            }
+            handler.resolve(
+              Response(
+                requestOptions: options,
+                statusCode: 200,
+                data: options.method == 'POST'
+                    ? {'id': 'mmsg_1', 'conversation': 'cvs_9', 'status': 'queued'}
+                    : _thread,
+              ),
+            );
+          },
+        ),
+      );
+      final conversations = MessagingRepository(client: dio).conversations;
+      final found = await conversations.lookup('s1', sender: 'snd_1', phone: '0555123456');
+      expect(found?.id, 'cvs_1');
+      expect(calls[0].path, '/stores/s1/messaging/conversations/lookup');
+      expect(calls[0].queryParameters, {'sender': 'snd_1', 'phone': '0555123456'});
+      missing = true;
+      expect(await conversations.lookup('s1', sender: 'snd_1', phone: '0555'), isNull);
+
+      final sent = await conversations.start(
+        's1',
+        sender: 'snd_1',
+        to: '0555123456',
+        content: {'type': 'text', 'body': 'hi'},
+        channel: 'sms',
+        contactName: 'Amine',
+        idempotencyKey: 'start-12345678',
+      );
+      expect(sent.conversation, 'cvs_9');
+      final post = calls.last;
+      expect('${post.method} ${post.path}', 'POST /stores/s1/messaging/messages');
+      expect(post.headers['Idempotency-Key'], 'start-12345678');
+      expect(post.data, {
+        'sender': 'snd_1',
+        'to': '0555123456',
+        'content': {'type': 'text', 'body': 'hi'},
+        'channel': 'sms',
+        'contact_name': 'Amine',
+      });
+    });
+  });
+
   group('conversations', () {
     test('list sends comma lists and skips empty values; parses rows and embedded orders', () async {
       final r = _Recorder(
@@ -101,18 +163,25 @@ void main() {
       expect(c.orders['o1']!.total, 1500);
     });
 
-    test('a Telegram contact carries its username and may have no phone', () async {
-      final r = _Recorder(
-        (_) => {
-          ..._thread,
-          'contact_profile': {'name': null, 'phone': null, 'telegram_username': 'amine_dz'},
-        },
-      );
-      final c = await r.messaging.conversations.get('s1', 'cvs_1');
-      expect(c.telegramUsername, 'amine_dz');
-      expect(c.contactPhone, isNull);
-      expect(c.contactName, isNull);
-    });
+    test(
+      'a Telegram contact carries its username and may have no phone',
+      () async {
+        final r = _Recorder(
+          (_) => {
+            ..._thread,
+            'contact_profile': {
+              'name': null,
+              'phone': null,
+              'telegram_username': 'amine_dz',
+            },
+          },
+        );
+        final c = await r.messaging.conversations.get('s1', 'cvs_1');
+        expect(c.telegramUsername, 'amine_dz');
+        expect(c.contactPhone, isNull);
+        expect(c.contactName, isNull);
+      },
+    );
 
     test('update sends only what is set; unassign sends null', () async {
       final r = _Recorder((_) => _thread);

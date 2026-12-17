@@ -50,47 +50,55 @@ mixin ModelAuthMixin<T extends Model> on ModelRepository<T> {
   Subscription? _realtimeSubscription;
   Subscription? get realtimeSubscription => _realtimeSubscription;
 
+  /// The `users/:id` channel [_realtimeSubscription] listens on.
+  String? _realtimeChannel;
+
+  /// Follows `users/:id` for the signed-in account: wallet credits, transfers
+  /// and profile edits replace [auth]'s user as they happen.
   Future<void> _listenToRealtimeSubscription() async {
-    if (auth == null) return;
-    if (_realtimeSubscription != null &&
-        _realtimeSubscription?.isCreated == true) {
-      developer.log(
-        'Realtime subscription already exists for user ${auth!.user.id}',
-      );
-      return;
-    }
+    final current = auth;
+    if (current == null) return;
+    final channel = 'users/${current.user.id}';
+    if (_realtimeChannel == channel && _realtimeSubscription != null) return;
+    await _stopRealtimeSubscription();
+    _realtimeChannel = channel;
     try {
-      final channel = 'users/${auth!.user.id}';
-      developer.log('Setting up realtime subscription for channel: $channel');
-      _realtimeSubscription = await realtime?.subscribe(channel);
-      _realtimeSubscription?.onMessage((data) {
-        developer.log(
-          'Received realtime message on users/${auth?.user.id}: $data',
-        );
-        if (data is Map<String, dynamic>) {
-          try {
-            var event = RealtimeCrudEvent.fromJson(data);
-            var user = modelFromJson(event.data);
-            developer.log(
-              'Processing realtime event: ${event.event} for user ${user.id}',
-            );
-            auth = auth!.copyWith(user: user);
-            developer.log('Updated auth with new user data: ${user}');
-          } catch (e) {
-            developer.log('Error processing realtime message: $e');
-            developer.log('Message data: $data');
-          }
-        } else {
-          developer.log(
-            'Cant parse realtime message - not a Map: ${data.runtimeType}',
+      final subscription = await realtime?.subscribe(channel);
+      if (_realtimeChannel != channel) {
+        // Switched or signed out while subscribing.
+        await realtime?.unsubscribe(channel);
+        return;
+      }
+      _realtimeSubscription = subscription;
+      subscription?.onMessage((data) {
+        if (data is! Map) return;
+        try {
+          final event = RealtimeCrudEvent.fromJson(
+            Map<String, dynamic>.from(data),
           );
+          final user = modelFromJson(event.data);
+          final now = auth;
+          // A late event for another account (after a switch) never replaces this one.
+          if (now == null || 'users/${now.user.id}' != channel) return;
+          auth = now.copyWith(user: user);
+        } catch (e) {
+          developer.log('Error processing realtime message: $e');
         }
       });
-      developer.log(
-        'Realtime subscription set up successfully for user ${auth!.user.id}',
-      );
     } catch (e) {
       developer.log('Error setting up realtime subscription: $e');
+    }
+  }
+
+  Future<void> _stopRealtimeSubscription() async {
+    final channel = _realtimeChannel;
+    _realtimeChannel = null;
+    _realtimeSubscription = null;
+    if (channel == null) return;
+    try {
+      await realtime?.unsubscribe(channel);
+    } catch (e) {
+      developer.log('Error cleaning up realtime subscription: $e');
     }
   }
 
@@ -180,12 +188,8 @@ mixin ModelAuthMixin<T extends Model> on ModelRepository<T> {
     _auth = value;
     _saveAuthToken(_auth);
     _authController.add(value);
-    if (value == null && _realtimeSubscription != null) {
-      _realtimeSubscription?.delete().catchError((e) {
-        developer.log('Error cleaning up realtime subscription: $e');
-      });
-      _realtimeSubscription = null;
-    }
+    // Another account (or none): stop following the previous one's channel.
+    if (previousId != nextId) unawaited(_stopRealtimeSubscription());
   }
 
   final _authController = StreamController<AuthResponse<T>?>.broadcast();
@@ -551,15 +555,7 @@ mixin ModelAuthMixin<T extends Model> on ModelRepository<T> {
   }
 
   Future<void> signout() async {
-    if (_realtimeSubscription != null) {
-      try {
-        await _realtimeSubscription?.delete();
-        developer.log('Cleaned up realtime subscription on signout');
-      } catch (e) {
-        developer.log('Error cleaning up realtime subscription: $e');
-      }
-      _realtimeSubscription = null;
-    }
+    await _stopRealtimeSubscription();
     auth = null;
     client.options.headers.remove('Authorization');
   }

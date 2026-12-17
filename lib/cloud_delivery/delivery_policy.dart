@@ -19,19 +19,29 @@ enum NoDeskCityPolicy {
 /// store (`store.configs.delivery`), the store from the platform default
 /// ([DeliveryPolicy.platformDefault]).
 class DeliveryPolicy {
-  const DeliveryPolicy({this.home, this.pickup, this.noDeskCity});
+  const DeliveryPolicy({
+    this.home,
+    this.pickup,
+    this.noDeskCity,
+    this.showDesks,
+  });
 
   static const platformDefault = DeliveryPolicy(
     home: true,
     pickup: true,
     noDeskCity: NoDeskCityPolicy.nearest,
+    showDesks: false,
   );
 
   final bool? home;
   final bool? pickup;
   final NoDeskCityPolicy? noDeskCity;
 
-  bool get isEmpty => home == null && pickup == null && noDeskCity == null;
+  /// Checkout marks the cities that have a pickup desk and names the closest one.
+  final bool? showDesks;
+
+  bool get isEmpty =>
+      home == null && pickup == null && noDeskCity == null && showDesks == null;
 
   static DeliveryPolicy? fromJsonOrNull(Object? raw) {
     if (raw is! Map) return null;
@@ -39,6 +49,7 @@ class DeliveryPolicy {
       home: raw['home'] is bool ? raw['home'] as bool : null,
       pickup: raw['pickup'] is bool ? raw['pickup'] as bool : null,
       noDeskCity: NoDeskCityPolicy.tryParse(raw['noDeskCity']),
+      showDesks: raw['showDesks'] is bool ? raw['showDesks'] as bool : null,
     );
     return policy.isEmpty ? null : policy;
   }
@@ -50,6 +61,7 @@ class DeliveryPolicy {
     if (home != null) 'home': home,
     if (pickup != null) 'pickup': pickup,
     if (noDeskCity != null) 'noDeskCity': noDeskCity!.name,
+    if (showDesks != null) 'showDesks': showDesks,
   };
 
   /// Fields set here win over [fallback].
@@ -57,6 +69,7 @@ class DeliveryPolicy {
     home: home ?? fallback?.home,
     pickup: pickup ?? fallback?.pickup,
     noDeskCity: noDeskCity ?? fallback?.noDeskCity,
+    showDesks: showDesks ?? fallback?.showDesks,
   );
 
   /// Effective policy: [account] over [store] over the platform default.
@@ -71,10 +84,12 @@ class DeliveryPolicy {
     bool? home,
     bool? pickup,
     NoDeskCityPolicy? noDeskCity,
+    bool? showDesks,
   }) => DeliveryPolicy(
     home: home ?? this.home,
     pickup: pickup ?? this.pickup,
     noDeskCity: noDeskCity ?? this.noDeskCity,
+    showDesks: showDesks ?? this.showDesks,
   );
 
   @override
@@ -82,8 +97,9 @@ class DeliveryPolicy {
       other is DeliveryPolicy &&
       other.home == home &&
       other.pickup == pickup &&
-      other.noDeskCity == noDeskCity;
+      other.noDeskCity == noDeskCity &&
+      other.showDesks == showDesks;
 
   @override
-  int get hashCode => Object.hash(home, pickup, noDeskCity);
+  int get hashCode => Object.hash(home, pickup, noDeskCity, showDesks);
 }

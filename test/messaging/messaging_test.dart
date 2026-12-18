@@ -486,12 +486,12 @@ void main() {
               'data': [
                 {
                   'id': 'tpl_1',
-                  'accountId': 'acc_abc123',
+                  'account_id': 'acc_abc123',
                   'name': 'confirm_order',
                   'locale': 'ar',
                   'category': 'UTILITY',
                   'slots': ['1', '2'],
-                  'slotInfo': [
+                  'slot_info': [
                     {'key': '1', 'part': 'body', 'example': 'Amina'},
                     {'key': '2', 'part': 'body', 'example': null},
                   ],
@@ -624,16 +624,16 @@ void main() {
     };
     final row = {
       'id': 'mtp_1',
-      'accountId': 'acc_own',
+      'account_id': 'acc_own',
       'name': 'order_confirmation',
       'locale': 'en',
       'category': 'utility',
       'status': 'rejected',
-      'rejectionReason': 'INVALID_FORMAT',
-      'updatedAt': '2026-10-31T10:00:00Z',
-      'mediaHeader': false,
+      'rejection_reason': 'INVALID_FORMAT',
+      'updated_at': '2026-10-31T10:00:00Z',
+      'media_header': false,
       'slots': ['customer_name', 'order_id'],
-      'slotInfo': [
+      'slot_info': [
         {'key': 'customer_name', 'part': 'body', 'example': 'Amine'},
       ],
       'buttons': [
@@ -661,7 +661,7 @@ void main() {
               200,
               {
                 'data': [row],
-                'accountId': 'acc_own',
+                'account_id': 'acc_own',
                 'variables': ['customer_name'],
               },
             );

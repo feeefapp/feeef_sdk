@@ -165,13 +165,13 @@ class MessagingTemplate {
     Map<String, dynamic> json,
   ) => MessagingTemplate(
     id: json['id'].toString(),
-    accountId: json['accountId'] as String?,
+    accountId: json['account_id'] as String?,
     name: json['name'] as String,
     locale: json['locale'] as String,
     category: json['category'] as String?,
     slots: [for (final s in (json['slots'] as List? ?? const [])) s.toString()],
     slotInfo: [
-      for (final s in (json['slotInfo'] as List? ?? const []))
+      for (final s in (json['slot_info'] as List? ?? const []))
         MessagingTemplateSlot.fromJson(Map<String, dynamic>.from(s as Map)),
     ],
     buttons: [
@@ -181,9 +181,9 @@ class MessagingTemplate {
     body: json['body'] as String? ?? '',
     status: (json['status'] as String? ?? MessagingTemplateStatus.approved)
         .toLowerCase(),
-    rejectionReason: json['rejectionReason'] as String?,
-    updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? ''),
-    mediaHeader: json['mediaHeader'] == true,
+    rejectionReason: json['rejection_reason'] as String?,
+    updatedAt: DateTime.tryParse(json['updated_at'] as String? ?? ''),
+    mediaHeader: json['media_header'] == true,
     draft: json['draft'] is Map
         ? MessagingTemplateDraft.fromJson(
             Map<String, dynamic>.from(json['draft'] as Map),
@@ -225,7 +225,7 @@ class MessagingTemplates {
           for (final v in (json['variables'] as List? ?? const []))
             v.toString(),
         ],
-        accountId: json['accountId'] as String?,
+        accountId: json['account_id'] as String?,
       );
 }
 

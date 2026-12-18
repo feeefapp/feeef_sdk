@@ -1,11 +1,13 @@
-/// WhatsApp & SMS order messages (Feeef Cloud Messaging), kept in
+/// WhatsApp, Telegram & SMS order messages (Feeef Cloud Messaging), kept in
 /// `store.integrations.messaging` (backend `services/integrations/messaging_rules.ts`).
 ///
-/// - **Rules**: like ad pixel rules. When an order reaches [MessagingRule.on] (a phase, a
-///   catalog status or paid) an approved WhatsApp template is sent, falling back to SMS when
-///   the rule allows it.
+/// - **Status updates** ([MessagingUpdates]): rules like ad pixel rules. When an order reaches
+///   [MessagingRule.on] (a phase, a catalog status or paid) an approved template is sent.
 /// - **Confirmation**: when an order is placed, a template with Confirm / Cancel quick
 ///   replies goes out; the customer's tap applies the chosen catalog status.
+///
+/// Each of the two has an ordered list of account ids (`MessagingAccount.id`): the first
+/// account that can reach the customer sends.
 ///
 /// Triggers use [PixelTrigger] (same strings as pixel rules).
 library;
@@ -16,13 +18,6 @@ import 'pixel_events.dart';
 
 part 'messaging_integration.freezed.dart';
 part 'messaging_integration.g.dart';
-
-/// Channels a rule may use, tried in order.
-abstract final class MessagingChannels {
-  static const whatsapp = 'whatsapp';
-  static const sms = 'sms';
-  static const all = [whatsapp, sms];
-}
 
 /// Max rules a store keeps (backend `MAX_MESSAGING_RULES`).
 const kMaxMessagingRules = 20;
@@ -41,24 +36,34 @@ const kMessagingVariables = [
   'product_name',
 ];
 
-/// `store.integrations.messaging`. Nulls are written as nulls on purpose: `senderId: null`
-/// means Feeef's shared senders, `confirmation: null` means no confirmation question.
+/// `store.integrations.messaging`. A null is written as null on purpose: `confirmation: null`
+/// means no confirmation question.
 @freezed
 abstract class MessagingIntegration with _$MessagingIntegration {
   const factory MessagingIntegration({
     @Default(false) bool active,
-
-    /// The store's own WhatsApp sender in Cloud (`snd_…`); null = Feeef's shared senders.
-    String? senderId,
-    @Default([]) List<MessagingRule> rules,
     MessagingConfirmation? confirmation,
+    @Default(MessagingUpdates()) MessagingUpdates updates,
   }) = _MessagingIntegration;
 
   factory MessagingIntegration.fromJson(Map<String, dynamic> json) =>
       _$MessagingIntegrationFromJson(json);
 }
 
-/// "When the order reaches [on], send [template] in [locale] on the first channel that works."
+/// Status updates: [rules] sent from the first of [accounts] that can reach the customer.
+@freezed
+abstract class MessagingUpdates with _$MessagingUpdates {
+  const factory MessagingUpdates({
+    /// Account ids, in order (`MessagingAccount.id`).
+    @Default([]) List<String> accounts,
+    @Default([]) List<MessagingRule> rules,
+  }) = _MessagingUpdates;
+
+  factory MessagingUpdates.fromJson(Map<String, dynamic> json) =>
+      _$MessagingUpdatesFromJson(json);
+}
+
+/// "When the order reaches [on], send [template] in [locale]" from the updates' first account that works.
 @freezed
 abstract class MessagingRule with _$MessagingRule {
   const MessagingRule._();
@@ -73,9 +78,6 @@ abstract class MessagingRule with _$MessagingRule {
 
     /// Slot values in the template's order (header, body, buttons): `{{chip}}` tokens or text.
     @Default([]) List<String> variables,
-
-    /// [MessagingChannels] values, 1–2, distinct; WhatsApp first is the usual choice.
-    @Default([MessagingChannels.whatsapp]) List<String> channels,
 
     /// `user:<id>` of a store member: after the send, an unassigned thread goes to them.
     String? assignTo,
@@ -96,6 +98,10 @@ abstract class MessagingRule with _$MessagingRule {
 abstract class MessagingConfirmation with _$MessagingConfirmation {
   const factory MessagingConfirmation({
     @Default(false) bool enabled,
+
+    /// Account ids, in order (`MessagingAccount.id`): the first that can reach the customer
+    /// sends the question. A Telegram bot can't write first, so it never reaches a new customer.
+    @Default([]) List<String> accounts,
 
     /// Always `phase:open` (placed orders; never drafts).
     @Default('phase:open') String on,

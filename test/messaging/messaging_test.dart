@@ -45,27 +45,9 @@ class _Recorder {
 
 const _settings = {
   'active': true,
-  'senderId': 'snd_abc123',
-  'rules': [
-    {
-      'id': 'shipped',
-      'on': 'phase:ship',
-      'template': 'order_shipped',
-      'locale': 'ar',
-      'variables': ['{{customer_name}}', '{{tracking}}'],
-      'channels': ['whatsapp', 'sms'],
-    },
-    {
-      'id': 'conf',
-      'on': 'status:st_conf',
-      'template': 'order_confirmed',
-      'locale': 'fr',
-      'variables': <String>[],
-      'channels': ['whatsapp'],
-    },
-  ],
   'confirmation': {
     'enabled': true,
+    'accounts': ['snd_abc123', 'acc_sms1'],
     'on': 'phase:open',
     'template': 'confirm_order',
     'locale': 'ar',
@@ -76,6 +58,25 @@ const _settings = {
     'cancelStatusId': 'st_cancel',
     'waitHours': 24,
   },
+  'updates': {
+    'accounts': ['snd_abc123'],
+    'rules': [
+      {
+        'id': 'shipped',
+        'on': 'phase:ship',
+        'template': 'order_shipped',
+        'locale': 'ar',
+        'variables': ['{{customer_name}}', '{{tracking}}'],
+      },
+      {
+        'id': 'conf',
+        'on': 'status:st_conf',
+        'template': 'order_confirmed',
+        'locale': 'fr',
+        'variables': <String>[],
+      },
+    ],
+  },
 };
 
 void main() {
@@ -83,24 +84,28 @@ void main() {
     test('round-trips the backend shape, nulls kept', () {
       final m = MessagingIntegration.fromJson(_settings);
       expect(m.active, isTrue);
-      expect(m.senderId, 'snd_abc123');
-      expect(m.rules.first.trigger, isA<PixelPhaseTrigger>());
-      expect(m.rules[1].trigger, isA<PixelStatusTrigger>());
-      expect(m.rules.first.channels, ['whatsapp', 'sms']);
+      expect(m.updates.accounts, ['snd_abc123']);
+      expect(m.confirmation!.accounts, ['snd_abc123', 'acc_sms1']);
+      expect(m.updates.rules.first.trigger, isA<PixelPhaseTrigger>());
+      expect(m.updates.rules[1].trigger, isA<PixelStatusTrigger>());
       expect(m.confirmation!.waitHours, 24.0);
       expect(m.confirmation!.confirmStatusId, isNull);
 
       final json = jsonDecode(jsonEncode(m.toJson())) as Map<String, dynamic>;
+      final updates = json['updates'] as Map<String, dynamic>;
+      expect(updates['accounts'], ['snd_abc123']);
       // Rule actions are optional in the validator; the model writes them as empty.
-      expect(json['rules'], [
-        for (final rule in _settings['rules'] as List)
+      expect(updates['rules'], [
+        for (final rule in (_settings['updates'] as Map)['rules'] as List)
           {
             ...(rule as Map<String, dynamic>),
             'assignTo': null,
             'addLabels': <String>[],
           },
       ]);
+      expect(json.containsKey('senderId'), isFalse);
       final confirmation = json['confirmation'] as Map<String, dynamic>;
+      expect(confirmation['accounts'], ['snd_abc123', 'acc_sms1']);
       // The validator requires these keys (nullable, not optional).
       expect(confirmation.containsKey('cancelButton'), isTrue);
       expect(confirmation.containsKey('confirmStatusId'), isTrue);
@@ -109,33 +114,35 @@ void main() {
       expect(MessagingIntegration.fromJson(json), m);
     });
 
-    test('defaults for an empty object; a cleared sender is sent as null', () {
+    test('defaults for an empty object; no confirmation is sent as null', () {
       final m = MessagingIntegration.fromJson(const {});
       expect(m.active, isFalse);
-      expect(m.rules, isEmpty);
+      expect(m.updates.rules, isEmpty);
+      expect(m.updates.accounts, isEmpty);
       expect(m.confirmation, isNull);
       final json = m.toJson();
-      expect(json.containsKey('senderId'), isTrue);
-      expect(json['senderId'], isNull);
       expect(json['confirmation'], isNull);
+      expect(json['updates'], {'accounts': <String>[], 'rules': <Object>[]});
     });
 
-    test('a rule defaults to WhatsApp only', () {
+    test('a rule has no channels', () {
       final rule = MessagingRule.fromJson(const {
         'id': 'r',
         'on': 'paid',
         'template': 't',
         'locale': 'en',
       });
-      expect(rule.channels, [MessagingChannels.whatsapp]);
       expect(rule.variables, isEmpty);
+      expect(rule.toJson().containsKey('channels'), isFalse);
       expect(rule.trigger, isA<PixelPaidTrigger>());
     });
 
     test('StoreIntegrations carries messaging', () {
       final store = StoreIntegrations.fromJson({'messaging': _settings});
-      expect(store.messaging!.rules.length, 2);
-      expect((store.toJson()['messaging'] as Map)['senderId'], 'snd_abc123');
+      expect(store.messaging!.updates.rules.length, 2);
+      final messaging = store.toJson()['messaging'] as Map;
+      expect((messaging['updates'] as Map)['accounts'], ['snd_abc123']);
+      expect(messaging.containsKey('senderId'), isFalse);
     });
   });
 
@@ -163,7 +170,7 @@ void main() {
   });
 
   group('repository', () {
-    test('senders parses Cloud rows and the selection', () async {
+    test('accounts parses rows (camelCase), capabilities and connect options', () async {
       final r = _Recorder(
         (_) => (
           200,
@@ -171,149 +178,204 @@ void main() {
             'data': [
               {
                 'id': 'snd_abc123',
-                'scope': 'own',
+                'kind': 'whatsapp_business',
                 'channel': 'whatsapp',
-                'provider': 'meta',
-                'display_name': 'Demo Shop',
+                'owner': 'project',
+                'name': 'Demo Shop',
                 'address': '+213555000111',
-                'status': 'active',
-                'quality': 'green',
-                'templates_synced_at': '2026-10-31T09:00:00.000Z',
-                'health': 'restricted',
+                'status': 'restricted',
+                'fix': 'reconnect',
                 'capabilities': {
                   'start': 'template',
-                  'window_hours': 24,
+                  'windowHours': 24,
                   'content': ['text', 'template', 'image'],
                   'voice': true,
                   'interactive': true,
-                  'max_sizes': {'image': 5242880},
+                  'maxSizes': {'image': 5242880},
                   'pacing': false,
                   'templates': 'required_outside_window',
                 },
+                'connection': {
+                  'via': 'token',
+                  'phoneNumberId': '1',
+                  'quality': 'green',
+                  'templatesSyncedAt': '2026-10-31T09:00:00.000Z',
+                },
+                'createdAt': '2026-12-18T10:00:00Z',
+                'updatedAt': '2026-12-18T11:00:00Z',
               },
+              {
+                'id': 'acc_p',
+                'kind': 'whatsapp_business',
+                'owner': 'platform',
+                'name': 'Feeef',
+                'status': 'connected',
+              },
+              {'id': 'acc_future', 'kind': 'carrier_pigeon', 'owner': 'project'},
             ],
-            'selected': 'snd_abc123',
+            'connect': [
+              {
+                'kind': 'whatsapp_business',
+                'via': ['facebook', 'token'],
+              },
+              {'kind': 'telegram_bot'},
+              {'kind': 'carrier_pigeon'},
+            ],
           },
         ),
       );
-      final page = await r.messaging.senders('st 1');
-      expect(r.calls.single.path, '/stores/st%201/messaging/senders');
-      expect(page.selected, 'snd_abc123');
-      expect(page.own.single.displayName, 'Demo Shop');
-      expect(page.own.single.templatesSyncedAt, isNotNull);
-      expect(page.own.single.health, MessagingHealth.restricted);
-      final caps = page.own.single.capabilities!;
+      final page = await r.messaging.accounts('st 1');
+      expect(r.calls.single.path, '/stores/st%201/messaging/accounts');
+      // A kind this client doesn't know is skipped, not a crash.
+      expect(page.data.map((a) => a.id), ['snd_abc123', 'acc_p']);
+      final own = page.data.first;
+      expect(own.kind, AccountKind.whatsappBusiness);
+      expect(own.channel, 'whatsapp');
+      expect(own.owner, AccountOwner.project);
+      expect(own.name, 'Demo Shop');
+      expect(own.status, AccountStatus.restricted);
+      expect(own.fix, AccountFix.reconnect);
+      expect(own.connection['phoneNumberId'], '1');
+      expect(own.createdAt, isNotNull);
+      expect(own.ref.address, '+213555000111');
+      expect(page.data[1].owner, AccountOwner.platform);
+      expect(page.data[1].fix, isNull);
+      final caps = own.capabilities!;
       expect(caps.templateFirst, isTrue);
       expect(caps.customerFirst, isFalse);
       expect(caps.windowHours, 24);
       expect(caps.content, contains('image'));
       expect(caps.maxSizes['image'], 5242880);
       expect(caps.templates, 'required_outside_window');
-      expect(page.platform, isEmpty);
+      expect(page.connect.map((c) => c.kind), [
+        AccountKind.whatsappBusiness,
+        AccountKind.telegramBot,
+      ]);
+      expect(page.canConnect(AccountKind.whatsappBusiness, via: ConnectVia.facebook), isTrue);
+      expect(page.canConnect(AccountKind.telegramBot, via: ConnectVia.facebook), isFalse);
+      expect(page.canConnect(AccountKind.whatsappQr), isFalse);
     });
 
-    test('connectWhatsApp sends the four Meta fields trimmed', () async {
+    test('connect sends each kind as a trimmed, tagged body', () async {
       final r = _Recorder(
         (_) => (
           201,
           {
             'data': {
-              'id': 'snd_new',
-              'scope': 'own',
-              'channel': 'whatsapp',
-              'provider': 'meta',
-              'display_name': 'Shop',
-              'status': 'active',
-              'quality': 'unknown',
+              'id': 'acc_new',
+              'kind': 'whatsapp_business',
+              'owner': 'project',
+              'name': 'Shop',
+              'status': 'connected',
             },
           },
         ),
       );
-      final sender = await r.messaging.connectWhatsApp(
+      final out = await r.messaging.connect(
         's1',
-        phoneNumberId: ' 1234 ',
-        wabaId: '5678',
-        accessToken: 'EAAB',
-        appSecret: 'sec',
-        name: '  ',
+        const CreateAccount.whatsappBusinessToken(
+          phoneNumberId: ' 1234 ',
+          wabaId: '5678',
+          accessToken: 'EAAB',
+          appSecret: 'sec',
+          name: '  ',
+        ),
       );
       final call = r.calls.single;
       expect(call.method, 'POST');
-      expect(call.path, '/stores/s1/messaging/senders');
+      expect(call.path, '/stores/s1/messaging/accounts');
       expect(call.data, {
+        'kind': 'whatsapp_business',
+        'via': 'token',
         'phoneNumberId': '1234',
         'wabaId': '5678',
         'accessToken': 'EAAB',
         'appSecret': 'sec',
       });
-      expect(sender.id, 'snd_new');
+      expect(out.account.id, 'acc_new');
+      expect(out.pairing, isNull);
+
+      await r.messaging.connect(
+        's1',
+        const CreateAccount.whatsappBusinessFacebook(code: ' code '),
+      );
+      expect(r.calls.last.data, {
+        'kind': 'whatsapp_business',
+        'via': 'facebook',
+        'code': 'code',
+      });
+      await r.messaging.connect(
+        's1',
+        const CreateAccount.sms(
+          accountSid: ' AC1 ',
+          authToken: 'tok',
+          from: 'SHOP',
+          name: 'SMS',
+        ),
+      );
+      expect(r.calls.last.data, {
+        'kind': 'sms',
+        'accountSid': 'AC1',
+        'authToken': 'tok',
+        'from': 'SHOP',
+        'name': 'SMS',
+      });
+      expect(
+        const CreateAccount.telegramBot(botToken: 't').kind.channel,
+        'telegram',
+      );
     });
 
-    test(
-      'whatsappSignup returns the page URL; senders read embeddedSignup',
-      () async {
-        final r = _Recorder((o) {
-          if (o.path.endsWith('/whatsapp-signup')) {
-            return (
-              200,
-              {
-                'data': {
-                  'url': 'https://api.test/v1/integrations/whatsapp/signup?state=abc',
-                  'expiresAt': '2026-12-17T10:20:00.000Z',
-                },
-              },
-            );
-          }
-          return (
-            200,
-            {'data': <Object>[], 'selected': null, 'embeddedSignup': true},
-          );
-        });
-        final url = await r.messaging.whatsappSignup('s1');
-        expect(url.queryParameters['state'], 'abc');
-        expect(r.calls.single.method, 'POST');
-        expect(r.calls.single.path, '/stores/s1/messaging/whatsapp-signup');
-        final senders = await r.messaging.senders('s1');
-        expect(senders.embeddedSignup, isTrue);
-      },
-    );
-
-    test(
-      'connectWhatsAppQr posts method qr and reads the first pairing',
-      () async {
-        final r = _Recorder(
-          (_) => (
-            201,
-            {
-              'data': {
-                'id': 'snd_qr',
-                'scope': 'own',
-                'channel': 'whatsapp',
-                'provider': 'whatsapp_web',
-                'status': 'pending',
-              },
-              'pairing': {
-                'state': 'pairing',
-                'qr': '2@qr',
-                'qr_expires_at': '2026-12-17T10:00:20Z',
-              },
+    test('whatsappSignup returns the page URL', () async {
+      final r = _Recorder(
+        (_) => (
+          200,
+          {
+            'data': {
+              'url': 'https://api.test/v1/integrations/whatsapp/signup?state=abc',
+              'expiresAt': '2026-12-17T10:20:00.000Z',
             },
-          ),
-        );
-        final out = await r.messaging.connectWhatsAppQr('s1', name: ' Shop ');
-        expect(r.calls.single.path, '/stores/s1/messaging/senders');
-        expect(r.calls.single.data, {
-          'channel': 'whatsapp',
-          'method': 'qr',
-          'name': 'Shop',
-        });
-        expect(out.sender.isQr, isTrue);
-        expect(out.sender.status, 'pending');
-        expect(out.pairing.qr, '2@qr');
-        expect(out.pairing.qrExpiresAt, isNotNull);
-        expect(out.pairing.isConnected, isFalse);
-      },
-    );
+          },
+        ),
+      );
+      final url = await r.messaging.whatsappSignup('s1');
+      expect(url.queryParameters['state'], 'abc');
+      expect(r.calls.single.method, 'POST');
+      expect(r.calls.single.path, '/stores/s1/messaging/accounts/whatsapp-signup');
+    });
+
+    test('connect a QR number reads the first pairing', () async {
+      final r = _Recorder(
+        (_) => (
+          201,
+          {
+            'data': {
+              'id': 'acc_qr',
+              'kind': 'whatsapp_qr',
+              'owner': 'project',
+              'name': 'Shop',
+              'status': 'connecting',
+            },
+            'pairing': {
+              'state': 'pairing',
+              'qr': '2@qr',
+              'qrExpiresAt': '2026-12-17T10:00:20Z',
+            },
+          },
+        ),
+      );
+      final out = await r.messaging.connect(
+        's1',
+        const CreateAccount.whatsappQr(name: ' Shop '),
+      );
+      expect(r.calls.single.path, '/stores/s1/messaging/accounts');
+      expect(r.calls.single.data, {'kind': 'whatsapp_qr', 'name': 'Shop'});
+      expect(out.account.kind, AccountKind.whatsappQr);
+      expect(out.account.status, AccountStatus.connecting);
+      expect(out.pairing!.qr, '2@qr');
+      expect(out.pairing!.qrExpiresAt, isNotNull);
+      expect(out.pairing!.isConnected, isFalse);
+    });
 
     test(
       'whatsappPairing sends digits only and reads code and connected',
@@ -327,7 +389,7 @@ void main() {
                   ? {'state': 'pairing', 'code': 'ABCD1234'}
                   : {
                       'state': 'connected',
-                      'status': 'active',
+                      'status': 'connected',
                       'phone': '213555123456',
                       'name': 'Shop',
                     },
@@ -336,88 +398,84 @@ void main() {
         });
         final code = await r.messaging.whatsappPairing(
           's1',
-          'snd_qr',
+          'acc_qr',
           phone: '+213 555 12 34 56',
         );
         expect(
           r.calls.last.path,
-          '/stores/s1/messaging/senders/snd_qr/pairing',
+          '/stores/s1/messaging/accounts/acc_qr/pairing',
         );
         expect(r.calls.last.queryParameters, {'phone': '213555123456'});
         expect(code.code, 'ABCD1234');
-        final done = await r.messaging.whatsappPairing('s1', 'snd_qr');
+        final done = await r.messaging.whatsappPairing('s1', 'acc_qr');
         expect(r.calls.last.queryParameters, isEmpty);
         expect(done.isConnected, isTrue);
         expect(done.phone, '213555123456');
       },
     );
 
-    test(
-      'senders read qrConnect; a logged-out QR sender is disconnected',
-      () async {
-        final r = _Recorder(
-          (_) => (
-            200,
-            {
-              'data': [
-                {
-                  'id': 'snd_qr',
-                  'scope': 'own',
-                  'channel': 'whatsapp',
-                  'provider': 'whatsapp_web',
-                  'status': 'disconnected',
-                },
-              ],
-              'qrConnect': true,
-            },
-          ),
-        );
-        final senders = await r.messaging.senders('s1');
-        expect(senders.qrConnect, isTrue);
-        expect(senders.own.single.isQr, isTrue);
-        expect(senders.own.single.isDisconnected, isTrue);
-        final old = MessagingSenders.fromJson({'data': <Object>[]});
-        expect(old.qrConnect, isFalse);
-      },
-    );
-
-    test(
-      'connectTelegram sends the channel and the bot token trimmed',
-      () async {
-        final r = _Recorder(
-          (_) => (
-            201,
-            {
-              'data': {
-                'id': 'snd_tg',
-                'scope': 'own',
-                'channel': 'telegram',
-                'provider': 'telegram_bot',
-                'display_name': 'Shop bot',
-                'address': '@shop_bot',
-                'status': 'active',
-                'quality': 'unknown',
+    test('a logged-out QR account says what to do: rescan', () async {
+      final r = _Recorder(
+        (_) => (
+          200,
+          {
+            'data': [
+              {
+                'id': 'acc_qr',
+                'kind': 'whatsapp_qr',
+                'owner': 'project',
+                'name': 'Shop',
+                'status': 'disconnected',
+                'fix': 'rescan',
               },
+            ],
+            'connect': [
+              {'kind': 'whatsapp_qr'},
+            ],
+          },
+        ),
+      );
+      final accounts = await r.messaging.accounts('s1');
+      final qr = accounts.data.single;
+      expect(qr.kind, AccountKind.whatsappQr);
+      expect(qr.status, AccountStatus.disconnected);
+      expect(qr.fix, AccountFix.rescan);
+      expect(accounts.canConnect(AccountKind.whatsappQr), isTrue);
+    });
+
+    test('connect a Telegram bot sends the bot token trimmed', () async {
+      final r = _Recorder(
+        (_) => (
+          201,
+          {
+            'data': {
+              'id': 'acc_tg',
+              'kind': 'telegram_bot',
+              'owner': 'project',
+              'name': 'Shop bot',
+              'address': '@shop_bot',
+              'status': 'connected',
+              'connection': {'username': 'shop_bot', 'link': 'https://t.me/shop_bot'},
             },
-          ),
-        );
-        final sender = await r.messaging.connectTelegram(
-          's1',
-          botToken: ' 123:abc ',
-          name: 'Shop bot',
-        );
-        final call = r.calls.single;
-        expect(call.method, 'POST');
-        expect(call.path, '/stores/s1/messaging/senders');
-        expect(call.data, {
-          'channel': 'telegram',
-          'botToken': '123:abc',
-          'name': 'Shop bot',
-        });
-        expect(sender.channel, 'telegram');
-        expect(sender.address, '@shop_bot');
-      },
-    );
+          },
+        ),
+      );
+      final out = await r.messaging.connect(
+        's1',
+        const CreateAccount.telegramBot(botToken: ' 123:abc ', name: 'Shop bot'),
+      );
+      final call = r.calls.single;
+      expect(call.method, 'POST');
+      expect(call.path, '/stores/s1/messaging/accounts');
+      expect(call.data, {
+        'kind': 'telegram_bot',
+        'botToken': '123:abc',
+        'name': 'Shop bot',
+      });
+      expect(out.account.channel, 'telegram');
+      expect(out.account.address, '@shop_bot');
+      expect(out.account.connection['link'], 'https://t.me/shop_bot');
+    });
 
     test('templates, sync, delete and test hit their routes', () async {
       final r = _Recorder((o) {
@@ -428,7 +486,7 @@ void main() {
               'data': [
                 {
                   'id': 'tpl_1',
-                  'sender': 'snd_abc123',
+                  'accountId': 'acc_abc123',
                   'name': 'confirm_order',
                   'locale': 'ar',
                   'category': 'UTILITY',
@@ -464,9 +522,10 @@ void main() {
           },
         );
       });
-      final templates = await r.messaging.templates('s1', sender: 'snd_x');
-      expect(r.calls.last.queryParameters, {'sender': 'snd_x'});
+      final templates = await r.messaging.templates('s1', account: 'acc_x');
+      expect(r.calls.last.queryParameters, {'account': 'acc_x'});
       final tpl = templates.find('confirm_order', 'ar')!;
+      expect(tpl.accountId, 'acc_abc123');
       expect(tpl.slotInfo.first.example, 'Amina');
       expect(tpl.buttons.map((b) => b.id), ['q0', 'q1']);
       expect(templates.variables, contains('tracking'));
@@ -475,14 +534,15 @@ void main() {
       await r.messaging.templates('s1');
       expect(r.calls.last.queryParameters, isEmpty);
 
-      expect(await r.messaging.syncTemplates('s1', 'snd_x'), {'synced': 3});
+      expect(await r.messaging.syncTemplates('s1', 'acc_x'), {'synced': 3});
       expect(
         r.calls.last.path,
-        '/stores/s1/messaging/senders/snd_x/sync-templates',
+        '/stores/s1/messaging/accounts/acc_x/sync-templates',
       );
 
-      await r.messaging.deleteSender('s1', 'snd_x');
+      await r.messaging.deleteAccount('s1', 'acc_x');
       expect(r.calls.last.method, 'DELETE');
+      expect(r.calls.last.path, '/stores/s1/messaging/accounts/acc_x');
 
       final sent = await r.messaging.sendTest(
         's1',
@@ -504,7 +564,7 @@ void main() {
       'MessagingError reads disabled, Cloud failures and field errors',
       () async {
         final r = _Recorder((o) {
-          if (o.path.endsWith('/senders') && o.method == 'GET') {
+          if (o.path.endsWith('/accounts') && o.method == 'GET') {
             return (503, {'code': 'messaging_disabled', 'message': 'not yet'});
           }
           if (o.path.endsWith('/test')) {
@@ -525,7 +585,7 @@ void main() {
         }
 
         expect(
-          (await failure(() => r.messaging.senders('s1'))).disabled,
+          (await failure(() => r.messaging.accounts('s1'))).disabled,
           isTrue,
         );
         final cloud = await failure(() => r.messaging.templates('s1'));
@@ -564,7 +624,7 @@ void main() {
     };
     final row = {
       'id': 'mtp_1',
-      'sender': 'snd_own',
+      'accountId': 'acc_own',
       'name': 'order_confirmation',
       'locale': 'en',
       'category': 'utility',
@@ -601,7 +661,7 @@ void main() {
               200,
               {
                 'data': [row],
-                'sender': 'snd_own',
+                'accountId': 'acc_own',
                 'variables': ['customer_name'],
               },
             );
@@ -625,7 +685,7 @@ void main() {
 
         final all = await r.messaging.templates('s1', all: true);
         expect(r.calls.last.queryParameters, {'all': '1'});
-        expect(all.sender, 'snd_own');
+        expect(all.accountId, 'acc_own');
         final t = all.data.single;
         expect(t.status, MessagingTemplateStatus.rejected);
         expect(t.isApproved, isFalse);
@@ -644,7 +704,7 @@ void main() {
         expect(post.path, '/stores/s1/messaging/templates');
         expect(post.headers['Idempotency-Key'], 'k-1');
         final body = post.data as Map;
-        expect(body.containsKey('sender'), isFalse);
+        expect(body.containsKey('account'), isFalse);
         expect(jsonDecode(jsonEncode(body)), presetJson['template']);
 
         await r.messaging.updateTemplate(

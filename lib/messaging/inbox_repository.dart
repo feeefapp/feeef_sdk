@@ -15,6 +15,7 @@ import 'dart:async';
 import 'package:dio/dio.dart';
 
 import '../realtime/realtime.dart';
+import 'accounts.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -30,38 +31,6 @@ abstract final class ConversationStatus {
   static const open = 'open';
   static const pending = 'pending';
   static const resolved = 'resolved';
-}
-
-/// The account (a Cloud sender) a conversation belongs to: every message goes through it.
-class ConversationSender {
-  const ConversationSender({
-    required this.id,
-    required this.provider,
-    required this.channel,
-    required this.displayName,
-    this.address,
-  });
-
-  /// `snd_…`
-  final String id;
-
-  /// `meta_whatsapp`, `whatsapp_web`, `telegram_bot` or `twilio`.
-  final String provider;
-
-  /// `whatsapp`, `telegram` or `sms`.
-  final String channel;
-  final String displayName;
-
-  /// The number, the bot's `@username` or the SMS origin.
-  final String? address;
-
-  factory ConversationSender.fromJson(Json json) => ConversationSender(
-    id: '${json['id'] ?? ''}',
-    provider: '${json['provider'] ?? ''}',
-    channel: '${json['channel'] ?? ''}',
-    displayName: '${json['display_name'] ?? ''}',
-    address: json['address'] as String?,
-  );
 }
 
 /// Why a conversation cannot take everything (`CanSend.reason`).
@@ -197,7 +166,7 @@ class InboxConversation {
     this.assignee,
     this.labels = const [],
     this.refs = const [],
-    required this.sender,
+    required this.account,
     this.windowExpiresAt,
     this.canSend = const CanSend(freeText: false),
     this.lastMessage,
@@ -229,10 +198,10 @@ class InboxConversation {
   final List<String> refs;
 
   /// The account every message of this thread goes through.
-  final ConversationSender sender;
+  final AccountRef account;
 
   /// `whatsapp`, `telegram` or `sms` (the account's channel).
-  String get channel => sender.channel;
+  String get channel => account.channel;
 
   /// When the WhatsApp 24-hour window closes (or closed); null on accounts without a window.
   final DateTime? windowExpiresAt;
@@ -272,7 +241,7 @@ class InboxConversation {
       assignee: json['assignee'] as String?,
       labels: _strings(json['labels']),
       refs: _strings(json['refs']),
-      sender: ConversationSender.fromJson(_json(json['sender'])),
+      account: AccountRef.fromJson(_json(json['account'])),
       windowExpiresAt: _date(json['window_expires_at']),
       canSend: CanSend.fromJson(_json(json['can_send'])),
       lastMessage: json['last_message'] is Map
@@ -726,17 +695,18 @@ class ConversationsRepository {
     return InboxMessage.fromJson(_body(res));
   }
 
-  /// The thread [phone] already has on [sender] (`snd_…`), or null when there is none yet (or it
-  /// is another confermer's). The number may be written nationally; the store's country applies.
+  /// The thread [phone] already has on [account] (an account id), or null when there is none
+  /// yet (or it is another confermer's). The number may be written nationally; the store's
+  /// country applies.
   Future<InboxConversation?> lookup(
     String storeId, {
-    required String sender,
+    required String account,
     required String phone,
   }) async {
     try {
       final res = await client.get(
         '${_base(storeId)}/conversations/lookup',
-        queryParameters: {'sender': sender, 'phone': phone},
+        queryParameters: {'account': account, 'phone': phone},
       );
       return InboxConversation.fromJson(_body(res));
     } on DioException catch (e) {
@@ -745,13 +715,13 @@ class ConversationsRepository {
     }
   }
 
-  /// The first message to [to] from [sender] (`inbox.reply`): opens the thread, or continues the
+  /// The first message to [to] from [account] (`inbox.reply`): opens the thread, or continues the
   /// one the number already has. [channel] is `whatsapp` or `sms`. The answer's
   /// [InboxMessage.conversation] is the thread to open. A confermer's new thread is assigned to
   /// them; a number held by someone else answers 403 `thread_not_yours`.
   Future<InboxMessage> start(
     String storeId, {
-    required String sender,
+    required String account,
     required String to,
     required Json content,
     String? channel,
@@ -762,7 +732,7 @@ class ConversationsRepository {
     final res = await client.post(
       '${_base(storeId)}/messages',
       data: {
-        'sender': sender,
+        'account': account,
         'to': to,
         'content': content,
         'channel': ?channel,
@@ -991,11 +961,11 @@ class InboxMessagesRepository {
   }
 
   /// Preflight (`inbox.reply`): would this send be accepted, on which account, at what price.
-  /// Sends nothing. Same body as [ConversationsRepository.start] (`sender`, `to`, `content`) or
+  /// Sends nothing. Same body as [ConversationsRepository.start] (`account`, `to`, `content`) or
   /// one with [items] (up to 100, with [defaults]) like a batch.
   Future<MessageCheck> check(
     String storeId, {
-    String? sender,
+    String? account,
     String? to,
     String? contact,
     Json? content,
@@ -1007,7 +977,7 @@ class InboxMessagesRepository {
       data: items != null
           ? {'items': items, 'defaults': ?defaults}
           : {
-              'sender': ?sender,
+              'account': ?account,
               'to': ?to,
               'contact': ?contact,
               'content': ?content,
@@ -1019,13 +989,13 @@ class InboxMessagesRepository {
 
 /// Why a send would not go (`MessageCheckResult.reason`): `window_closed`, `content_unsupported`,
 /// `customer_first`, `not_reachable`, `opted_out`, `consent_required`, `platform_marketing`,
-/// `no_sender`.
+/// `no_account`.
 class MessageCheckResult {
   const MessageCheckResult({
     required this.index,
     required this.ok,
     this.channel,
-    this.sender,
+    this.account,
     this.reason,
     this.reasons = const {},
     this.estimateMicros,
@@ -1040,7 +1010,7 @@ class MessageCheckResult {
   final String? channel;
 
   /// The account (`snd_…`) it would go through; with a refusal, the one you chose.
-  final String? sender;
+  final String? account;
 
   /// The first channel's refusal, or null when [ok].
   final String? reason;
@@ -1058,7 +1028,7 @@ class MessageCheckResult {
     index: (json['index'] as num?)?.toInt() ?? 0,
     ok: json['ok'] == true,
     channel: json['channel'] as String?,
-    sender: json['sender'] as String?,
+    account: json['account'] as String?,
     reason: json['reason'] as String?,
     reasons: {
       for (final r in (json['reasons'] as List? ?? const []))

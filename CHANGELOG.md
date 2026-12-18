@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.10.0
+
+- Messaging accounts (contract `docs/messaging/accounts-model.md`), a breaking rename: "sender" is gone everywhere. `MessagingAccount`, `AccountRef`, `AccountKind`, `AccountOwner`, `AccountStatus`, `AccountFix`, `ConnectOption`, `ConnectVia`, `MessagingAccounts {data, connect}` replace `MessagingSender`, `MessagingSenders`, `ConversationSender`, `MessagingProvider`, `MessagingHealth` (`isQr`, `own` / `platform` and the `embeddedSignup` / `qrConnect` flags are removed; filter by `owner` / `kind`, read `connect`).
+- `messaging.accounts()`, one `messaging.connect(CreateAccount)` (a constructor per kind: `whatsappQr`, `whatsappBusinessFacebook`, `whatsappBusinessToken`, `telegramBot`, `sms`; answers `ConnectedAccount`), `deleteAccount`, `syncTemplates(accountId)`, `whatsappPairing(accountId)`; `connectWhatsApp`, `connectWhatsAppQr`, `connectTelegram`, `deleteSender`, `senders` are removed. Backend JSON is camelCase (`WhatsAppPairing.qrExpiresAt`, `MessagingCapabilities.windowHours` / `maxSizes`).
+- `InboxConversation.sender` is now `account` (`AccountRef`); `lookup`, `start` and `check` take `account`; `MessageCheckResult.sender` is `account`; `MessagingTemplate.sender` / `MessagingTemplates.sender` are `accountId`; `templates(account:)`.
+- `store.integrations.messaging` is `{active, confirmation: {…, accounts}, updates: {accounts, rules}}`: `MessagingIntegration.senderId` and `.rules` move to `updates` (`MessagingUpdates`), `MessagingConfirmation.accounts` is new, `MessagingRule.channels` and `MessagingChannels` are removed.
+
 ## 1.9.1
 
 - Orders: `createToJson` / `updateToJson` omit null fields so unset optionals (notably `shippingAddress2`) are not sent. Avoids a backend Lucid column-name bug that answered those writes with `INTERNAL_ERROR`.

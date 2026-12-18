@@ -1,6 +1,6 @@
-/// WhatsApp & SMS (Feeef Cloud Messaging) for one store: the senders it may send from, its own
-/// WhatsApp number, approved templates and test sends (backend `messaging_controller.ts`,
-/// `stores/:storeId/messaging/*`, scope `store.integrations`).
+/// WhatsApp, Telegram & SMS (Feeef Cloud Messaging) for one store: the accounts it may send
+/// from ([MessagingAccount]), connecting its own, approved templates and test sends (backend
+/// `messaging_controller.ts`, `stores/:storeId/messaging/*`, scope `store.integrations`).
 ///
 /// Settings themselves are a normal integration (`store.integrations.messaging`,
 /// [MessagingIntegration]) written through `stores/:id/integrations/messaging`.
@@ -15,15 +15,10 @@ import 'dart:math';
 import 'package:dio/dio.dart';
 
 import '../realtime/realtime.dart';
+import 'accounts.dart';
 import 'inbox_repository.dart';
 
-/// Sender `provider` values the app branches on.
-abstract final class MessagingProvider {
-  /// WhatsApp linked by QR code.
-  static const whatsappWeb = 'whatsapp_web';
-}
-
-/// Where linking a WhatsApp number by QR code stands (`GET .../senders/:id/pairing`).
+/// Where linking a WhatsApp number by QR code stands (`GET .../accounts/:id/pairing`).
 class WhatsAppPairing {
   const WhatsAppPairing({
     required this.state,
@@ -38,7 +33,7 @@ class WhatsAppPairing {
   /// `pairing` (waiting for a scan), `connected` or `logged_out`.
   final String state;
 
-  /// The sender's status (`pending`, `active`, `disconnected`).
+  /// The account's status (`connecting`, `connected`, `disconnected`).
   final String? status;
 
   /// Raw QR payload to render as a QR code; it rotates about every 20 seconds.
@@ -60,207 +55,20 @@ class WhatsAppPairing {
         state: json['state'] as String? ?? 'pairing',
         status: json['status'] as String?,
         qr: json['qr'] as String?,
-        qrExpiresAt: DateTime.tryParse(json['qr_expires_at'] as String? ?? ''),
+        qrExpiresAt: DateTime.tryParse(json['qrExpiresAt'] as String? ?? ''),
         code: json['code'] as String?,
         phone: json['phone'] as String?,
         name: json['name'] as String?,
       );
 }
 
-/// A number just created for QR linking: the pending [sender] and its first [pairing].
-class WhatsAppQrConnect {
-  const WhatsAppQrConnect({required this.sender, required this.pairing});
-  final MessagingSender sender;
-  final WhatsAppPairing pairing;
-}
-
-/// A sender in Cloud: Feeef's shared one (`platform`) or the store's own WhatsApp number.
-/// What an account can do, as Cloud publishes it per provider (never hard-code "WhatsApp needs a
-/// template": read this).
-class MessagingCapabilities {
-  const MessagingCapabilities({
-    required this.start,
-    this.windowHours,
-    this.content = const [],
-    this.voice = false,
-    this.interactive = false,
-    this.maxSizes = const {},
-    this.pacing = false,
-    this.templates = 'none',
-  });
-
-  /// How a chat with a new person starts: `free`, `template` (only an approved template) or
-  /// `customer_first` (the customer must write first).
-  final String start;
-
-  /// Hours free text stays possible after the customer's last message; null without a window.
-  final int? windowHours;
-
-  /// Content kinds the account carries (`text`, `image`, `voice`, `document`, …).
-  final List<String> content;
-  final bool voice;
-  final bool interactive;
-
-  /// Largest file in bytes per media kind.
-  final Map<String, int> maxSizes;
-
-  /// The account paces new chats (a gap between first messages and a daily cap).
-  final bool pacing;
-
-  /// `required_outside_window`, `optional` or `none`.
-  final String templates;
-
-  bool get customerFirst => start == 'customer_first';
-  bool get templateFirst => start == 'template';
-
-  factory MessagingCapabilities.fromJson(Map<String, dynamic> json) =>
-      MessagingCapabilities(
-        start: json['start'] as String? ?? 'free',
-        windowHours: (json['window_hours'] as num?)?.toInt(),
-        content: [
-          for (final c in (json['content'] as List? ?? const [])) '$c',
-        ],
-        voice: json['voice'] == true,
-        interactive: json['interactive'] == true,
-        maxSizes: {
-          for (final e in ((json['max_sizes'] as Map?) ?? const {}).entries)
-            '${e.key}': (e.value as num).toInt(),
-        },
-        pacing: json['pacing'] == true,
-        templates: json['templates'] as String? ?? 'none',
-      );
-}
-
-class MessagingSender {
-  const MessagingSender({
-    required this.id,
-    required this.scope,
-    required this.channel,
-    required this.provider,
-    required this.displayName,
-    this.address,
-    required this.status,
-    required this.quality,
-    this.templatesSyncedAt,
-    this.health = MessagingHealth.connected,
-    this.capabilities,
-  });
-
-  final String id;
-
-  /// `platform` or `own`.
-  final String scope;
-  final String channel;
-  final String provider;
-  final String displayName;
-
-  /// The phone number (or bot handle) people see.
-  final String? address;
-
-  /// Cloud's status (`active`, `pending`, `disabled`, …).
-  final String status;
-
-  /// Meta's quality rating (`green`, `yellow`, `red`, `unknown`).
-  final String quality;
-  final DateTime? templatesSyncedAt;
-
-  /// A [MessagingHealth] value.
-  final String health;
-
-  /// What the account can do (Cloud's `capabilities`).
-  final MessagingCapabilities? capabilities;
-
-  bool get isOwn => scope == 'own';
-  bool get isPlatform => scope == 'platform';
-
-  /// A WhatsApp number linked by scanning a QR code (unofficial, like WhatsApp Web).
-  bool get isQr => provider == MessagingProvider.whatsappWeb;
-
-  /// A linked number that was logged out on the phone: scan again ([whatsappPairing]).
-  bool get isDisconnected => status == 'disconnected';
-
-  factory MessagingSender.fromJson(Map<String, dynamic> json) =>
-      MessagingSender(
-        id: json['id'] as String,
-        scope: json['scope'] as String? ?? 'own',
-        channel: json['channel'] as String? ?? 'whatsapp',
-        provider: json['provider'] as String? ?? '',
-        displayName: json['display_name'] as String? ?? '',
-        address: json['address'] as String?,
-        status: json['status'] as String? ?? 'unknown',
-        quality: json['quality'] as String? ?? 'unknown',
-        templatesSyncedAt: DateTime.tryParse(
-          json['templates_synced_at'] as String? ?? '',
-        ),
-        health: json['health'] as String? ?? MessagingHealth.connected,
-        capabilities: json['capabilities'] is Map
-            ? MessagingCapabilities.fromJson(
-                Map<String, dynamic>.from(json['capabilities'] as Map),
-              )
-            : null,
-      );
-
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'scope': scope,
-    'channel': channel,
-    'provider': provider,
-    'display_name': displayName,
-    'address': address,
-    'status': status,
-    'quality': quality,
-    'templates_synced_at': templatesSyncedAt?.toIso8601String(),
-    'health': health,
-  };
-}
-
-/// `MessagingSender.health`.
-abstract final class MessagingHealth {
-  static const connected = 'connected';
-  static const disconnected = 'disconnected';
-  static const restricted = 'restricted';
-  static const needsReauth = 'needs_reauth';
-}
-
-/// `GET stores/:id/messaging/senders`: every sender the store may use and the one its settings
-/// pick (null = Feeef's shared senders).
-class MessagingSenders {
-  const MessagingSenders({
-    required this.data,
-    this.selected,
-    this.embeddedSignup = false,
-    this.qrConnect = false,
-  });
-
-  final List<MessagingSender> data;
-  final String? selected;
-
-  /// "Connect with Facebook" (WhatsApp Embedded Signup) is offered; see
-  /// [MessagingRepository.whatsappSignup]. The pasted-credentials connect stays available.
-  final bool embeddedSignup;
-
-  /// "Scan QR code" is offered ([MessagingRepository.connectWhatsAppQr]).
-  final bool qrConnect;
-
-  List<MessagingSender> get own => [
-    for (final s in data)
-      if (s.isOwn) s,
-  ];
-  List<MessagingSender> get platform => [
-    for (final s in data)
-      if (s.isPlatform) s,
-  ];
-
-  factory MessagingSenders.fromJson(Map<String, dynamic> json) =>
-      MessagingSenders(
-        data: [
-          for (final row in (json['data'] as List? ?? const []))
-            MessagingSender.fromJson(Map<String, dynamic>.from(row as Map)),
-        ],
-        selected: json['selected'] as String?,
-        embeddedSignup: json['embeddedSignup'] == true,
-        qrConnect: json['qrConnect'] == true,
-      );
+/// What [MessagingRepository.connect] answers: the new [account] and, for a QR-linked WhatsApp
+/// number ([AccountKind.whatsappQr]), its first [pairing] (poll `whatsappPairing` every 2
+/// seconds while it is shown; the QR rotates).
+class ConnectedAccount {
+  const ConnectedAccount({required this.account, this.pairing});
+  final MessagingAccount account;
+  final WhatsAppPairing? pairing;
 }
 
 /// One slot of a template: where it sits and Meta's example text.
@@ -305,7 +113,7 @@ class MessagingTemplateButton {
 class MessagingTemplate {
   const MessagingTemplate({
     required this.id,
-    this.sender,
+    this.accountId,
     required this.name,
     required this.locale,
     this.category,
@@ -336,7 +144,9 @@ class MessagingTemplate {
   bool get isApproved => status == MessagingTemplateStatus.approved;
 
   final String id;
-  final String? sender;
+
+  /// The account the template belongs to (Cloud's `account_id`).
+  final String? accountId;
   final String name;
   final String locale;
 
@@ -355,7 +165,7 @@ class MessagingTemplate {
     Map<String, dynamic> json,
   ) => MessagingTemplate(
     id: json['id'].toString(),
-    sender: json['sender'] as String?,
+    accountId: json['accountId'] as String?,
     name: json['name'] as String,
     locale: json['locale'] as String,
     category: json['category'] as String?,
@@ -383,18 +193,19 @@ class MessagingTemplate {
 }
 
 /// `GET stores/:id/messaging/templates`: approved templates plus the chips a slot can take.
-/// With `all: true`, every template of the store's own number and that number ([sender], null
-/// when the store has none: templates can only be created on an own number).
+/// With `all: true`, every template of the store's own WhatsApp Business number and that
+/// account ([accountId], null when the store has none: templates can only be created on an own
+/// number).
 class MessagingTemplates {
   const MessagingTemplates({
     required this.data,
     this.variables = const [],
-    this.sender,
+    this.accountId,
   });
 
   final List<MessagingTemplate> data;
   final List<String> variables;
-  final String? sender;
+  final String? accountId;
 
   /// The template a setting points at (name + locale), if still approved.
   MessagingTemplate? find(String name, String locale) {
@@ -414,7 +225,7 @@ class MessagingTemplates {
           for (final v in (json['variables'] as List? ?? const []))
             v.toString(),
         ],
-        sender: json['sender'] as String?,
+        accountId: json['accountId'] as String?,
       );
 }
 
@@ -603,7 +414,7 @@ class MessagingTemplateAuthentication {
   };
 }
 
-/// A template being written: Cloud's create body without `sender` (the store's own number is
+/// A template being written: Cloud's create body without `account` (the store's own number is
 /// used). Details are named after feeef's chips (`{{customer_name}}`) so slots fill themselves;
 /// [examples] holds one example per detail (`header_<name>` for a title-only one).
 class MessagingTemplateDraft {
@@ -931,87 +742,56 @@ class MessagingRepository {
   Map<String, dynamic> _map(Response<dynamic> res) =>
       Map<String, dynamic>.from(res.data as Map);
 
-  /// Senders the store may use (Feeef's shared ones and its own numbers) and the selected one.
-  Future<MessagingSenders> senders(
+  /// Accounts the store may use (its own and the shared ones Feeef runs, by
+  /// [MessagingAccount.owner]) and the kinds it can still add ([MessagingAccounts.connect]).
+  Future<MessagingAccounts> accounts(
     String storeId, {
     CancelToken? cancelToken,
   }) async {
     final res = await client.get(
-      '${_base(storeId)}/senders',
+      '${_base(storeId)}/accounts',
       cancelToken: cancelToken,
     );
-    return MessagingSenders.fromJson(_map(res));
+    return MessagingAccounts.fromJson(_map(res));
   }
 
-  /// Connects the store's own WhatsApp number (Meta's phone number ID, WhatsApp Business
-  /// Account ID, a permanent access token and the app secret). Does not select it: save the
-  /// settings with `senderId` afterwards.
-  Future<MessagingSender> connectWhatsApp(
-    String storeId, {
-    required String phoneNumberId,
-    required String wabaId,
-    required String accessToken,
-    required String appSecret,
-    String? name,
+  /// Connects an account: `connect(CreateAccount.telegramBot(botToken: …))`, one constructor per
+  /// kind. Does not put it in any list: save the settings (`confirmation.accounts`,
+  /// `updates.accounts`) afterwards. A QR number answers with its first
+  /// [ConnectedAccount.pairing]; [deleteAccount] the pending account if the merchant gives up.
+  Future<ConnectedAccount> connect(
+    String storeId,
+    CreateAccount account, {
     CancelToken? cancelToken,
   }) async {
-    final trimmed = name?.trim();
     final res = await client.post(
-      '${_base(storeId)}/senders',
-      data: {
-        'phoneNumberId': phoneNumberId.trim(),
-        'wabaId': wabaId.trim(),
-        'accessToken': accessToken.trim(),
-        'appSecret': appSecret.trim(),
-        if (trimmed != null && trimmed.isNotEmpty) 'name': trimmed,
-      },
+      '${_base(storeId)}/accounts',
+      data: account.toJson(),
       cancelToken: cancelToken,
     );
-    return MessagingSender.fromJson(
-      Map<String, dynamic>.from(_map(res)['data'] as Map),
+    final body = _map(res);
+    return ConnectedAccount(
+      account: MessagingAccount.fromJson(
+        Map<String, dynamic>.from(body['data'] as Map),
+      ),
+      pairing: body['pairing'] is Map
+          ? WhatsAppPairing.fromJson(
+              Map<String, dynamic>.from(body['pairing'] as Map),
+            )
+          : null,
     );
   }
 
   /// Starts "Connect with Facebook" (WhatsApp Embedded Signup): a page URL, valid 20 minutes, to
   /// open in a browser. The merchant signs in with Facebook there and picks or creates the
-  /// WhatsApp account and number; the page connects it. Reload [senders] when the user comes back.
+  /// WhatsApp account and number; the page connects it. Reload [accounts] when the user comes back.
   Future<Uri> whatsappSignup(String storeId, {CancelToken? cancelToken}) async {
     final res = await client.post(
-      '${_base(storeId)}/whatsapp-signup',
+      '${_base(storeId)}/accounts/whatsapp-signup',
       cancelToken: cancelToken,
     );
     final data = Map<String, dynamic>.from(_map(res)['data'] as Map);
     return Uri.parse(data['url'] as String);
-  }
-
-  /// Starts linking a WhatsApp number by QR code: a pending sender plus the first QR. Poll
-  /// [whatsappPairing] every 2 seconds while it is shown (the QR rotates); on `connected` the
-  /// sender is `active`. [deleteSender] the pending sender if the merchant gives up. Unofficial:
-  /// sending too much can get the number restricted.
-  Future<WhatsAppQrConnect> connectWhatsAppQr(
-    String storeId, {
-    String? name,
-    CancelToken? cancelToken,
-  }) async {
-    final trimmed = name?.trim();
-    final res = await client.post(
-      '${_base(storeId)}/senders',
-      data: {
-        'channel': 'whatsapp',
-        'method': 'qr',
-        if (trimmed != null && trimmed.isNotEmpty) 'name': trimmed,
-      },
-      cancelToken: cancelToken,
-    );
-    final body = _map(res);
-    return WhatsAppQrConnect(
-      sender: MessagingSender.fromJson(
-        Map<String, dynamic>.from(body['data'] as Map),
-      ),
-      pairing: WhatsAppPairing.fromJson(
-        Map<String, dynamic>.from(body['pairing'] as Map),
-      ),
-    );
   }
 
   /// Pairing state of a QR-linked number. With [phone] (country code, digits) it returns the
@@ -1019,13 +799,13 @@ class MessagingRepository {
   /// restarts pairing (scan again).
   Future<WhatsAppPairing> whatsappPairing(
     String storeId,
-    String senderId, {
+    String accountId, {
     String? phone,
     CancelToken? cancelToken,
   }) async {
     final digits = phone?.replaceAll(RegExp(r'[^0-9]'), '');
     final res = await client.get(
-      '${_base(storeId)}/senders/${Uri.encodeComponent(senderId)}/pairing',
+      '${_base(storeId)}/accounts/${Uri.encodeComponent(accountId)}/pairing',
       queryParameters: {
         if (digits != null && digits.isNotEmpty) 'phone': digits,
       },
@@ -1036,50 +816,28 @@ class MessagingRepository {
     );
   }
 
-  /// Connects the store's own Telegram bot ([botToken] from @BotFather). Customers who message
-  /// the bot land in the inbox and get their replies there. A bot can't write to anyone first,
-  /// so it is never the order-confirmation sender (`senderId` stays a WhatsApp number).
-  Future<MessagingSender> connectTelegram(
-    String storeId, {
-    required String botToken,
-    String? name,
-    CancelToken? cancelToken,
-  }) async {
-    final trimmed = name?.trim();
-    final res = await client.post(
-      '${_base(storeId)}/senders',
-      data: {
-        'channel': 'telegram',
-        'botToken': botToken.trim(),
-        if (trimmed != null && trimmed.isNotEmpty) 'name': trimmed,
-      },
-      cancelToken: cancelToken,
-    );
-    return MessagingSender.fromJson(
-      Map<String, dynamic>.from(_map(res)['data'] as Map),
-    );
-  }
-
-  /// Removes one of the store's own senders (the backend clears `senderId` when it was picked).
-  Future<void> deleteSender(
+  /// Removes one of the store's own accounts; the backend takes it out of every list of the
+  /// store's settings (confirmation and status updates).
+  Future<void> deleteAccount(
     String storeId,
-    String senderId, {
+    String accountId, {
     CancelToken? cancelToken,
   }) async {
     await client.delete(
-      '${_base(storeId)}/senders/${Uri.encodeComponent(senderId)}',
+      '${_base(storeId)}/accounts/${Uri.encodeComponent(accountId)}',
       cancelToken: cancelToken,
     );
   }
 
-  /// Reads the sender's templates from Meta again (new approvals show up after this).
+  /// Reads a WhatsApp Business account's templates from Meta again (new approvals show up
+  /// after this).
   Future<Map<String, dynamic>> syncTemplates(
     String storeId,
-    String senderId, {
+    String accountId, {
     CancelToken? cancelToken,
   }) async {
     final res = await client.post(
-      '${_base(storeId)}/senders/${Uri.encodeComponent(senderId)}/sync-templates',
+      '${_base(storeId)}/accounts/${Uri.encodeComponent(accountId)}/sync-templates',
       data: const <String, dynamic>{},
       cancelToken: cancelToken,
     );
@@ -1087,17 +845,17 @@ class MessagingRepository {
     return data is Map ? Map<String, dynamic>.from(data) : const {};
   }
 
-  /// Approved templates of [sender] (default: the selected sender). With [all], every
-  /// template of the store's own WhatsApp number, whatever its review status.
+  /// Approved templates of [account] (default: every account). With [all], every template of
+  /// the store's own WhatsApp Business number, whatever its review status.
   Future<MessagingTemplates> templates(
     String storeId, {
-    String? sender,
+    String? account,
     bool all = false,
     CancelToken? cancelToken,
   }) async {
     final res = await client.get(
       '${_base(storeId)}/templates',
-      queryParameters: {'sender': ?sender, if (all) 'all': '1'},
+      queryParameters: {'account': ?account, if (all) 'all': '1'},
       cancelToken: cancelToken,
     );
     return MessagingTemplates.fromJson(_map(res));

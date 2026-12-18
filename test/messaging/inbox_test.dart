@@ -39,11 +39,10 @@ const _thread = {
   'assignee': 'user:7',
   'labels': ['vip'],
   'refs': ['order:o1'],
-  'sender': {
+  'account': {
     'id': 'snd_1',
-    'provider': 'meta_whatsapp',
-    'channel': 'whatsapp',
-    'display_name': 'Feeef shop',
+    'kind': 'whatsapp_business',
+    'name': 'Feeef shop',
     'address': '+213770000000',
   },
   'channel': 'whatsapp',
@@ -92,16 +91,16 @@ void main() {
         ),
       );
       final conversations = MessagingRepository(client: dio).conversations;
-      final found = await conversations.lookup('s1', sender: 'snd_1', phone: '0555123456');
+      final found = await conversations.lookup('s1', account: 'snd_1', phone: '0555123456');
       expect(found?.id, 'cvs_1');
       expect(calls[0].path, '/stores/s1/messaging/conversations/lookup');
-      expect(calls[0].queryParameters, {'sender': 'snd_1', 'phone': '0555123456'});
+      expect(calls[0].queryParameters, {'account': 'snd_1', 'phone': '0555123456'});
       missing = true;
-      expect(await conversations.lookup('s1', sender: 'snd_1', phone: '0555'), isNull);
+      expect(await conversations.lookup('s1', account: 'snd_1', phone: '0555'), isNull);
 
       final sent = await conversations.start(
         's1',
-        sender: 'snd_1',
+        account: 'snd_1',
         to: '0555123456',
         content: {'type': 'text', 'body': 'hi'},
         channel: 'sms',
@@ -113,7 +112,7 @@ void main() {
       expect('${post.method} ${post.path}', 'POST /stores/s1/messaging/messages');
       expect(post.headers['Idempotency-Key'], 'start-12345678');
       expect(post.data, {
-        'sender': 'snd_1',
+        'account': 'snd_1',
         'to': '0555123456',
         'content': {'type': 'text', 'body': 'hi'},
         'channel': 'sms',
@@ -162,9 +161,10 @@ void main() {
       final c = page.data.single;
       expect(c.assigneeUserId, '7');
       expect(c.contactName, 'Amine');
-      expect(c.sender.id, 'snd_1');
-      expect(c.sender.displayName, 'Feeef shop');
-      expect(c.sender.address, '+213770000000');
+      expect(c.account.id, 'snd_1');
+      expect(c.account.kind, AccountKind.whatsappBusiness);
+      expect(c.account.name, 'Feeef shop');
+      expect(c.account.address, '+213770000000');
       expect(c.channel, 'whatsapp');
       expect(c.windowExpiresAt, DateTime.utc(2026, 12, 18, 20));
       expect(c.canSend.freeText, isTrue);
@@ -237,6 +237,7 @@ void main() {
                 }
               : {
                   'data': [],
+                  'account': _thread['account'],
                   'id': 'mmsg_9',
                   'direction': 'outbound',
                   'status': 'queued',
@@ -391,7 +392,7 @@ void main() {
                     'index': 0,
                     'ok': false,
                     'channel': 'telegram',
-                    'sender': 'snd_tg',
+                    'account': 'snd_tg',
                     'reason': 'customer_first',
                     'reasons': [
                       {'channel': 'telegram', 'reason': 'customer_first'},
@@ -414,13 +415,13 @@ void main() {
 
       final check = await r.messaging.messages.check(
         's1',
-        sender: 'snd_tg',
+        account: 'snd_tg',
         to: '0555123456',
         content: {'type': 'text', 'body': 'hi'},
       );
       expect(r.row(1), 'POST /stores/s1/messaging/messages/check');
       expect(r.calls[1].data, {
-        'sender': 'snd_tg',
+        'account': 'snd_tg',
         'to': '0555123456',
         'content': {'type': 'text', 'body': 'hi'},
       });
@@ -428,7 +429,7 @@ void main() {
       expect(check.first!.reason, 'customer_first');
       expect(check.first!.reasons, {'telegram': 'customer_first'});
       expect(check.first!.estimateMicros, '1000');
-      expect(check.first!.sender, 'snd_tg');
+      expect(check.first!.account, 'snd_tg');
     });
 
     test('contacts, history by order and batch', () async {

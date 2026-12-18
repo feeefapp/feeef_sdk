@@ -1,0 +1,441 @@
+/// Messaging accounts: one model for every way a store talks to customers (WhatsApp Business,
+/// WhatsApp by QR code, Telegram bot, SMS), as the feeef API serves them under
+/// `stores/:storeId/messaging/accounts` (backend `messaging_controller.ts`; contract
+/// `docs/messaging/accounts-model.md`).
+///
+/// An account has one discriminator, its [AccountKind]. Where a screen needs a split, filter by
+/// [MessagingAccount.owner] or [MessagingAccount.kind]; there are no `isQr` / own / platform
+/// shortcuts.
+library;
+
+typedef _Json = Map<String, dynamic>;
+
+_Json _map(Object? v) =>
+    v is Map ? Map<String, dynamic>.from(v) : <String, dynamic>{};
+
+DateTime? _time(Object? v) => DateTime.tryParse('${v ?? ''}');
+
+/// What an account is. `channel` is derived from it.
+enum AccountKind {
+  /// WhatsApp Cloud API (Meta), connected with Facebook or with pasted credentials.
+  whatsappBusiness('whatsapp_business', 'whatsapp'),
+
+  /// A WhatsApp number linked by scanning a code or typing a pairing code (unofficial).
+  whatsappQr('whatsapp_qr', 'whatsapp'),
+
+  /// A Telegram bot (a bot can't write first: the customer messages it).
+  telegramBot('telegram_bot', 'telegram'),
+
+  /// SMS through the store's Twilio credentials.
+  sms('sms', 'sms'),
+
+  /// Feeef's own Telegram gateway (verification codes); platform only.
+  telegramGateway('telegram_gateway', 'telegram');
+
+  const AccountKind(this.value, this.channel);
+
+  /// The wire value.
+  final String value;
+
+  /// `whatsapp`, `telegram` or `sms`.
+  final String channel;
+
+  /// The kind for a wire value, or null when this client does not know it.
+  static AccountKind? tryParse(Object? value) {
+    for (final kind in values) {
+      if (kind.value == value) return kind;
+    }
+    return null;
+  }
+
+  static AccountKind parse(Object? value) =>
+      tryParse(value) ??
+      (throw FormatException('Unknown account kind: $value'));
+}
+
+/// Whose account it is: the store's own (`project`) or a shared one Feeef runs (`platform`).
+enum AccountOwner {
+  project,
+  platform;
+
+  static AccountOwner parse(Object? value) =>
+      value == 'platform' ? platform : project;
+}
+
+/// Where an account stands. Read [MessagingAccount.fix] for what the user must do.
+enum AccountStatus {
+  connecting,
+  connected,
+  restricted,
+  disconnected,
+  disabled;
+
+  /// Unknown values read as [disabled] (nothing can be sent), a missing one as [connected].
+  static AccountStatus parse(Object? value) {
+    if (value == null) return connected;
+    for (final status in values) {
+      if (status.name == value) return status;
+    }
+    return disabled;
+  }
+}
+
+/// What the user must do to bring an account back: scan the code again (a logged-out QR
+/// number) or reconnect it (a revoked Meta token).
+enum AccountFix {
+  rescan,
+  reconnect;
+
+  static AccountFix? tryParse(Object? value) {
+    for (final fix in values) {
+      if (fix.name == value) return fix;
+    }
+    return null;
+  }
+}
+
+/// What an account can do, as Cloud publishes it per kind (never hard-code "WhatsApp needs a
+/// template": read this).
+class MessagingCapabilities {
+  const MessagingCapabilities({
+    required this.start,
+    this.windowHours,
+    this.content = const [],
+    this.voice = false,
+    this.interactive = false,
+    this.maxSizes = const {},
+    this.pacing = false,
+    this.templates = 'none',
+  });
+
+  /// How a chat with a new person starts: `free`, `template` (only an approved template) or
+  /// `customer_first` (the customer must write first).
+  final String start;
+
+  /// Hours free text stays possible after the customer's last message; null without a window.
+  final int? windowHours;
+
+  /// Content kinds the account carries (`text`, `image`, `voice`, `document`, …).
+  final List<String> content;
+  final bool voice;
+  final bool interactive;
+
+  /// Largest file in bytes per media kind.
+  final Map<String, int> maxSizes;
+
+  /// The account paces new chats (a gap between first messages and a daily cap).
+  final bool pacing;
+
+  /// `required_outside_window`, `optional` or `none`.
+  final String templates;
+
+  bool get customerFirst => start == 'customer_first';
+  bool get templateFirst => start == 'template';
+
+  factory MessagingCapabilities.fromJson(Map<String, dynamic> json) =>
+      MessagingCapabilities(
+        start: json['start'] as String? ?? 'free',
+        windowHours: (json['windowHours'] as num?)?.toInt(),
+        content: [
+          for (final c in (json['content'] as List? ?? const [])) '$c',
+        ],
+        voice: json['voice'] == true,
+        interactive: json['interactive'] == true,
+        maxSizes: {
+          for (final e in _map(json['maxSizes']).entries)
+            e.key: (e.value as num).toInt(),
+        },
+        pacing: json['pacing'] == true,
+        templates: json['templates'] as String? ?? 'none',
+      );
+}
+
+/// The account a thing belongs to, in the one shape every view uses (a conversation, a
+/// preflight, a message).
+class AccountRef {
+  const AccountRef({
+    required this.id,
+    required this.kind,
+    required this.name,
+    this.address,
+  });
+
+  /// `snd_…` (the first accounts) or `acc_…`; opaque.
+  final String id;
+  final AccountKind kind;
+  final String name;
+
+  /// The number, the bot's `@username` or the SMS origin.
+  final String? address;
+
+  /// `whatsapp`, `telegram` or `sms`.
+  String get channel => kind.channel;
+
+  factory AccountRef.fromJson(Map<String, dynamic> json) => AccountRef(
+    id: '${json['id'] ?? ''}',
+    kind: AccountKind.parse(json['kind']),
+    name: '${json['name'] ?? ''}',
+    address: json['address'] as String?,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'kind': kind.value,
+    'name': name,
+    'address': address,
+  };
+}
+
+/// An account of a store: its own, or a shared one Feeef runs that it may use.
+class MessagingAccount {
+  const MessagingAccount({
+    required this.id,
+    required this.kind,
+    required this.owner,
+    required this.name,
+    this.address,
+    required this.status,
+    this.fix,
+    this.capabilities,
+    this.connection = const {},
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  final String id;
+  final AccountKind kind;
+  final AccountOwner owner;
+  final String name;
+
+  /// The phone number, bot handle or SMS origin; null while connecting.
+  final String? address;
+  final AccountStatus status;
+
+  /// What the user must do, or null.
+  final AccountFix? fix;
+  final MessagingCapabilities? capabilities;
+
+  /// Public, kind-specific details (camelCase keys): `whatsapp_business` has `via`,
+  /// `phoneNumberId`, `wabaId`, `quality`, `templatesSyncedAt`, `webhookUrl`; `telegram_bot`
+  /// has `username`, `link`; `sms` has `from`. Never secrets.
+  final Map<String, dynamic> connection;
+  final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  /// `whatsapp`, `telegram` or `sms`.
+  String get channel => kind.channel;
+
+  AccountRef get ref =>
+      AccountRef(id: id, kind: kind, name: name, address: address);
+
+  factory MessagingAccount.fromJson(Map<String, dynamic> json) =>
+      MessagingAccount(
+        id: json['id'] as String,
+        kind: AccountKind.parse(json['kind']),
+        owner: AccountOwner.parse(json['owner']),
+        name: json['name'] as String? ?? '',
+        address: json['address'] as String?,
+        status: AccountStatus.parse(json['status']),
+        fix: AccountFix.tryParse(json['fix']),
+        capabilities: json['capabilities'] is Map
+            ? MessagingCapabilities.fromJson(_map(json['capabilities']))
+            : null,
+        connection: _map(json['connection']),
+        createdAt: _time(json['createdAt']),
+        updatedAt: _time(json['updatedAt']),
+      );
+}
+
+/// How a WhatsApp Business account is connected.
+enum ConnectVia {
+  /// "Connect with Facebook" (Embedded Signup).
+  facebook,
+
+  /// Pasted credentials.
+  token;
+
+  static ConnectVia? tryParse(Object? value) {
+    for (final via in values) {
+      if (via.name == value) return via;
+    }
+    return null;
+  }
+}
+
+/// A kind of account the store can add now (Cloud lists what it supports; the feeef backend
+/// narrows it by what this feeef runs).
+class ConnectOption {
+  const ConnectOption({required this.kind, this.via = const []});
+
+  final AccountKind kind;
+
+  /// Only for [AccountKind.whatsappBusiness]: the ways to connect it.
+  final List<ConnectVia> via;
+
+  factory ConnectOption.fromJson(Map<String, dynamic> json) => ConnectOption(
+    kind: AccountKind.parse(json['kind']),
+    via: [
+      for (final v in (json['via'] as List? ?? const []))
+        ?ConnectVia.tryParse(v),
+    ],
+  );
+}
+
+/// `GET stores/:id/messaging/accounts`: every account the store may use, and the kinds it can
+/// still add.
+class MessagingAccounts {
+  const MessagingAccounts({required this.data, this.connect = const []});
+
+  final List<MessagingAccount> data;
+  final List<ConnectOption> connect;
+
+  /// Whether [kind] can be added (optionally [via]).
+  bool canConnect(AccountKind kind, {ConnectVia? via}) {
+    for (final option in connect) {
+      if (option.kind != kind) continue;
+      return via == null || option.via.contains(via);
+    }
+    return false;
+  }
+
+  factory MessagingAccounts.fromJson(Map<String, dynamic> json) {
+    // A kind this client does not know yet is skipped, never a crash of the whole list.
+    return MessagingAccounts(
+      data: [
+        for (final row in (json['data'] as List? ?? const []))
+          if (AccountKind.tryParse(_map(row)['kind']) != null)
+            MessagingAccount.fromJson(_map(row)),
+      ],
+      connect: [
+        for (final row in (json['connect'] as List? ?? const []))
+          if (AccountKind.tryParse(_map(row)['kind']) != null)
+            ConnectOption.fromJson(_map(row)),
+      ],
+    );
+  }
+}
+
+/// A new account, one constructor per kind. Send it with `MessagingRepository.connect`.
+sealed class CreateAccount {
+  const CreateAccount({this.name});
+
+  /// A name for the account (optional; Cloud picks one otherwise).
+  final String? name;
+
+  AccountKind get kind;
+
+  /// A WhatsApp number linked by scanning a QR code (or typing a pairing code); no credentials.
+  /// The answer carries the first pairing state; poll `whatsappPairing` while it is shown.
+  const factory CreateAccount.whatsappQr({String? name}) = _CreateWhatsAppQr;
+
+  /// A WhatsApp Business number from Meta's one-time Embedded Signup [code].
+  const factory CreateAccount.whatsappBusinessFacebook({
+    required String code,
+    String? name,
+  }) = _CreateWhatsAppBusinessFacebook;
+
+  /// A WhatsApp Business number from pasted Meta credentials.
+  const factory CreateAccount.whatsappBusinessToken({
+    required String phoneNumberId,
+    required String wabaId,
+    required String accessToken,
+    required String appSecret,
+    String? name,
+  }) = _CreateWhatsAppBusinessToken;
+
+  /// A Telegram bot ([botToken] from @BotFather).
+  const factory CreateAccount.telegramBot({
+    required String botToken,
+    String? name,
+  }) = _CreateTelegramBot;
+
+  /// SMS through the store's Twilio credentials.
+  const factory CreateAccount.sms({
+    required String accountSid,
+    required String authToken,
+    required String from,
+    String? name,
+  }) = _CreateSms;
+
+  /// The request body (camelCase), trimmed, tagged by `kind`.
+  Map<String, dynamic> toJson() {
+    final trimmed = name?.trim();
+    return {
+      'kind': kind.value,
+      ..._fields(),
+      if (trimmed != null && trimmed.isNotEmpty) 'name': trimmed,
+    };
+  }
+
+  Map<String, dynamic> _fields();
+}
+
+final class _CreateWhatsAppQr extends CreateAccount {
+  const _CreateWhatsAppQr({super.name});
+  @override
+  AccountKind get kind => AccountKind.whatsappQr;
+  @override
+  Map<String, dynamic> _fields() => {};
+}
+
+final class _CreateWhatsAppBusinessFacebook extends CreateAccount {
+  const _CreateWhatsAppBusinessFacebook({required this.code, super.name});
+  final String code;
+  @override
+  AccountKind get kind => AccountKind.whatsappBusiness;
+  @override
+  Map<String, dynamic> _fields() => {'via': 'facebook', 'code': code.trim()};
+}
+
+final class _CreateWhatsAppBusinessToken extends CreateAccount {
+  const _CreateWhatsAppBusinessToken({
+    required this.phoneNumberId,
+    required this.wabaId,
+    required this.accessToken,
+    required this.appSecret,
+    super.name,
+  });
+  final String phoneNumberId;
+  final String wabaId;
+  final String accessToken;
+  final String appSecret;
+  @override
+  AccountKind get kind => AccountKind.whatsappBusiness;
+  @override
+  Map<String, dynamic> _fields() => {
+    'via': 'token',
+    'phoneNumberId': phoneNumberId.trim(),
+    'wabaId': wabaId.trim(),
+    'accessToken': accessToken.trim(),
+    'appSecret': appSecret.trim(),
+  };
+}
+
+final class _CreateTelegramBot extends CreateAccount {
+  const _CreateTelegramBot({required this.botToken, super.name});
+  final String botToken;
+  @override
+  AccountKind get kind => AccountKind.telegramBot;
+  @override
+  Map<String, dynamic> _fields() => {'botToken': botToken.trim()};
+}
+
+final class _CreateSms extends CreateAccount {
+  const _CreateSms({
+    required this.accountSid,
+    required this.authToken,
+    required this.from,
+    super.name,
+  });
+  final String accountSid;
+  final String authToken;
+  final String from;
+  @override
+  AccountKind get kind => AccountKind.sms;
+  @override
+  Map<String, dynamic> _fields() => {
+    'accountSid': accountSid.trim(),
+    'authToken': authToken.trim(),
+    'from': from.trim(),
+  };
+}

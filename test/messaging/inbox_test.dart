@@ -39,15 +39,21 @@ const _thread = {
   'assignee': 'user:7',
   'labels': ['vip'],
   'refs': ['order:o1'],
-  'channels': [
-    {
-      'id': 'cch_1',
-      'channel': 'whatsapp',
-      'sender': 'snd_1',
-      'window': {'open': true},
-    },
-  ],
-  'reply_channel': 'cch_1',
+  'sender': {
+    'id': 'snd_1',
+    'provider': 'meta_whatsapp',
+    'channel': 'whatsapp',
+    'display_name': 'Feeef shop',
+    'address': '+213770000000',
+  },
+  'channel': 'whatsapp',
+  'window_expires_at': '2026-12-18T20:00:00Z',
+  'can_send': {
+    'free_text': true,
+    'until': '2026-12-18T20:00:00Z',
+    'content': ['text', 'image'],
+    'reason': null,
+  },
   'last_message': {'id': 'mmsg_1', 'direction': 'inbound', 'preview': 'salam'},
   'unread_inbound': 2,
   'revision': 4,
@@ -156,7 +162,16 @@ void main() {
       final c = page.data.single;
       expect(c.assigneeUserId, '7');
       expect(c.contactName, 'Amine');
-      expect(c.channels.single.windowOpen, isTrue);
+      expect(c.sender.id, 'snd_1');
+      expect(c.sender.displayName, 'Feeef shop');
+      expect(c.sender.address, '+213770000000');
+      expect(c.channel, 'whatsapp');
+      expect(c.windowExpiresAt, DateTime.utc(2026, 12, 18, 20));
+      expect(c.canSend.freeText, isTrue);
+      expect(c.canSend.until, DateTime.utc(2026, 12, 18, 20));
+      expect(c.canSend.carries('image'), isTrue);
+      expect(c.canSend.carries('voice'), isFalse);
+      expect(c.canSend.reason, isNull);
       expect(c.lastMessage!.preview, 'salam');
       expect(c.unreadInbound, 2);
       expect(c.revision, 4);
@@ -343,6 +358,77 @@ void main() {
       expect(c.country, 'DZ');
       expect(c.phone, isNull);
       expect(InboxContact.fromJson({'id': 'x'}).telegramUsername, isNull);
+    });
+
+    test('can_send reasons name why the composer is limited', () {
+      for (final reason in [
+        CanSendReason.windowClosed,
+        CanSendReason.customerFirst,
+        CanSendReason.disconnected,
+      ]) {
+        final c = CanSend.fromJson({
+          'free_text': false,
+          'until': null,
+          'content': [],
+          'reason': reason,
+        });
+        expect(c.reason, reason);
+        expect(c.windowClosed, reason == CanSendReason.windowClosed);
+        expect(c.customerFirst, reason == CanSendReason.customerFirst);
+        expect(c.disconnected, reason == CanSendReason.disconnected);
+      }
+    });
+
+    test('merge posts the surviving contact; check sends nothing and reads reasons', () async {
+      final r = _Recorder(
+        (call) => call.path.endsWith('/merge')
+            ? {'id': 'ctc_2', 'phone': '+213555123456'}
+            : {
+                'object': 'messaging.message_check',
+                'ok': false,
+                'results': [
+                  {
+                    'index': 0,
+                    'ok': false,
+                    'channel': 'telegram',
+                    'sender': 'snd_tg',
+                    'reason': 'customer_first',
+                    'reasons': [
+                      {'channel': 'telegram', 'reason': 'customer_first'},
+                    ],
+                    'estimate': {'micros': '1000', 'currency': 'USD'},
+                  },
+                ],
+              },
+      );
+      final kept = await r.messaging.contacts.merge(
+        's1',
+        'ctc_1',
+        into: 'ctc_2',
+        idempotencyKey: 'merge-12345678',
+      );
+      expect(kept.id, 'ctc_2');
+      expect(r.row(0), 'POST /stores/s1/messaging/contacts/ctc_1/merge');
+      expect(r.calls[0].data, {'into': 'ctc_2'});
+      expect(r.calls[0].headers['Idempotency-Key'], 'merge-12345678');
+
+      final check = await r.messaging.messages.check(
+        's1',
+        sender: 'snd_tg',
+        to: '0555123456',
+        content: {'type': 'text', 'body': 'hi'},
+      );
+      expect(r.row(1), 'POST /stores/s1/messaging/messages/check');
+      expect(r.calls[1].data, {
+        'sender': 'snd_tg',
+        'to': '0555123456',
+        'content': {'type': 'text', 'body': 'hi'},
+      });
+      expect(check.ok, isFalse);
+      expect(check.first!.reason, 'customer_first');
+      expect(check.first!.reasons, {'telegram': 'customer_first'});
+      expect(check.first!.estimateMicros, '1000');
+      expect(check.first!.sender, 'snd_tg');
     });
 
     test('contacts, history by order and batch', () async {

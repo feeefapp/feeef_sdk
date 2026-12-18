@@ -75,6 +75,62 @@ class WhatsAppQrConnect {
 }
 
 /// A sender in Cloud: Feeef's shared one (`platform`) or the store's own WhatsApp number.
+/// What an account can do, as Cloud publishes it per provider (never hard-code "WhatsApp needs a
+/// template": read this).
+class MessagingCapabilities {
+  const MessagingCapabilities({
+    required this.start,
+    this.windowHours,
+    this.content = const [],
+    this.voice = false,
+    this.interactive = false,
+    this.maxSizes = const {},
+    this.pacing = false,
+    this.templates = 'none',
+  });
+
+  /// How a chat with a new person starts: `free`, `template` (only an approved template) or
+  /// `customer_first` (the customer must write first).
+  final String start;
+
+  /// Hours free text stays possible after the customer's last message; null without a window.
+  final int? windowHours;
+
+  /// Content kinds the account carries (`text`, `image`, `voice`, `document`, …).
+  final List<String> content;
+  final bool voice;
+  final bool interactive;
+
+  /// Largest file in bytes per media kind.
+  final Map<String, int> maxSizes;
+
+  /// The account paces new chats (a gap between first messages and a daily cap).
+  final bool pacing;
+
+  /// `required_outside_window`, `optional` or `none`.
+  final String templates;
+
+  bool get customerFirst => start == 'customer_first';
+  bool get templateFirst => start == 'template';
+
+  factory MessagingCapabilities.fromJson(Map<String, dynamic> json) =>
+      MessagingCapabilities(
+        start: json['start'] as String? ?? 'free',
+        windowHours: (json['window_hours'] as num?)?.toInt(),
+        content: [
+          for (final c in (json['content'] as List? ?? const [])) '$c',
+        ],
+        voice: json['voice'] == true,
+        interactive: json['interactive'] == true,
+        maxSizes: {
+          for (final e in ((json['max_sizes'] as Map?) ?? const {}).entries)
+            '${e.key}': (e.value as num).toInt(),
+        },
+        pacing: json['pacing'] == true,
+        templates: json['templates'] as String? ?? 'none',
+      );
+}
+
 class MessagingSender {
   const MessagingSender({
     required this.id,
@@ -86,6 +142,8 @@ class MessagingSender {
     required this.status,
     required this.quality,
     this.templatesSyncedAt,
+    this.health = MessagingHealth.connected,
+    this.capabilities,
   });
 
   final String id;
@@ -105,6 +163,12 @@ class MessagingSender {
   /// Meta's quality rating (`green`, `yellow`, `red`, `unknown`).
   final String quality;
   final DateTime? templatesSyncedAt;
+
+  /// A [MessagingHealth] value.
+  final String health;
+
+  /// What the account can do (Cloud's `capabilities`).
+  final MessagingCapabilities? capabilities;
 
   bool get isOwn => scope == 'own';
   bool get isPlatform => scope == 'platform';
@@ -128,6 +192,12 @@ class MessagingSender {
         templatesSyncedAt: DateTime.tryParse(
           json['templates_synced_at'] as String? ?? '',
         ),
+        health: json['health'] as String? ?? MessagingHealth.connected,
+        capabilities: json['capabilities'] is Map
+            ? MessagingCapabilities.fromJson(
+                Map<String, dynamic>.from(json['capabilities'] as Map),
+              )
+            : null,
       );
 
   Map<String, dynamic> toJson() => {
@@ -140,7 +210,16 @@ class MessagingSender {
     'status': status,
     'quality': quality,
     'templates_synced_at': templatesSyncedAt?.toIso8601String(),
+    'health': health,
   };
+}
+
+/// `MessagingSender.health`.
+abstract final class MessagingHealth {
+  static const connected = 'connected';
+  static const disconnected = 'disconnected';
+  static const restricted = 'restricted';
+  static const needsReauth = 'needs_reauth';
 }
 
 /// `GET stores/:id/messaging/senders`: every sender the store may use and the one its settings

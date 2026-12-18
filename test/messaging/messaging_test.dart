@@ -179,6 +179,17 @@ void main() {
                 'status': 'active',
                 'quality': 'green',
                 'templates_synced_at': '2026-10-31T09:00:00.000Z',
+                'health': 'restricted',
+                'capabilities': {
+                  'start': 'template',
+                  'window_hours': 24,
+                  'content': ['text', 'template', 'image'],
+                  'voice': true,
+                  'interactive': true,
+                  'max_sizes': {'image': 5242880},
+                  'pacing': false,
+                  'templates': 'required_outside_window',
+                },
               },
             ],
             'selected': 'snd_abc123',
@@ -190,6 +201,14 @@ void main() {
       expect(page.selected, 'snd_abc123');
       expect(page.own.single.displayName, 'Demo Shop');
       expect(page.own.single.templatesSyncedAt, isNotNull);
+      expect(page.own.single.health, MessagingHealth.restricted);
+      final caps = page.own.single.capabilities!;
+      expect(caps.templateFirst, isTrue);
+      expect(caps.customerFirst, isFalse);
+      expect(caps.windowHours, 24);
+      expect(caps.content, contains('image'));
+      expect(caps.maxSizes['image'], 5242880);
+      expect(caps.templates, 'required_outside_window');
       expect(page.platform, isEmpty);
     });
 

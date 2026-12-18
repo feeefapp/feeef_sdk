@@ -32,33 +32,83 @@ abstract final class ConversationStatus {
   static const resolved = 'resolved';
 }
 
-/// One sender the contact talks to inside a thread.
-class ConversationChannel {
-  const ConversationChannel({
+/// The account (a Cloud sender) a conversation belongs to: every message goes through it.
+class ConversationSender {
+  const ConversationSender({
     required this.id,
+    required this.provider,
     required this.channel,
-    required this.sender,
-    required this.windowOpen,
-    this.lastInboundAt,
-    this.lastOutboundAt,
+    required this.displayName,
+    this.address,
   });
 
+  /// `snd_…`
   final String id;
+
+  /// `meta_whatsapp`, `whatsapp_web`, `telegram_bot` or `twilio`.
+  final String provider;
+
+  /// `whatsapp`, `telegram` or `sms`.
   final String channel;
-  final String sender;
+  final String displayName;
 
-  /// WhatsApp's 24-hour window: free-form replies only while it is open.
-  final bool windowOpen;
-  final DateTime? lastInboundAt;
-  final DateTime? lastOutboundAt;
+  /// The number, the bot's `@username` or the SMS origin.
+  final String? address;
 
-  factory ConversationChannel.fromJson(Json json) => ConversationChannel(
-    id: '${json['id']}',
+  factory ConversationSender.fromJson(Json json) => ConversationSender(
+    id: '${json['id'] ?? ''}',
+    provider: '${json['provider'] ?? ''}',
     channel: '${json['channel'] ?? ''}',
-    sender: '${json['sender'] ?? ''}',
-    windowOpen: _json(json['window'])['open'] == true,
-    lastInboundAt: _date(json['last_inbound_at']),
-    lastOutboundAt: _date(json['last_outbound_at']),
+    displayName: '${json['display_name'] ?? ''}',
+    address: json['address'] as String?,
+  );
+}
+
+/// Why a conversation cannot take everything (`CanSend.reason`).
+abstract final class CanSendReason {
+  /// WhatsApp's 24-hour window is closed: only an approved template can go.
+  static const windowClosed = 'window_closed';
+
+  /// A Telegram bot cannot write first: the customer must message the bot.
+  static const customerFirst = 'customer_first';
+
+  /// The account is logged out or disconnected: nothing can go until it is reconnected.
+  static const disconnected = 'disconnected';
+}
+
+/// What the composer of a conversation can offer right now (Cloud computes it).
+class CanSend {
+  const CanSend({
+    required this.freeText,
+    this.until,
+    this.content = const [],
+    this.reason,
+  });
+
+  /// Free text (and every non-template content) can go now.
+  final bool freeText;
+
+  /// When free text stops (the WhatsApp window's end); null without a window.
+  final DateTime? until;
+
+  /// Content kinds that can go now (`text`, `image`, `voice`, `document`, …).
+  final List<String> content;
+
+  /// A [CanSendReason] value, or null when everything the account carries can go.
+  final String? reason;
+
+  bool get windowClosed => reason == CanSendReason.windowClosed;
+  bool get customerFirst => reason == CanSendReason.customerFirst;
+  bool get disconnected => reason == CanSendReason.disconnected;
+
+  /// Whether [kind] (`image`, `voice`, …) can go now.
+  bool carries(String kind) => content.contains(kind);
+
+  factory CanSend.fromJson(Json json) => CanSend(
+    freeText: json['free_text'] == true,
+    until: _date(json['until']),
+    content: _strings(json['content']),
+    reason: json['reason'] as String?,
   );
 }
 
@@ -135,7 +185,7 @@ class ConversationCounts extends UnmodifiableMapBase<String?, int> {
   Iterable<String?> get keys => _groups.keys;
 }
 
-/// A conversation: one per contact, with every channel inside it.
+/// A conversation: one per (account, contact). A person reached on two accounts has two.
 class InboxConversation {
   const InboxConversation({
     required this.id,
@@ -147,8 +197,9 @@ class InboxConversation {
     this.assignee,
     this.labels = const [],
     this.refs = const [],
-    this.channels = const [],
-    this.replyChannel,
+    required this.sender,
+    this.windowExpiresAt,
+    this.canSend = const CanSend(freeText: false),
     this.lastMessage,
     this.lastInboundAt,
     this.unreadInbound = 0,
@@ -176,8 +227,18 @@ class InboxConversation {
 
   /// `order:<id>` / `product:<id>`.
   final List<String> refs;
-  final List<ConversationChannel> channels;
-  final String? replyChannel;
+
+  /// The account every message of this thread goes through.
+  final ConversationSender sender;
+
+  /// `whatsapp`, `telegram` or `sms` (the account's channel).
+  String get channel => sender.channel;
+
+  /// When the WhatsApp 24-hour window closes (or closed); null on accounts without a window.
+  final DateTime? windowExpiresAt;
+
+  /// What the composer can offer now.
+  final CanSend canSend;
   final ConversationLastMessage? lastMessage;
   final DateTime? lastInboundAt;
   final int unreadInbound;
@@ -211,11 +272,9 @@ class InboxConversation {
       assignee: json['assignee'] as String?,
       labels: _strings(json['labels']),
       refs: _strings(json['refs']),
-      channels: [
-        for (final c in (json['channels'] as List? ?? const []))
-          ConversationChannel.fromJson(_json(c)),
-      ],
-      replyChannel: json['reply_channel'] as String?,
+      sender: ConversationSender.fromJson(_json(json['sender'])),
+      windowExpiresAt: _date(json['window_expires_at']),
+      canSend: CanSend.fromJson(_json(json['can_send'])),
       lastMessage: json['last_message'] is Map
           ? ConversationLastMessage.fromJson(_json(json['last_message']))
           : null,
@@ -595,7 +654,7 @@ class ConversationsRepository {
     return InboxConversation.fromJson(_body(res));
   }
 
-  /// Both directions, every channel, newest first.
+  /// Both directions, newest first.
   Future<InboxPage<InboxMessage>> messages(
     String storeId,
     String id, {
@@ -643,13 +702,12 @@ class ConversationsRepository {
     return _page(res, (row, _) => row);
   }
 
-  /// Replies in the thread as the signed-in user. [content] is Cloud's message content
+  /// Replies in the thread as the signed-in user, through the thread's own account. [content] is Cloud's message content
   /// (`{'type': 'text', 'body': '…'}`, a template, media…). Retry with the same [idempotencyKey].
   Future<InboxMessage> send(
     String storeId,
     String id, {
     required Json content,
-    String? channel,
     String? replyTo,
     List<String>? refs,
     String? purpose,
@@ -659,7 +717,6 @@ class ConversationsRepository {
       '${_base(storeId)}/conversations/${Uri.encodeComponent(id)}/messages',
       data: {
         'content': content,
-        'channel': ?channel,
         'reply_to': ?replyTo,
         'refs': ?refs,
         'purpose': ?purpose,
@@ -725,7 +782,7 @@ class ConversationsRepository {
     );
   }
 
-  /// Typing indicator on the reply channel.
+  /// Typing indicator on the thread's account.
   Future<void> typing(String storeId, String id) async {
     await client.post(
       '${_base(storeId)}/conversations/${Uri.encodeComponent(id)}/typing',
@@ -835,6 +892,22 @@ class ContactsRepository {
     return InboxContact.fromJson(_body(res));
   }
 
+  /// The same person on two accounts: [id] goes into [into] (`inbox.assign`). Their
+  /// conversations, refs and consent move to [into]; the answer is the surviving contact.
+  Future<InboxContact> merge(
+    String storeId,
+    String id, {
+    required String into,
+    String? idempotencyKey,
+  }) async {
+    final res = await client.post(
+      '${_path(storeId)}/${Uri.encodeComponent(id)}/merge',
+      data: {'into': into},
+      options: _key(idempotencyKey),
+    );
+    return InboxContact.fromJson(_body(res));
+  }
+
   Future<InboxContact> update(
     String storeId,
     String id, {
@@ -916,6 +989,103 @@ class InboxMessagesRepository {
     );
     return _page(res, (row, _) => InboxMessage.fromJson(row));
   }
+
+  /// Preflight (`inbox.reply`): would this send be accepted, on which account, at what price.
+  /// Sends nothing. Same body as [ConversationsRepository.start] (`sender`, `to`, `content`) or
+  /// one with [items] (up to 100, with [defaults]) like a batch.
+  Future<MessageCheck> check(
+    String storeId, {
+    String? sender,
+    String? to,
+    String? contact,
+    Json? content,
+    List<Json>? items,
+    Json? defaults,
+  }) async {
+    final res = await client.post(
+      '${_base(storeId)}/messages/check',
+      data: items != null
+          ? {'items': items, 'defaults': ?defaults}
+          : {
+              'sender': ?sender,
+              'to': ?to,
+              'contact': ?contact,
+              'content': ?content,
+            },
+    );
+    return MessageCheck.fromJson(_body(res));
+  }
+}
+
+/// Why a send would not go (`MessageCheckResult.reason`): `window_closed`, `content_unsupported`,
+/// `customer_first`, `not_reachable`, `opted_out`, `consent_required`, `platform_marketing`,
+/// `no_sender`.
+class MessageCheckResult {
+  const MessageCheckResult({
+    required this.index,
+    required this.ok,
+    this.channel,
+    this.sender,
+    this.reason,
+    this.reasons = const {},
+    this.estimateMicros,
+    this.error,
+  });
+
+  /// Item index (0 for a single send).
+  final int index;
+  final bool ok;
+
+  /// The channel it would go on.
+  final String? channel;
+
+  /// The account (`snd_…`) it would go through; with a refusal, the one you chose.
+  final String? sender;
+
+  /// The first channel's refusal, or null when [ok].
+  final String? reason;
+
+  /// Every channel asked for -> why it was skipped.
+  final Map<String, String> reasons;
+
+  /// The most it can cost, micro-USD string; null when it has no price.
+  final String? estimateMicros;
+
+  /// Cloud's error envelope when the request itself is invalid.
+  final Json? error;
+
+  factory MessageCheckResult.fromJson(Json json) => MessageCheckResult(
+    index: (json['index'] as num?)?.toInt() ?? 0,
+    ok: json['ok'] == true,
+    channel: json['channel'] as String?,
+    sender: json['sender'] as String?,
+    reason: json['reason'] as String?,
+    reasons: {
+      for (final r in (json['reasons'] as List? ?? const []))
+        '${_json(r)['channel']}': '${_json(r)['reason']}',
+    },
+    estimateMicros: _json(json['estimate'])['micros'] as String?,
+    error: json['error'] is Map ? _json(json['error']) : null,
+  );
+}
+
+/// The preflight answer: every item would be accepted, and one result per item.
+class MessageCheck {
+  const MessageCheck({required this.ok, required this.results});
+
+  final bool ok;
+  final List<MessageCheckResult> results;
+
+  /// The first item's result (the only one of a single send).
+  MessageCheckResult? get first => results.isEmpty ? null : results.first;
+
+  factory MessageCheck.fromJson(Json json) => MessageCheck(
+    ok: json['ok'] == true,
+    results: [
+      for (final r in (json['results'] as List? ?? const []))
+        MessageCheckResult.fromJson(_json(r)),
+    ],
+  );
 }
 
 /// `ff.messaging.batch`: up to 100 sends at once (`inbox.bulk`); each item is accepted or

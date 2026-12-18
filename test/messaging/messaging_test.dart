@@ -187,22 +187,22 @@ void main() {
                 'fix': 'reconnect',
                 'capabilities': {
                   'start': 'template',
-                  'windowHours': 24,
+                  'window_hours': 24,
                   'content': ['text', 'template', 'image'],
                   'voice': true,
                   'interactive': true,
-                  'maxSizes': {'image': 5242880},
+                  'max_sizes': {'image': 5242880},
                   'pacing': false,
                   'templates': 'required_outside_window',
                 },
                 'connection': {
                   'via': 'token',
-                  'phoneNumberId': '1',
+                  'phone_number_id': '1',
                   'quality': 'green',
-                  'templatesSyncedAt': '2026-10-31T09:00:00.000Z',
+                  'templates_synced_at': '2026-10-31T09:00:00.000Z',
                 },
-                'createdAt': '2026-12-18T10:00:00Z',
-                'updatedAt': '2026-12-18T11:00:00Z',
+                'created_at': '2026-12-18T10:00:00Z',
+                'updated_at': '2026-12-18T11:00:00Z',
               },
               {
                 'id': 'acc_p',
@@ -235,7 +235,7 @@ void main() {
       expect(own.name, 'Demo Shop');
       expect(own.status, AccountStatus.restricted);
       expect(own.fix, AccountFix.reconnect);
-      expect(own.connection['phoneNumberId'], '1');
+      expect(own.connection['phone_number_id'], '1');
       expect(own.createdAt, isNotNull);
       expect(own.ref.address, '+213555000111');
       expect(page.data[1].owner, AccountOwner.platform);
@@ -287,10 +287,10 @@ void main() {
       expect(call.data, {
         'kind': 'whatsapp_business',
         'via': 'token',
-        'phoneNumberId': '1234',
-        'wabaId': '5678',
-        'accessToken': 'EAAB',
-        'appSecret': 'sec',
+        'phone_number_id': '1234',
+        'waba_id': '5678',
+        'access_token': 'EAAB',
+        'app_secret': 'sec',
       });
       expect(out.account.id, 'acc_new');
       expect(out.pairing, isNull);
@@ -315,8 +315,8 @@ void main() {
       );
       expect(r.calls.last.data, {
         'kind': 'sms',
-        'accountSid': 'AC1',
-        'authToken': 'tok',
+        'account_sid': 'AC1',
+        'auth_token': 'tok',
         'from': 'SHOP',
         'name': 'SMS',
       });
@@ -359,7 +359,7 @@ void main() {
             'pairing': {
               'state': 'pairing',
               'qr': '2@qr',
-              'qrExpiresAt': '2026-12-17T10:00:20Z',
+              'qr_expires_at': '2026-12-17T10:00:20Z',
             },
           },
         ),
@@ -469,7 +469,7 @@ void main() {
       expect(call.path, '/stores/s1/messaging/accounts');
       expect(call.data, {
         'kind': 'telegram_bot',
-        'botToken': '123:abc',
+        'bot_token': '123:abc',
         'name': 'Shop bot',
       });
       expect(out.account.channel, 'telegram');

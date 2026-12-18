@@ -135,14 +135,14 @@ class MessagingCapabilities {
   factory MessagingCapabilities.fromJson(Map<String, dynamic> json) =>
       MessagingCapabilities(
         start: json['start'] as String? ?? 'free',
-        windowHours: (json['windowHours'] as num?)?.toInt(),
+        windowHours: (json['window_hours'] as num?)?.toInt(),
         content: [
           for (final c in (json['content'] as List? ?? const [])) '$c',
         ],
         voice: json['voice'] == true,
         interactive: json['interactive'] == true,
         maxSizes: {
-          for (final e in _map(json['maxSizes']).entries)
+          for (final e in _map(json['max_sizes']).entries)
             e.key: (e.value as num).toInt(),
         },
         pacing: json['pacing'] == true,
@@ -215,8 +215,8 @@ class MessagingAccount {
   final AccountFix? fix;
   final MessagingCapabilities? capabilities;
 
-  /// Public, kind-specific details (camelCase keys): `whatsapp_business` has `via`,
-  /// `phoneNumberId`, `wabaId`, `quality`, `templatesSyncedAt`, `webhookUrl`; `telegram_bot`
+  /// Public, kind-specific details (wire snake_case keys): `whatsapp_business` has `via`,
+  /// `phone_number_id`, `waba_id`, `quality`, `templates_synced_at`, `webhook_url`; `telegram_bot`
   /// has `username`, `link`; `sms` has `from`. Never secrets.
   final Map<String, dynamic> connection;
   final DateTime? createdAt;
@@ -241,8 +241,8 @@ class MessagingAccount {
             ? MessagingCapabilities.fromJson(_map(json['capabilities']))
             : null,
         connection: _map(json['connection']),
-        createdAt: _time(json['createdAt']),
-        updatedAt: _time(json['updatedAt']),
+        createdAt: _time(json['created_at']),
+        updatedAt: _time(json['updated_at']),
       );
 }
 
@@ -357,7 +357,7 @@ sealed class CreateAccount {
     String? name,
   }) = _CreateSms;
 
-  /// The request body (camelCase), trimmed, tagged by `kind`.
+  /// The request body (wire snake_case), trimmed, tagged by `kind`.
   Map<String, dynamic> toJson() {
     final trimmed = name?.trim();
     return {
@@ -404,10 +404,10 @@ final class _CreateWhatsAppBusinessToken extends CreateAccount {
   @override
   Map<String, dynamic> _fields() => {
     'via': 'token',
-    'phoneNumberId': phoneNumberId.trim(),
-    'wabaId': wabaId.trim(),
-    'accessToken': accessToken.trim(),
-    'appSecret': appSecret.trim(),
+    'phone_number_id': phoneNumberId.trim(),
+    'waba_id': wabaId.trim(),
+    'access_token': accessToken.trim(),
+    'app_secret': appSecret.trim(),
   };
 }
 
@@ -417,7 +417,7 @@ final class _CreateTelegramBot extends CreateAccount {
   @override
   AccountKind get kind => AccountKind.telegramBot;
   @override
-  Map<String, dynamic> _fields() => {'botToken': botToken.trim()};
+  Map<String, dynamic> _fields() => {'bot_token': botToken.trim()};
 }
 
 final class _CreateSms extends CreateAccount {
@@ -434,8 +434,8 @@ final class _CreateSms extends CreateAccount {
   AccountKind get kind => AccountKind.sms;
   @override
   Map<String, dynamic> _fields() => {
-    'accountSid': accountSid.trim(),
-    'authToken': authToken.trim(),
+    'account_sid': accountSid.trim(),
+    'auth_token': authToken.trim(),
     'from': from.trim(),
   };
 }

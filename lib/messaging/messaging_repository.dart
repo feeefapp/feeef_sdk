@@ -55,7 +55,7 @@ class WhatsAppPairing {
         state: json['state'] as String? ?? 'pairing',
         status: json['status'] as String?,
         qr: json['qr'] as String?,
-        qrExpiresAt: DateTime.tryParse(json['qrExpiresAt'] as String? ?? ''),
+        qrExpiresAt: DateTime.tryParse(json['qr_expires_at'] as String? ?? ''),
         code: json['code'] as String?,
         phone: json['phone'] as String?,
         name: json['name'] as String?,

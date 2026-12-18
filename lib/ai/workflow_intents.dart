@@ -20,7 +20,7 @@ class CloudAiWorkflowIntents extends QueuedInterceptor {
       r'^text/(product-draft|shipping-price-draft|order-draft|list-filter|date-preset|custom-fields-draft|review-reply|review-summary)$',
     ),
     RegExp(r'^code/(snippet|package-edit)$'),
-    RegExp(r'^images/sync$'),
+    RegExp(r'^images/(sync|assist)$'),
     RegExp(r'^image-generations(?:/[^/]+/regenerate)?$'),
     RegExp(r'^image-landing-pages$'),
     RegExp(r'^voiceovers$'),

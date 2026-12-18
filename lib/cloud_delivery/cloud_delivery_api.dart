@@ -1590,6 +1590,20 @@ class CloudDeliveryApi {
     return _unwrapList(res);
   }
 
+  /// Replaces the store's unassigned (no courier) fee card in one shot — the
+  /// default delivery prices. [rows] use `stateCode: '*'` for the whole country
+  /// and `cityName: null` for a state-wide price; an empty list clears the card.
+  Future<List<Map<String, dynamic>>> replaceUnassignedCourierFees(
+    String storeId,
+    List<Map<String, dynamic>> rows,
+  ) async {
+    final res = await client.put(
+      '/stores/$storeId/courier-fees/unassigned',
+      data: {'rows': rows},
+    );
+    return _unwrapList(res);
+  }
+
   Future<Map<String, dynamic>> createCourierFee(
     String storeId,
     Map<String, dynamic> body,

@@ -17,6 +17,63 @@ import 'package:dio/dio.dart';
 import '../realtime/realtime.dart';
 import 'inbox_repository.dart';
 
+/// Sender `provider` values the app branches on.
+abstract final class MessagingProvider {
+  /// WhatsApp linked by QR code.
+  static const whatsappWeb = 'whatsapp_web';
+}
+
+/// Where linking a WhatsApp number by QR code stands (`GET .../senders/:id/pairing`).
+class WhatsAppPairing {
+  const WhatsAppPairing({
+    required this.state,
+    this.status,
+    this.qr,
+    this.qrExpiresAt,
+    this.code,
+    this.phone,
+    this.name,
+  });
+
+  /// `pairing` (waiting for a scan), `connected` or `logged_out`.
+  final String state;
+
+  /// The sender's status (`pending`, `active`, `disconnected`).
+  final String? status;
+
+  /// Raw QR payload to render as a QR code; it rotates about every 20 seconds.
+  final String? qr;
+  final DateTime? qrExpiresAt;
+
+  /// With a phone number: the 8-character code to type on the phone instead of scanning.
+  final String? code;
+
+  /// The linked number (digits) once connected.
+  final String? phone;
+  final String? name;
+
+  bool get isConnected => state == 'connected';
+  bool get isLoggedOut => state == 'logged_out';
+
+  factory WhatsAppPairing.fromJson(Map<String, dynamic> json) =>
+      WhatsAppPairing(
+        state: json['state'] as String? ?? 'pairing',
+        status: json['status'] as String?,
+        qr: json['qr'] as String?,
+        qrExpiresAt: DateTime.tryParse(json['qr_expires_at'] as String? ?? ''),
+        code: json['code'] as String?,
+        phone: json['phone'] as String?,
+        name: json['name'] as String?,
+      );
+}
+
+/// A number just created for QR linking: the pending [sender] and its first [pairing].
+class WhatsAppQrConnect {
+  const WhatsAppQrConnect({required this.sender, required this.pairing});
+  final MessagingSender sender;
+  final WhatsAppPairing pairing;
+}
+
 /// A sender in Cloud: Feeef's shared one (`platform`) or the store's own WhatsApp number.
 class MessagingSender {
   const MessagingSender({
@@ -51,6 +108,12 @@ class MessagingSender {
 
   bool get isOwn => scope == 'own';
   bool get isPlatform => scope == 'platform';
+
+  /// A WhatsApp number linked by scanning a QR code (unofficial, like WhatsApp Web).
+  bool get isQr => provider == MessagingProvider.whatsappWeb;
+
+  /// A linked number that was logged out on the phone: scan again ([whatsappPairing]).
+  bool get isDisconnected => status == 'disconnected';
 
   factory MessagingSender.fromJson(Map<String, dynamic> json) =>
       MessagingSender(
@@ -87,6 +150,7 @@ class MessagingSenders {
     required this.data,
     this.selected,
     this.embeddedSignup = false,
+    this.qrConnect = false,
   });
 
   final List<MessagingSender> data;
@@ -95,6 +159,9 @@ class MessagingSenders {
   /// "Connect with Facebook" (WhatsApp Embedded Signup) is offered; see
   /// [MessagingRepository.whatsappSignup]. The pasted-credentials connect stays available.
   final bool embeddedSignup;
+
+  /// "Scan QR code" is offered ([MessagingRepository.connectWhatsAppQr]).
+  final bool qrConnect;
 
   List<MessagingSender> get own => [
     for (final s in data)
@@ -113,6 +180,7 @@ class MessagingSenders {
         ],
         selected: json['selected'] as String?,
         embeddedSignup: json['embeddedSignup'] == true,
+        qrConnect: json['qrConnect'] == true,
       );
 }
 
@@ -835,6 +903,58 @@ class MessagingRepository {
     );
     final data = Map<String, dynamic>.from(_map(res)['data'] as Map);
     return Uri.parse(data['url'] as String);
+  }
+
+  /// Starts linking a WhatsApp number by QR code: a pending sender plus the first QR. Poll
+  /// [whatsappPairing] every 2 seconds while it is shown (the QR rotates); on `connected` the
+  /// sender is `active`. [deleteSender] the pending sender if the merchant gives up. Unofficial:
+  /// sending too much can get the number restricted.
+  Future<WhatsAppQrConnect> connectWhatsAppQr(
+    String storeId, {
+    String? name,
+    CancelToken? cancelToken,
+  }) async {
+    final trimmed = name?.trim();
+    final res = await client.post(
+      '${_base(storeId)}/senders',
+      data: {
+        'channel': 'whatsapp',
+        'method': 'qr',
+        if (trimmed != null && trimmed.isNotEmpty) 'name': trimmed,
+      },
+      cancelToken: cancelToken,
+    );
+    final body = _map(res);
+    return WhatsAppQrConnect(
+      sender: MessagingSender.fromJson(
+        Map<String, dynamic>.from(body['data'] as Map),
+      ),
+      pairing: WhatsAppPairing.fromJson(
+        Map<String, dynamic>.from(body['pairing'] as Map),
+      ),
+    );
+  }
+
+  /// Pairing state of a QR-linked number. With [phone] (country code, digits) it returns the
+  /// [WhatsAppPairing.code] to type on the phone instead of a QR. On a `disconnected` number it
+  /// restarts pairing (scan again).
+  Future<WhatsAppPairing> whatsappPairing(
+    String storeId,
+    String senderId, {
+    String? phone,
+    CancelToken? cancelToken,
+  }) async {
+    final digits = phone?.replaceAll(RegExp(r'[^0-9]'), '');
+    final res = await client.get(
+      '${_base(storeId)}/senders/${Uri.encodeComponent(senderId)}/pairing',
+      queryParameters: {
+        if (digits != null && digits.isNotEmpty) 'phone': digits,
+      },
+      cancelToken: cancelToken,
+    );
+    return WhatsAppPairing.fromJson(
+      Map<String, dynamic>.from(_map(res)['data'] as Map),
+    );
   }
 
   /// Connects the store's own Telegram bot ([botToken] from @BotFather). Customers who message

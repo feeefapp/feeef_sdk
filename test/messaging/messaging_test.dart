@@ -260,6 +260,109 @@ void main() {
     );
 
     test(
+      'connectWhatsAppQr posts method qr and reads the first pairing',
+      () async {
+        final r = _Recorder(
+          (_) => (
+            201,
+            {
+              'data': {
+                'id': 'snd_qr',
+                'scope': 'own',
+                'channel': 'whatsapp',
+                'provider': 'whatsapp_web',
+                'status': 'pending',
+              },
+              'pairing': {
+                'state': 'pairing',
+                'qr': '2@qr',
+                'qr_expires_at': '2026-12-17T10:00:20Z',
+              },
+            },
+          ),
+        );
+        final out = await r.messaging.connectWhatsAppQr('s1', name: ' Shop ');
+        expect(r.calls.single.path, '/stores/s1/messaging/senders');
+        expect(r.calls.single.data, {
+          'channel': 'whatsapp',
+          'method': 'qr',
+          'name': 'Shop',
+        });
+        expect(out.sender.isQr, isTrue);
+        expect(out.sender.status, 'pending');
+        expect(out.pairing.qr, '2@qr');
+        expect(out.pairing.qrExpiresAt, isNotNull);
+        expect(out.pairing.isConnected, isFalse);
+      },
+    );
+
+    test(
+      'whatsappPairing sends digits only and reads code and connected',
+      () async {
+        final r = _Recorder((o) {
+          final withPhone = o.queryParameters.containsKey('phone');
+          return (
+            200,
+            {
+              'data': withPhone
+                  ? {'state': 'pairing', 'code': 'ABCD1234'}
+                  : {
+                      'state': 'connected',
+                      'status': 'active',
+                      'phone': '213555123456',
+                      'name': 'Shop',
+                    },
+            },
+          );
+        });
+        final code = await r.messaging.whatsappPairing(
+          's1',
+          'snd_qr',
+          phone: '+213 555 12 34 56',
+        );
+        expect(
+          r.calls.last.path,
+          '/stores/s1/messaging/senders/snd_qr/pairing',
+        );
+        expect(r.calls.last.queryParameters, {'phone': '213555123456'});
+        expect(code.code, 'ABCD1234');
+        final done = await r.messaging.whatsappPairing('s1', 'snd_qr');
+        expect(r.calls.last.queryParameters, isEmpty);
+        expect(done.isConnected, isTrue);
+        expect(done.phone, '213555123456');
+      },
+    );
+
+    test(
+      'senders read qrConnect; a logged-out QR sender is disconnected',
+      () async {
+        final r = _Recorder(
+          (_) => (
+            200,
+            {
+              'data': [
+                {
+                  'id': 'snd_qr',
+                  'scope': 'own',
+                  'channel': 'whatsapp',
+                  'provider': 'whatsapp_web',
+                  'status': 'disconnected',
+                },
+              ],
+              'qrConnect': true,
+            },
+          ),
+        );
+        final senders = await r.messaging.senders('s1');
+        expect(senders.qrConnect, isTrue);
+        expect(senders.own.single.isQr, isTrue);
+        expect(senders.own.single.isDisconnected, isTrue);
+        final old = MessagingSenders.fromJson({'data': <Object>[]});
+        expect(old.qrConnect, isFalse);
+      },
+    );
+
+    test(
       'connectTelegram sends the channel and the bot token trimmed',
       () async {
         final r = _Recorder(

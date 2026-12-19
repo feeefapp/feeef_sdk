@@ -417,15 +417,16 @@ class MessagingRepository {
 
   /// Cloud's variable catalog. With [order] (an order id of the store) it also carries that
   /// order's [MessagingVariables.values], so a screen previews or fills a template without
-  /// mapping order fields itself.
+  /// mapping order fields itself. [locale] (`ar`, `fr` or `en`) is the language of the labels.
   Future<MessagingVariables> variables(
     String storeId, {
     String? order,
+    String? locale,
     CancelToken? cancelToken,
   }) async {
     final res = await client.get(
       '${_base(storeId)}/variables',
-      queryParameters: {'order': ?order},
+      queryParameters: {'order': ?order, 'locale': ?locale},
       cancelToken: cancelToken,
     );
     return MessagingVariables.fromJson(_map(res));

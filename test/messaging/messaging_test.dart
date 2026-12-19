@@ -668,6 +668,8 @@ void main() {
         final filled = await r.messaging.variables('s1', order: 'o1');
         expect(r.calls.last.queryParameters, {'order': 'o1'});
         expect(filled.values, {'customer_name': 'Amina', 'tracking': ''});
+        await r.messaging.variables('s1', locale: 'ar');
+        expect(r.calls.last.queryParameters, {'locale': 'ar'});
 
         expect(await r.messaging.syncTemplates('s1', 'acc_x'), {'synced': 3});
         expect(

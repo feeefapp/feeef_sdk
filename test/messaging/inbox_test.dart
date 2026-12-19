@@ -103,7 +103,6 @@ void main() {
         account: 'snd_1',
         to: '0555123456',
         content: {'type': 'text', 'body': 'hi'},
-        channel: 'sms',
         contactName: 'Amine',
         idempotencyKey: 'start-12345678',
       );
@@ -115,7 +114,6 @@ void main() {
         'account': 'snd_1',
         'to': '0555123456',
         'content': {'type': 'text', 'body': 'hi'},
-        'channel': 'sms',
         'contact_name': 'Amine',
       });
     });

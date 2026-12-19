@@ -724,7 +724,7 @@ class ConversationsRepository {
   }
 
   /// The first message to [to] from [account] (`inbox.reply`): opens the thread, or continues the
-  /// one the number already has. [channel] is `whatsapp` or `sms`. The answer's
+  /// one the number already has; the account decides the channel. The answer's
   /// [InboxMessage.conversation] is the thread to open. A confermer's new thread is assigned to
   /// them; a number held by someone else answers 403 `thread_not_yours`.
   Future<InboxMessage> start(
@@ -732,7 +732,6 @@ class ConversationsRepository {
     required String account,
     required String to,
     required Json content,
-    String? channel,
     String? contactName,
     List<String>? refs,
     String? idempotencyKey,
@@ -743,7 +742,6 @@ class ConversationsRepository {
         'account': account,
         'to': to,
         'content': content,
-        'channel': ?channel,
         'contact_name': ?contactName,
         'refs': ?refs,
       },

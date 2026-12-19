@@ -275,7 +275,7 @@ void main() {
           refs: ['order:o1'],
           idempotencyKey: 'send-12345678',
         );
-        expect(sent.id, 'mmsg_9');
+        expect(sent.single.id, 'mmsg_9');
         expect(
           [for (var i = 0; i < r.calls.length; i++) r.row(i)],
           [

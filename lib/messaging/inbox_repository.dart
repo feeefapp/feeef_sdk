@@ -672,8 +672,9 @@ class ConversationsRepository {
   }
 
   /// Replies in the thread as the signed-in user, through the thread's own account. [content] is Cloud's message content
-  /// (`{'type': 'text', 'body': '…'}`, a template, media…). Retry with the same [idempotencyKey].
-  Future<InboxMessage> send(
+  /// (`{'type': 'text', 'body': '…'}`, a template, media…). Retry with the same [idempotencyKey]. Answers with every
+  /// message it created, in order: one, or one per part of a saved-messages template.
+  Future<List<InboxMessage>> send(
     String storeId,
     String id, {
     required Json content,
@@ -692,7 +693,14 @@ class ConversationsRepository {
       },
       options: _key(idempotencyKey),
     );
-    return InboxMessage.fromJson(_body(res));
+    final body = _body(res);
+    if (body['object'] != 'messaging.message_batch')
+      return [InboxMessage.fromJson(body)];
+    return [
+      for (final r in (body['results'] as List? ?? const []).cast<Map>())
+        if (r['message'] is Map)
+          InboxMessage.fromJson((r['message'] as Map).cast<String, dynamic>()),
+    ];
   }
 
   /// The thread [phone] already has on [account] (an account id), or null when there is none

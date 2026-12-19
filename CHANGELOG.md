@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.12.0
+
+- One templates model (contract `docs/messaging/templates-model.md`), a breaking change. `MessagingTemplate` has a `kind` (`TemplateKind`: whatsapp, message, sequence), `parts` (`TemplatePart`), `variables` (`TemplateVariable`, with the WhatsApp `slot`), `status` (`TemplateStatus`: draft, inReview, approved, rejected, paused), and `usable` / `reason` (`TemplateReason`) when listed for an `account` or `conversation`. `quickReplies` reads the buttons from Meta's components.
+- `messaging.templates(...)` answers one `TemplatePage` (filters `kind`, `status`, `account`, `conversation`, `limit`, `cursor`); new `template`, `submitTemplate`, `variables(storeId, order:)` (Cloud's catalog, plus an order's values), and `createTemplate(CreateTemplate.whatsapp | message | sequence)`. `updateTemplate` takes `name` / `texts` or a WhatsApp `content` (`MessagingTemplateDraft.fromTemplate` reads a stored one back). `sendTest(template:, order:)` takes a template id.
+- `TemplateContent` is a typed template send (`variables` by key, or `order` and the backend fills them).
+- `MessagingRule` and `MessagingConfirmation` name `template` by id; `locale` and `variables` are gone, as are `kMessagingVariables`, `MessagingTemplates`, `MessagingTemplateSlot`, `MessagingTemplateButton`, `MessagingTemplateStatus` and `MessagingError.noOwnNumber`.
+
 ## 1.11.0
 
 - New messaging account kind `telegram_user` (a Telegram user account linked by QR, contract `docs/messaging/accounts-model.md` section 8): `AccountKind.telegramUser`, `CreateAccount.telegramUser({name})`, `MessagingAccount.capacity` (`AccountCapacity {level, newChatsLeft, resetsAt, waitUntil}`), `messaging.submitPassword(storeId, accountId, password)` for the `password_needed` pairing state.

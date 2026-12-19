@@ -623,8 +623,8 @@ as List<MessagingRule>,
 mixin _$MessagingRule {
 
  String get id;/// `phase:<draft|open|pack|ship|done|fail>`, `status:<statusId>` or `paid`.
- String get on; String get template; String get locale;/// Slot values in the template's order (header, body, buttons): `{{chip}}` tokens or text.
- List<String> get variables;/// `user:<id>` of a store member: after the send, an unassigned thread goes to them.
+ String get on;/// A template id (`mtp_…`); its variables are filled from the order.
+ String get template;/// `user:<id>` of a store member: after the send, an unassigned thread goes to them.
  String? get assignTo;/// Up to 5 labels (`a-z`, digits, `_`) added to the thread after the send.
  List<String> get addLabels;
 /// Create a copy of MessagingRule
@@ -640,20 +640,20 @@ $MessagingRuleCopyWith<MessagingRule> get copyWith => _$MessagingRuleCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as MessagingRule;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessagingRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.on, _this.on) || other.on == _this.on)&&(identical(other.template, _this.template) || other.template == _this.template)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&const DeepCollectionEquality().equals(other.variables, _this.variables)&&(identical(other.assignTo, _this.assignTo) || other.assignTo == _this.assignTo)&&const DeepCollectionEquality().equals(other.addLabels, _this.addLabels));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessagingRule&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.on, _this.on) || other.on == _this.on)&&(identical(other.template, _this.template) || other.template == _this.template)&&(identical(other.assignTo, _this.assignTo) || other.assignTo == _this.assignTo)&&const DeepCollectionEquality().equals(other.addLabels, _this.addLabels));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MessagingRule;
-  return Object.hash(runtimeType,_this.id,_this.on,_this.template,_this.locale,const DeepCollectionEquality().hash(_this.variables),_this.assignTo,const DeepCollectionEquality().hash(_this.addLabels));
+  return Object.hash(runtimeType,_this.id,_this.on,_this.template,_this.assignTo,const DeepCollectionEquality().hash(_this.addLabels));
 }
 
 @override
 String toString() {
   final _this = this as MessagingRule;
-  return 'MessagingRule(id: ${_this.id}, on: ${_this.on}, template: ${_this.template}, locale: ${_this.locale}, variables: ${_this.variables}, assignTo: ${_this.assignTo}, addLabels: ${_this.addLabels})';
+  return 'MessagingRule(id: ${_this.id}, on: ${_this.on}, template: ${_this.template}, assignTo: ${_this.assignTo}, addLabels: ${_this.addLabels})';
 }
 
 
@@ -664,7 +664,7 @@ abstract mixin class $MessagingRuleCopyWith<$Res>  {
   factory $MessagingRuleCopyWith(MessagingRule value, $Res Function(MessagingRule) _then) = _$MessagingRuleCopyWithImpl;
 @useResult
 $Res call({
- String id, String on, String template, String locale, List<String> variables, String? assignTo, List<String> addLabels
+ String id, String on, String template, String? assignTo, List<String> addLabels
 });
 
 
@@ -681,14 +681,12 @@ class _$MessagingRuleCopyWithImpl<$Res>
 
 /// Create a copy of MessagingRule
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? on = null,Object? template = null,Object? locale = null,Object? variables = null,Object? assignTo = freezed,Object? addLabels = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? on = null,Object? template = null,Object? assignTo = freezed,Object? addLabels = null,}) {
   return _then(MessagingRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,on: null == on ? _self.on : on // ignore: cast_nullable_to_non_nullable
 as String,template: null == template ? _self.template : template // ignore: cast_nullable_to_non_nullable
-as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String,variables: null == variables ? _self.variables : variables // ignore: cast_nullable_to_non_nullable
-as List<String>,assignTo: freezed == assignTo ? _self.assignTo : assignTo // ignore: cast_nullable_to_non_nullable
+as String,assignTo: freezed == assignTo ? _self.assignTo : assignTo // ignore: cast_nullable_to_non_nullable
 as String?,addLabels: null == addLabels ? _self.addLabels : addLabels // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
@@ -775,10 +773,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String on,  String template,  String locale,  List<String> variables,  String? assignTo,  List<String> addLabels)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String on,  String template,  String? assignTo,  List<String> addLabels)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MessagingRule() when $default != null:
-return $default(_that.id,_that.on,_that.template,_that.locale,_that.variables,_that.assignTo,_that.addLabels);case _:
+return $default(_that.id,_that.on,_that.template,_that.assignTo,_that.addLabels);case _:
   return orElse();
 
 }
@@ -796,10 +794,10 @@ return $default(_that.id,_that.on,_that.template,_that.locale,_that.variables,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String on,  String template,  String locale,  List<String> variables,  String? assignTo,  List<String> addLabels)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String on,  String template,  String? assignTo,  List<String> addLabels)  $default,) {final _that = this;
 switch (_that) {
 case _MessagingRule():
-return $default(_that.id,_that.on,_that.template,_that.locale,_that.variables,_that.assignTo,_that.addLabels);case _:
+return $default(_that.id,_that.on,_that.template,_that.assignTo,_that.addLabels);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -816,10 +814,10 @@ return $default(_that.id,_that.on,_that.template,_that.locale,_that.variables,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String on,  String template,  String locale,  List<String> variables,  String? assignTo,  List<String> addLabels)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String on,  String template,  String? assignTo,  List<String> addLabels)?  $default,) {final _that = this;
 switch (_that) {
 case _MessagingRule() when $default != null:
-return $default(_that.id,_that.on,_that.template,_that.locale,_that.variables,_that.assignTo,_that.addLabels);case _:
+return $default(_that.id,_that.on,_that.template,_that.assignTo,_that.addLabels);case _:
   return null;
 
 }
@@ -831,23 +829,14 @@ return $default(_that.id,_that.on,_that.template,_that.locale,_that.variables,_t
 @JsonSerializable()
 
 class _MessagingRule extends MessagingRule {
-  const _MessagingRule({required this.id, required this.on, required this.template, required this.locale,  List<String> variables = const [], this.assignTo,  List<String> addLabels = const []}): _variables = variables,_addLabels = addLabels,super._();
+  const _MessagingRule({required this.id, required this.on, required this.template, this.assignTo,  List<String> addLabels = const []}): _addLabels = addLabels,super._();
   factory _MessagingRule.fromJson(Map<String, dynamic> json) => _$MessagingRuleFromJson(json);
 
 @override final  String id;
 /// `phase:<draft|open|pack|ship|done|fail>`, `status:<statusId>` or `paid`.
 @override final  String on;
+/// A template id (`mtp_…`); its variables are filled from the order.
 @override final  String template;
-@override final  String locale;
-/// Slot values in the template's order (header, body, buttons): `{{chip}}` tokens or text.
- final  List<String> _variables;
-/// Slot values in the template's order (header, body, buttons): `{{chip}}` tokens or text.
-@override@JsonKey() List<String> get variables {
-  if (_variables is EqualUnmodifiableListView) return _variables;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_variables);
-}
-
 /// `user:<id>` of a store member: after the send, an unassigned thread goes to them.
 @override final  String? assignTo;
 /// Up to 5 labels (`a-z`, digits, `_`) added to the thread after the send.
@@ -873,18 +862,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessagingRule&&(identical(other.id, id) || other.id == id)&&(identical(other.on, on) || other.on == on)&&(identical(other.template, template) || other.template == template)&&(identical(other.locale, locale) || other.locale == locale)&&const DeepCollectionEquality().equals(other.variables, _variables)&&(identical(other.assignTo, assignTo) || other.assignTo == assignTo)&&const DeepCollectionEquality().equals(other.addLabels, _addLabels));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessagingRule&&(identical(other.id, id) || other.id == id)&&(identical(other.on, on) || other.on == on)&&(identical(other.template, template) || other.template == template)&&(identical(other.assignTo, assignTo) || other.assignTo == assignTo)&&const DeepCollectionEquality().equals(other.addLabels, _addLabels));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,id,on,template,locale,const DeepCollectionEquality().hash(_variables),assignTo,const DeepCollectionEquality().hash(_addLabels));
+    return Object.hash(runtimeType,id,on,template,assignTo,const DeepCollectionEquality().hash(_addLabels));
 }
 
 @override
 String toString() {
-    return 'MessagingRule(id: $id, on: $on, template: $template, locale: $locale, variables: $variables, assignTo: $assignTo, addLabels: $addLabels)';
+    return 'MessagingRule(id: $id, on: $on, template: $template, assignTo: $assignTo, addLabels: $addLabels)';
 }
 
 
@@ -895,7 +884,7 @@ abstract mixin class _$MessagingRuleCopyWith<$Res> implements $MessagingRuleCopy
   factory _$MessagingRuleCopyWith(_MessagingRule value, $Res Function(_MessagingRule) _then) = __$MessagingRuleCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String on, String template, String locale, List<String> variables, String? assignTo, List<String> addLabels
+ String id, String on, String template, String? assignTo, List<String> addLabels
 });
 
 
@@ -912,14 +901,12 @@ class __$MessagingRuleCopyWithImpl<$Res>
 
 /// Create a copy of MessagingRule
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? on = null,Object? template = null,Object? locale = null,Object? variables = null,Object? assignTo = freezed,Object? addLabels = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? on = null,Object? template = null,Object? assignTo = freezed,Object? addLabels = null,}) {
   return _then(_MessagingRule(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,on: null == on ? _self.on : on // ignore: cast_nullable_to_non_nullable
 as String,template: null == template ? _self.template : template // ignore: cast_nullable_to_non_nullable
-as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String,variables: null == variables ? _self._variables : variables // ignore: cast_nullable_to_non_nullable
-as List<String>,assignTo: freezed == assignTo ? _self.assignTo : assignTo // ignore: cast_nullable_to_non_nullable
+as String,assignTo: freezed == assignTo ? _self.assignTo : assignTo // ignore: cast_nullable_to_non_nullable
 as String?,addLabels: null == addLabels ? _self._addLabels : addLabels // ignore: cast_nullable_to_non_nullable
 as List<String>,
   ));
@@ -935,7 +922,8 @@ mixin _$MessagingConfirmation {
  bool get enabled;/// Account ids, in order (`MessagingAccount.id`): the first that can reach the customer
 /// sends the question. A Telegram bot can't write first, so it never reaches a new customer.
  List<String> get accounts;/// Always `phase:open` (placed orders; never drafts).
- String get on; String get template; String get locale; List<String> get variables;/// Quick-reply ids as Cloud reports them: `q` + position among all the template's buttons.
+ String get on;/// A template id (`mtp_…`) with quick replies; its variables are filled from the order.
+ String get template;/// Quick-reply ids as Cloud reports them: `q` + position among all the template's buttons.
  String get confirmButton; String? get cancelButton;/// Catalog statuses to apply; null = the store's default confirmed / cancelled status.
  String? get confirmStatusId; String? get cancelStatusId;/// Taps after this many hours are recorded but not applied (0.25–72).
  double get waitHours;
@@ -952,20 +940,20 @@ $MessagingConfirmationCopyWith<MessagingConfirmation> get copyWith => _$Messagin
 @override
 bool operator ==(Object other) {
   final _this = this as MessagingConfirmation;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessagingConfirmation&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&const DeepCollectionEquality().equals(other.accounts, _this.accounts)&&(identical(other.on, _this.on) || other.on == _this.on)&&(identical(other.template, _this.template) || other.template == _this.template)&&(identical(other.locale, _this.locale) || other.locale == _this.locale)&&const DeepCollectionEquality().equals(other.variables, _this.variables)&&(identical(other.confirmButton, _this.confirmButton) || other.confirmButton == _this.confirmButton)&&(identical(other.cancelButton, _this.cancelButton) || other.cancelButton == _this.cancelButton)&&(identical(other.confirmStatusId, _this.confirmStatusId) || other.confirmStatusId == _this.confirmStatusId)&&(identical(other.cancelStatusId, _this.cancelStatusId) || other.cancelStatusId == _this.cancelStatusId)&&(identical(other.waitHours, _this.waitHours) || other.waitHours == _this.waitHours));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessagingConfirmation&&(identical(other.enabled, _this.enabled) || other.enabled == _this.enabled)&&const DeepCollectionEquality().equals(other.accounts, _this.accounts)&&(identical(other.on, _this.on) || other.on == _this.on)&&(identical(other.template, _this.template) || other.template == _this.template)&&(identical(other.confirmButton, _this.confirmButton) || other.confirmButton == _this.confirmButton)&&(identical(other.cancelButton, _this.cancelButton) || other.cancelButton == _this.cancelButton)&&(identical(other.confirmStatusId, _this.confirmStatusId) || other.confirmStatusId == _this.confirmStatusId)&&(identical(other.cancelStatusId, _this.cancelStatusId) || other.cancelStatusId == _this.cancelStatusId)&&(identical(other.waitHours, _this.waitHours) || other.waitHours == _this.waitHours));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MessagingConfirmation;
-  return Object.hash(runtimeType,_this.enabled,const DeepCollectionEquality().hash(_this.accounts),_this.on,_this.template,_this.locale,const DeepCollectionEquality().hash(_this.variables),_this.confirmButton,_this.cancelButton,_this.confirmStatusId,_this.cancelStatusId,_this.waitHours);
+  return Object.hash(runtimeType,_this.enabled,const DeepCollectionEquality().hash(_this.accounts),_this.on,_this.template,_this.confirmButton,_this.cancelButton,_this.confirmStatusId,_this.cancelStatusId,_this.waitHours);
 }
 
 @override
 String toString() {
   final _this = this as MessagingConfirmation;
-  return 'MessagingConfirmation(enabled: ${_this.enabled}, accounts: ${_this.accounts}, on: ${_this.on}, template: ${_this.template}, locale: ${_this.locale}, variables: ${_this.variables}, confirmButton: ${_this.confirmButton}, cancelButton: ${_this.cancelButton}, confirmStatusId: ${_this.confirmStatusId}, cancelStatusId: ${_this.cancelStatusId}, waitHours: ${_this.waitHours})';
+  return 'MessagingConfirmation(enabled: ${_this.enabled}, accounts: ${_this.accounts}, on: ${_this.on}, template: ${_this.template}, confirmButton: ${_this.confirmButton}, cancelButton: ${_this.cancelButton}, confirmStatusId: ${_this.confirmStatusId}, cancelStatusId: ${_this.cancelStatusId}, waitHours: ${_this.waitHours})';
 }
 
 
@@ -976,7 +964,7 @@ abstract mixin class $MessagingConfirmationCopyWith<$Res>  {
   factory $MessagingConfirmationCopyWith(MessagingConfirmation value, $Res Function(MessagingConfirmation) _then) = _$MessagingConfirmationCopyWithImpl;
 @useResult
 $Res call({
- bool enabled, List<String> accounts, String on, String template, String locale, List<String> variables, String confirmButton, String? cancelButton, String? confirmStatusId, String? cancelStatusId, double waitHours
+ bool enabled, List<String> accounts, String on, String template, String confirmButton, String? cancelButton, String? confirmStatusId, String? cancelStatusId, double waitHours
 });
 
 
@@ -993,15 +981,13 @@ class _$MessagingConfirmationCopyWithImpl<$Res>
 
 /// Create a copy of MessagingConfirmation
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? enabled = null,Object? accounts = null,Object? on = null,Object? template = null,Object? locale = null,Object? variables = null,Object? confirmButton = null,Object? cancelButton = freezed,Object? confirmStatusId = freezed,Object? cancelStatusId = freezed,Object? waitHours = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? enabled = null,Object? accounts = null,Object? on = null,Object? template = null,Object? confirmButton = null,Object? cancelButton = freezed,Object? confirmStatusId = freezed,Object? cancelStatusId = freezed,Object? waitHours = null,}) {
   return _then(MessagingConfirmation(
 enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,accounts: null == accounts ? _self.accounts : accounts // ignore: cast_nullable_to_non_nullable
 as List<String>,on: null == on ? _self.on : on // ignore: cast_nullable_to_non_nullable
 as String,template: null == template ? _self.template : template // ignore: cast_nullable_to_non_nullable
-as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String,variables: null == variables ? _self.variables : variables // ignore: cast_nullable_to_non_nullable
-as List<String>,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
+as String,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
 as String,cancelButton: freezed == cancelButton ? _self.cancelButton : cancelButton // ignore: cast_nullable_to_non_nullable
 as String?,confirmStatusId: freezed == confirmStatusId ? _self.confirmStatusId : confirmStatusId // ignore: cast_nullable_to_non_nullable
 as String?,cancelStatusId: freezed == cancelStatusId ? _self.cancelStatusId : cancelStatusId // ignore: cast_nullable_to_non_nullable
@@ -1091,10 +1077,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  List<String> accounts,  String on,  String template,  String locale,  List<String> variables,  String confirmButton,  String? cancelButton,  String? confirmStatusId,  String? cancelStatusId,  double waitHours)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool enabled,  List<String> accounts,  String on,  String template,  String confirmButton,  String? cancelButton,  String? confirmStatusId,  String? cancelStatusId,  double waitHours)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MessagingConfirmation() when $default != null:
-return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.locale,_that.variables,_that.confirmButton,_that.cancelButton,_that.confirmStatusId,_that.cancelStatusId,_that.waitHours);case _:
+return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.confirmButton,_that.cancelButton,_that.confirmStatusId,_that.cancelStatusId,_that.waitHours);case _:
   return orElse();
 
 }
@@ -1112,10 +1098,10 @@ return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.local
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  List<String> accounts,  String on,  String template,  String locale,  List<String> variables,  String confirmButton,  String? cancelButton,  String? confirmStatusId,  String? cancelStatusId,  double waitHours)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool enabled,  List<String> accounts,  String on,  String template,  String confirmButton,  String? cancelButton,  String? confirmStatusId,  String? cancelStatusId,  double waitHours)  $default,) {final _that = this;
 switch (_that) {
 case _MessagingConfirmation():
-return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.locale,_that.variables,_that.confirmButton,_that.cancelButton,_that.confirmStatusId,_that.cancelStatusId,_that.waitHours);case _:
+return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.confirmButton,_that.cancelButton,_that.confirmStatusId,_that.cancelStatusId,_that.waitHours);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1132,10 +1118,10 @@ return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.local
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  List<String> accounts,  String on,  String template,  String locale,  List<String> variables,  String confirmButton,  String? cancelButton,  String? confirmStatusId,  String? cancelStatusId,  double waitHours)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool enabled,  List<String> accounts,  String on,  String template,  String confirmButton,  String? cancelButton,  String? confirmStatusId,  String? cancelStatusId,  double waitHours)?  $default,) {final _that = this;
 switch (_that) {
 case _MessagingConfirmation() when $default != null:
-return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.locale,_that.variables,_that.confirmButton,_that.cancelButton,_that.confirmStatusId,_that.cancelStatusId,_that.waitHours);case _:
+return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.confirmButton,_that.cancelButton,_that.confirmStatusId,_that.cancelStatusId,_that.waitHours);case _:
   return null;
 
 }
@@ -1147,7 +1133,7 @@ return $default(_that.enabled,_that.accounts,_that.on,_that.template,_that.local
 @JsonSerializable()
 
 class _MessagingConfirmation implements MessagingConfirmation {
-  const _MessagingConfirmation({this.enabled = false,  List<String> accounts = const [], this.on = 'phase:open', required this.template, required this.locale,  List<String> variables = const [], required this.confirmButton, this.cancelButton, this.confirmStatusId, this.cancelStatusId, this.waitHours = 24}): _accounts = accounts,_variables = variables;
+  const _MessagingConfirmation({this.enabled = false,  List<String> accounts = const [], this.on = 'phase:open', required this.template, required this.confirmButton, this.cancelButton, this.confirmStatusId, this.cancelStatusId, this.waitHours = 24}): _accounts = accounts;
   factory _MessagingConfirmation.fromJson(Map<String, dynamic> json) => _$MessagingConfirmationFromJson(json);
 
 @override@JsonKey() final  bool enabled;
@@ -1164,15 +1150,8 @@ class _MessagingConfirmation implements MessagingConfirmation {
 
 /// Always `phase:open` (placed orders; never drafts).
 @override@JsonKey() final  String on;
+/// A template id (`mtp_…`) with quick replies; its variables are filled from the order.
 @override final  String template;
-@override final  String locale;
- final  List<String> _variables;
-@override@JsonKey() List<String> get variables {
-  if (_variables is EqualUnmodifiableListView) return _variables;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_variables);
-}
-
 /// Quick-reply ids as Cloud reports them: `q` + position among all the template's buttons.
 @override final  String confirmButton;
 @override final  String? cancelButton;
@@ -1195,18 +1174,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessagingConfirmation&&(identical(other.enabled, enabled) || other.enabled == enabled)&&const DeepCollectionEquality().equals(other.accounts, _accounts)&&(identical(other.on, on) || other.on == on)&&(identical(other.template, template) || other.template == template)&&(identical(other.locale, locale) || other.locale == locale)&&const DeepCollectionEquality().equals(other.variables, _variables)&&(identical(other.confirmButton, confirmButton) || other.confirmButton == confirmButton)&&(identical(other.cancelButton, cancelButton) || other.cancelButton == cancelButton)&&(identical(other.confirmStatusId, confirmStatusId) || other.confirmStatusId == confirmStatusId)&&(identical(other.cancelStatusId, cancelStatusId) || other.cancelStatusId == cancelStatusId)&&(identical(other.waitHours, waitHours) || other.waitHours == waitHours));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessagingConfirmation&&(identical(other.enabled, enabled) || other.enabled == enabled)&&const DeepCollectionEquality().equals(other.accounts, _accounts)&&(identical(other.on, on) || other.on == on)&&(identical(other.template, template) || other.template == template)&&(identical(other.confirmButton, confirmButton) || other.confirmButton == confirmButton)&&(identical(other.cancelButton, cancelButton) || other.cancelButton == cancelButton)&&(identical(other.confirmStatusId, confirmStatusId) || other.confirmStatusId == confirmStatusId)&&(identical(other.cancelStatusId, cancelStatusId) || other.cancelStatusId == cancelStatusId)&&(identical(other.waitHours, waitHours) || other.waitHours == waitHours));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,enabled,const DeepCollectionEquality().hash(_accounts),on,template,locale,const DeepCollectionEquality().hash(_variables),confirmButton,cancelButton,confirmStatusId,cancelStatusId,waitHours);
+    return Object.hash(runtimeType,enabled,const DeepCollectionEquality().hash(_accounts),on,template,confirmButton,cancelButton,confirmStatusId,cancelStatusId,waitHours);
 }
 
 @override
 String toString() {
-    return 'MessagingConfirmation(enabled: $enabled, accounts: $accounts, on: $on, template: $template, locale: $locale, variables: $variables, confirmButton: $confirmButton, cancelButton: $cancelButton, confirmStatusId: $confirmStatusId, cancelStatusId: $cancelStatusId, waitHours: $waitHours)';
+    return 'MessagingConfirmation(enabled: $enabled, accounts: $accounts, on: $on, template: $template, confirmButton: $confirmButton, cancelButton: $cancelButton, confirmStatusId: $confirmStatusId, cancelStatusId: $cancelStatusId, waitHours: $waitHours)';
 }
 
 
@@ -1217,7 +1196,7 @@ abstract mixin class _$MessagingConfirmationCopyWith<$Res> implements $Messaging
   factory _$MessagingConfirmationCopyWith(_MessagingConfirmation value, $Res Function(_MessagingConfirmation) _then) = __$MessagingConfirmationCopyWithImpl;
 @override @useResult
 $Res call({
- bool enabled, List<String> accounts, String on, String template, String locale, List<String> variables, String confirmButton, String? cancelButton, String? confirmStatusId, String? cancelStatusId, double waitHours
+ bool enabled, List<String> accounts, String on, String template, String confirmButton, String? cancelButton, String? confirmStatusId, String? cancelStatusId, double waitHours
 });
 
 
@@ -1234,15 +1213,13 @@ class __$MessagingConfirmationCopyWithImpl<$Res>
 
 /// Create a copy of MessagingConfirmation
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? enabled = null,Object? accounts = null,Object? on = null,Object? template = null,Object? locale = null,Object? variables = null,Object? confirmButton = null,Object? cancelButton = freezed,Object? confirmStatusId = freezed,Object? cancelStatusId = freezed,Object? waitHours = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? enabled = null,Object? accounts = null,Object? on = null,Object? template = null,Object? confirmButton = null,Object? cancelButton = freezed,Object? confirmStatusId = freezed,Object? cancelStatusId = freezed,Object? waitHours = null,}) {
   return _then(_MessagingConfirmation(
 enabled: null == enabled ? _self.enabled : enabled // ignore: cast_nullable_to_non_nullable
 as bool,accounts: null == accounts ? _self._accounts : accounts // ignore: cast_nullable_to_non_nullable
 as List<String>,on: null == on ? _self.on : on // ignore: cast_nullable_to_non_nullable
 as String,template: null == template ? _self.template : template // ignore: cast_nullable_to_non_nullable
-as String,locale: null == locale ? _self.locale : locale // ignore: cast_nullable_to_non_nullable
-as String,variables: null == variables ? _self._variables : variables // ignore: cast_nullable_to_non_nullable
-as List<String>,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
+as String,confirmButton: null == confirmButton ? _self.confirmButton : confirmButton // ignore: cast_nullable_to_non_nullable
 as String,cancelButton: freezed == cancelButton ? _self.cancelButton : cancelButton // ignore: cast_nullable_to_non_nullable
 as String?,confirmStatusId: freezed == confirmStatusId ? _self.confirmStatusId : confirmStatusId // ignore: cast_nullable_to_non_nullable
 as String?,cancelStatusId: freezed == cancelStatusId ? _self.cancelStatusId : cancelStatusId // ignore: cast_nullable_to_non_nullable

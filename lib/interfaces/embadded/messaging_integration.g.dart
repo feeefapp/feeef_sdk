@@ -48,29 +48,24 @@ Map<String, dynamic> _$MessagingUpdatesToJson(_MessagingUpdates instance) =>
       'rules': instance.rules.map((e) => e.toJson()).toList(),
     };
 
-_MessagingRule _$MessagingRuleFromJson(
-  Map<String, dynamic> json,
-) => _MessagingRule(
-  id: json['id'] as String,
-  on: json['on'] as String,
-  template: json['template'] as String,
-  locale: json['locale'] as String,
-  variables:
-      (json['variables'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
-  assignTo: json['assignTo'] as String?,
-  addLabels:
-      (json['addLabels'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
-);
+_MessagingRule _$MessagingRuleFromJson(Map<String, dynamic> json) =>
+    _MessagingRule(
+      id: json['id'] as String,
+      on: json['on'] as String,
+      template: json['template'] as String,
+      assignTo: json['assignTo'] as String?,
+      addLabels:
+          (json['addLabels'] as List<dynamic>?)
+              ?.map((e) => e as String)
+              .toList() ??
+          const [],
+    );
 
 Map<String, dynamic> _$MessagingRuleToJson(_MessagingRule instance) =>
     <String, dynamic>{
       'id': instance.id,
       'on': instance.on,
       'template': instance.template,
-      'locale': instance.locale,
-      'variables': instance.variables,
       'assignTo': instance.assignTo,
       'addLabels': instance.addLabels,
     };
@@ -84,10 +79,6 @@ _MessagingConfirmation _$MessagingConfirmationFromJson(
       const [],
   on: json['on'] as String? ?? 'phase:open',
   template: json['template'] as String,
-  locale: json['locale'] as String,
-  variables:
-      (json['variables'] as List<dynamic>?)?.map((e) => e as String).toList() ??
-      const [],
   confirmButton: json['confirmButton'] as String,
   cancelButton: json['cancelButton'] as String?,
   confirmStatusId: json['confirmStatusId'] as String?,
@@ -102,8 +93,6 @@ Map<String, dynamic> _$MessagingConfirmationToJson(
   'accounts': instance.accounts,
   'on': instance.on,
   'template': instance.template,
-  'locale': instance.locale,
-  'variables': instance.variables,
   'confirmButton': instance.confirmButton,
   'cancelButton': instance.cancelButton,
   'confirmStatusId': instance.confirmStatusId,

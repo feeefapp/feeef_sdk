@@ -49,9 +49,7 @@ const _settings = {
     'enabled': true,
     'accounts': ['snd_abc123', 'acc_sms1'],
     'on': 'phase:open',
-    'template': 'confirm_order',
-    'locale': 'ar',
-    'variables': ['{{customer_name}}', '{{total}} DA'],
+    'template': 'mtp_confirm',
     'confirmButton': 'q0',
     'cancelButton': 'q1',
     'confirmStatusId': null,
@@ -61,20 +59,8 @@ const _settings = {
   'updates': {
     'accounts': ['snd_abc123'],
     'rules': [
-      {
-        'id': 'shipped',
-        'on': 'phase:ship',
-        'template': 'order_shipped',
-        'locale': 'ar',
-        'variables': ['{{customer_name}}', '{{tracking}}'],
-      },
-      {
-        'id': 'conf',
-        'on': 'status:st_conf',
-        'template': 'order_confirmed',
-        'locale': 'fr',
-        'variables': <String>[],
-      },
+      {'id': 'shipped', 'on': 'phase:ship', 'template': 'mtp_shipped'},
+      {'id': 'conf', 'on': 'status:st_conf', 'template': 'mtp_confirmed'},
     ],
   },
 };
@@ -129,10 +115,10 @@ void main() {
       final rule = MessagingRule.fromJson(const {
         'id': 'r',
         'on': 'paid',
-        'template': 't',
-        'locale': 'en',
+        'template': 'mtp_t',
       });
-      expect(rule.variables, isEmpty);
+      expect(rule.template, 'mtp_t');
+      expect(rule.toJson().containsKey('locale'), isFalse);
       expect(rule.toJson().containsKey('channels'), isFalse);
       expect(rule.trigger, isA<PixelPaidTrigger>());
     });
@@ -553,87 +539,179 @@ void main() {
       expect(out.account.connection['link'], 'https://t.me/shop_bot');
     });
 
-    test('templates, sync, delete and test hit their routes', () async {
-      final r = _Recorder((o) {
-        if (o.path.endsWith('/templates')) {
+    test(
+      'templates, variables, sync, delete and test hit their routes',
+      () async {
+        final r = _Recorder((o) {
+          if (o.path.endsWith('/variables')) {
+            return (
+              200,
+              {
+                'object': 'list',
+                'data': [
+                  {
+                    'key': 'customer_name',
+                    'label': 'Customer name',
+                    'example': 'Amine',
+                  },
+                  {'key': 'tracking', 'label': 'Tracking', 'example': 'ECO1'},
+                ],
+                if (o.queryParameters['order'] != null)
+                  'values': {'customer_name': 'Amina', 'tracking': ''},
+              },
+            );
+          }
+          if (o.path.endsWith('/templates')) {
+            return (
+              200,
+              {
+                'object': 'list',
+                'data': [
+                  {
+                    'id': 'mtp_1',
+                    'object': 'messaging.template',
+                    'kind': 'whatsapp',
+                    'scope': 'project',
+                    'account_id': 'acc_abc123',
+                    'name': 'confirm_order',
+                    'locale': 'ar',
+                    'category': 'utility',
+                    'status': 'in_review',
+                    'parts': [
+                      {'type': 'text', 'text': 'Hello {{customer_name}}'},
+                    ],
+                    'variables': [
+                      {'key': 'customer_name', 'slot': '1', 'example': 'Amine'},
+                    ],
+                    'provider_components': [
+                      {
+                        'type': 'BUTTONS',
+                        'buttons': [
+                          {'type': 'URL', 'text': 'Track'},
+                          {'type': 'QUICK_REPLY', 'text': 'Confirm'},
+                          {'type': 'QUICK_REPLY', 'text': 'Cancel'},
+                        ],
+                      },
+                    ],
+                    'usable': false,
+                    'reason': 'window_closed',
+                    'updated_at': '2026-12-19T10:00:00Z',
+                  },
+                  {
+                    'id': 'mtp_2',
+                    'kind': 'sequence',
+                    'name': 'welcome',
+                    'parts': [
+                      {'type': 'text', 'text': 'Salam'},
+                      {'type': 'text', 'text': 'Welcome'},
+                    ],
+                    'variables': <Object>[],
+                    'usable': true,
+                  },
+                ],
+                'next_cursor': 'c2',
+              },
+            );
+          }
+          if (o.path.endsWith('/test')) {
+            return (
+              200,
+              {
+                'data': {'id': 'msg_1', 'status': 'queued'},
+              },
+            );
+          }
+          if (o.method == 'DELETE') return (204, null);
           return (
             200,
             {
-              'data': [
-                {
-                  'id': 'tpl_1',
-                  'account_id': 'acc_abc123',
-                  'name': 'confirm_order',
-                  'locale': 'ar',
-                  'category': 'UTILITY',
-                  'slots': ['1', '2'],
-                  'slot_info': [
-                    {'key': '1', 'part': 'body', 'example': 'Amina'},
-                    {'key': '2', 'part': 'body', 'example': null},
-                  ],
-                  'buttons': [
-                    {'id': 'q0', 'title': 'Confirm'},
-                    {'id': 'q1', 'title': 'Cancel'},
-                  ],
-                  'body': 'Hello {{1}}, total {{2}}',
-                },
-              ],
-              'variables': kMessagingVariables,
+              'data': {'synced': 3},
             },
           );
-        }
-        if (o.path.endsWith('/test')) {
-          return (
-            200,
-            {
-              'data': {'id': 'msg_1', 'status': 'queued'},
-            },
-          );
-        }
-        if (o.method == 'DELETE') return (204, null);
-        return (
-          200,
-          {
-            'data': {'synced': 3},
-          },
+        });
+        final page = await r.messaging.templates(
+          's1',
+          kind: TemplateKind.whatsapp,
+          account: 'acc_x',
+          conversation: 'cvs_1',
         );
-      });
-      final templates = await r.messaging.templates('s1', account: 'acc_x');
-      expect(r.calls.last.queryParameters, {'account': 'acc_x'});
-      final tpl = templates.find('confirm_order', 'ar')!;
-      expect(tpl.accountId, 'acc_abc123');
-      expect(tpl.slotInfo.first.example, 'Amina');
-      expect(tpl.buttons.map((b) => b.id), ['q0', 'q1']);
-      expect(templates.variables, contains('tracking'));
-      expect(templates.find('confirm_order', 'fr'), isNull);
+        expect(r.calls.last.queryParameters, {
+          'kind': 'whatsapp',
+          'account': 'acc_x',
+          'conversation': 'cvs_1',
+        });
+        expect(page.nextCursor, 'c2');
+        final tpl = page.data.first;
+        expect(tpl.kind, TemplateKind.whatsapp);
+        expect(tpl.status, TemplateStatus.inReview);
+        expect(tpl.accountId, 'acc_abc123');
+        expect(tpl.body, 'Hello {{customer_name}}');
+        expect(tpl.variables.single.slot, '1');
+        // `q` + position among ALL the buttons.
+        expect(tpl.quickReplies.map((b) => (b.id, b.title)), [
+          ('q1', 'Confirm'),
+          ('q2', 'Cancel'),
+        ]);
+        expect(tpl.usable, isFalse);
+        expect(tpl.reason, TemplateReason.windowClosed);
+        final seq = page.data.last;
+        expect(seq.kind, TemplateKind.sequence);
+        expect(seq.parts.map((p) => p.text), ['Salam', 'Welcome']);
+        expect(seq.status, isNull);
 
-      await r.messaging.templates('s1');
-      expect(r.calls.last.queryParameters, isEmpty);
+        await r.messaging.templates('s1');
+        expect(r.calls.last.queryParameters, isEmpty);
 
-      expect(await r.messaging.syncTemplates('s1', 'acc_x'), {'synced': 3});
+        final catalog = await r.messaging.variables('s1');
+        expect(catalog.data.map((v) => v.key), ['customer_name', 'tracking']);
+        expect(catalog.values, isNull);
+        final filled = await r.messaging.variables('s1', order: 'o1');
+        expect(r.calls.last.queryParameters, {'order': 'o1'});
+        expect(filled.values, {'customer_name': 'Amina', 'tracking': ''});
+
+        expect(await r.messaging.syncTemplates('s1', 'acc_x'), {'synced': 3});
+        expect(
+          r.calls.last.path,
+          '/stores/s1/messaging/accounts/acc_x/sync-templates',
+        );
+
+        await r.messaging.deleteAccount('s1', 'acc_x');
+        expect(r.calls.last.method, 'DELETE');
+        expect(r.calls.last.path, '/stores/s1/messaging/accounts/acc_x');
+
+        final sent = await r.messaging.sendTest(
+          's1',
+          to: ' 0555 ',
+          template: 'mtp_1',
+          order: 'o1',
+        );
+        expect(r.calls.last.data, {
+          'to': '0555',
+          'template': 'mtp_1',
+          'order': 'o1',
+        });
+        expect(sent.status, 'queued');
+      },
+    );
+
+    test('a template send names an order or gives values', () {
       expect(
-        r.calls.last.path,
-        '/stores/s1/messaging/accounts/acc_x/sync-templates',
+        const TemplateContent(
+          template: 'mtp_1',
+          order: 'o1',
+          variables: {'tracking': 'T1'},
+        ).toJson(),
+        {
+          'type': 'template',
+          'template': 'mtp_1',
+          'variables': {'tracking': 'T1'},
+          'order': 'o1',
+        },
       );
-
-      await r.messaging.deleteAccount('s1', 'acc_x');
-      expect(r.calls.last.method, 'DELETE');
-      expect(r.calls.last.path, '/stores/s1/messaging/accounts/acc_x');
-
-      final sent = await r.messaging.sendTest(
-        's1',
-        to: ' 0555 ',
-        template: 'confirm_order',
-        locale: 'ar',
-        variables: const ['Amina', '1200'],
-      );
-      expect(r.calls.last.data, {
-        'to': '0555',
-        'template': 'confirm_order',
-        'locale': 'ar',
-        'variables': ['Amina', '1200'],
+      expect(const TemplateContent(template: 'mtp_1').toJson(), {
+        'type': 'template',
+        'template': 'mtp_1',
       });
-      expect(sent.status, 'queued');
     });
 
     test(
@@ -668,8 +746,7 @@ void main() {
         expect(cloud.cloudFailed, isTrue);
         expect(cloud.code, 'messaging_unavailable');
         final field = await failure(
-          () =>
-              r.messaging.sendTest('s1', to: 'x', template: 't', locale: 'en'),
+          () => r.messaging.sendTest('s1', to: 'x', template: 'mtp_t'),
         );
         expect(field.status, 422);
         expect(field.field, 'to');
@@ -686,121 +763,167 @@ void main() {
       'use': 'confirmation',
       'on': 'phase:open',
       'template': {
+        'kind': 'whatsapp',
         'name': 'order_confirmation',
         'locale': 'en',
         'category': 'utility',
         'header': {'text': 'Confirm your order'},
-        'body': 'Hello {{customer_name}}, order {{order_id}}.',
+        'body': 'Hello {{customer_name}}, order {{order_number}}.',
         'buttons': [
           {'type': 'quick_reply', 'text': 'Confirm order'},
           {'type': 'quick_reply', 'text': 'Cancel order'},
         ],
-        'examples': {'customer_name': 'Amine', 'order_id': 'a7k2'},
       },
     };
     final row = {
       'id': 'mtp_1',
+      'kind': 'whatsapp',
       'account_id': 'acc_own',
       'name': 'order_confirmation',
       'locale': 'en',
       'category': 'utility',
       'status': 'rejected',
       'rejection_reason': 'INVALID_FORMAT',
-      'updated_at': '2026-10-31T10:00:00Z',
-      'media_header': false,
-      'slots': ['customer_name', 'order_id'],
-      'slot_info': [
-        {'key': 'customer_name', 'part': 'body', 'example': 'Amine'},
+      'updated_at': '2026-12-19T10:00:00Z',
+      'parts': [
+        {
+          'type': 'text',
+          'text': 'Hello {{customer_name}}, order {{order_number}}.',
+        },
       ],
-      'buttons': [
-        {'id': 'q0', 'title': 'Confirm order'},
+      'variables': [
+        {'key': 'customer_name', 'slot': '1', 'example': 'Amine'},
+        {'key': 'order_number', 'slot': '2', 'example': 'A-1'},
+        {'key': 'tracking', 'slot': 'header_1', 'example': 'ECO1'},
       ],
-      'body': 'Hello {{customer_name}}, order {{order_id}}.',
-      'draft': presetJson['template'],
+      'provider_components': [
+        {'type': 'HEADER', 'format': 'TEXT', 'text': 'Confirm {{1}}'},
+        {'type': 'BODY', 'text': 'Hello {{1}}, order {{2}}.'},
+        {'type': 'FOOTER', 'text': 'Thanks'},
+        {
+          'type': 'BUTTONS',
+          'buttons': [
+            {'type': 'QUICK_REPLY', 'text': 'Confirm order'},
+            {
+              'type': 'URL',
+              'text': 'Track',
+              'url': 'https://x.test/t/{{1}}',
+              'example': ['https://x.test/t/abc'],
+            },
+          ],
+        },
+      ],
     };
 
-    test(
-      'presets, list all, create, edit and delete hit their routes',
-      () async {
-        final r = _Recorder((o) {
-          if (o.path.endsWith('/template-presets')) {
-            return (
-              200,
-              {
-                'data': [presetJson],
-                'locale': 'en',
-              },
-            );
-          }
-          if (o.path.endsWith('/templates') && o.method == 'GET') {
-            return (
-              200,
-              {
-                'data': [row],
-                'account_id': 'acc_own',
-                'variables': ['customer_name'],
-              },
-            );
-          }
-          if (o.method == 'DELETE') return (204, null);
+    test('presets, create, submit, edit and delete hit their routes', () async {
+      final r = _Recorder((o) {
+        if (o.path.endsWith('/template-presets')) {
           return (
-            o.method == 'POST' ? 201 : 200,
+            200,
             {
-              'data': {...row, 'status': 'pending'},
+              'data': [presetJson],
+              'locale': 'en',
             },
           );
-        });
-        final presets = await r.messaging.templatePresets('s1', locale: 'en');
-        expect(presets.single.key, 'order_confirmation');
-        expect(presets.single.on, 'phase:open');
-        expect(presets.single.template.buttons.map((b) => b.text), [
-          'Confirm order',
-          'Cancel order',
-        ]);
-        expect(r.calls.last.queryParameters, {'locale': 'en'});
-
-        final all = await r.messaging.templates('s1', all: true);
-        expect(r.calls.last.queryParameters, {'all': '1'});
-        expect(all.accountId, 'acc_own');
-        final t = all.data.single;
-        expect(t.status, MessagingTemplateStatus.rejected);
-        expect(t.isApproved, isFalse);
-        expect(t.rejectionReason, 'INVALID_FORMAT');
-        expect(t.draft!.header, 'Confirm your order');
-        expect(t.draft!.examples['order_id'], 'a7k2');
-
-        final created = await r.messaging.createTemplate(
-          's1',
-          presets.single.template,
-          idempotencyKey: 'k-1',
+        }
+        if (o.method == 'DELETE') return (204, null);
+        return (
+          o.method == 'POST' && !o.path.endsWith('/submit') ? 201 : 200,
+          {...row, 'status': 'in_review'},
         );
-        expect(created.status, MessagingTemplateStatus.pending);
-        final post = r.calls.last;
-        expect(post.method, 'POST');
-        expect(post.path, '/stores/s1/messaging/templates');
-        expect(post.headers['Idempotency-Key'], 'k-1');
-        final body = post.data as Map;
-        expect(body.containsKey('account'), isFalse);
-        expect(jsonDecode(jsonEncode(body)), presetJson['template']);
+      });
+      final presets = await r.messaging.templatePresets('s1', locale: 'en');
+      expect(presets.single.key, 'order_confirmation');
+      expect(presets.single.on, 'phase:open');
+      expect(presets.single.template.buttons.map((b) => b.text), [
+        'Confirm order',
+        'Cancel order',
+      ]);
+      expect(r.calls.last.queryParameters, {'locale': 'en'});
 
-        await r.messaging.updateTemplate(
-          's1',
-          'mtp_1',
-          t.draft!.copyWith(body: 'Hi {{customer_name}}.'),
-        );
-        final patch = r.calls.last;
-        expect(patch.method, 'PATCH');
-        expect(patch.path, '/stores/s1/messaging/templates/mtp_1');
-        expect((patch.data as Map).containsKey('name'), isFalse);
-        expect((patch.data as Map).containsKey('locale'), isFalse);
-        expect((patch.data as Map)['body'], 'Hi {{customer_name}}.');
-        expect(patch.headers['Idempotency-Key'], startsWith('ff-tpl-'));
+      final created = await r.messaging.createTemplate(
+        's1',
+        CreateTemplate.whatsapp(
+          account: 'acc_own',
+          draft: presets.single.template,
+        ),
+        idempotencyKey: 'k-1',
+      );
+      expect(created.status, TemplateStatus.inReview);
+      final post = r.calls.last;
+      expect(post.method, 'POST');
+      expect(post.path, '/stores/s1/messaging/templates');
+      expect(post.headers['Idempotency-Key'], 'k-1');
+      expect(jsonDecode(jsonEncode(post.data)), {
+        ...(presetJson['template'] as Map),
+        'account': 'acc_own',
+      });
 
-        await r.messaging.deleteTemplate('s1', 'mtp_1');
-        expect(r.calls.last.method, 'DELETE');
-        expect(r.calls.last.path, '/stores/s1/messaging/templates/mtp_1');
-      },
-    );
+      await r.messaging.createTemplate(
+        's1',
+        CreateTemplate.sequence(name: 'welcome', texts: ['Salam', 'Hi']),
+      );
+      expect(r.calls.last.data, {
+        'kind': 'sequence',
+        'name': 'welcome',
+        'parts': [
+          {'type': 'text', 'text': 'Salam'},
+          {'type': 'text', 'text': 'Hi'},
+        ],
+      });
+      await r.messaging.createTemplate(
+        's1',
+        CreateTemplate.message(name: 'one', text: 'Salam'),
+      );
+      expect((r.calls.last.data as Map)['kind'], 'message');
+
+      await r.messaging.submitTemplate('s1', 'mtp_1');
+      expect(r.calls.last.method, 'POST');
+      expect(r.calls.last.path, '/stores/s1/messaging/templates/mtp_1/submit');
+
+      final draft = MessagingTemplateDraft.fromTemplate(
+        MessagingTemplate.fromJson(row),
+      );
+      await r.messaging.updateTemplate(
+        's1',
+        'mtp_1',
+        content: draft.copyWith(body: 'Hi {{customer_name}}.'),
+      );
+      final patch = r.calls.last;
+      expect(patch.method, 'PATCH');
+      expect(patch.path, '/stores/s1/messaging/templates/mtp_1');
+      expect((patch.data as Map).containsKey('name'), isFalse);
+      expect((patch.data as Map).containsKey('locale'), isFalse);
+      expect((patch.data as Map)['body'], 'Hi {{customer_name}}.');
+      expect(patch.headers['Idempotency-Key'], startsWith('ff-tpl-'));
+
+      await r.messaging.updateTemplate('s1', 'mtp_2', texts: ['Hello']);
+      expect(r.calls.last.data, {
+        'parts': [
+          {'type': 'text', 'text': 'Hello'},
+        ],
+      });
+
+      await r.messaging.deleteTemplate('s1', 'mtp_1');
+      expect(r.calls.last.method, 'DELETE');
+      expect(r.calls.last.path, '/stores/s1/messaging/templates/mtp_1');
+    });
+
+    test('a stored template reads back as the draft it was made from', () {
+      final draft = MessagingTemplateDraft.fromTemplate(
+        MessagingTemplate.fromJson(row),
+      );
+      expect(draft.name, 'order_confirmation');
+      expect(draft.locale, 'en');
+      // Meta holds the title variable numbered; the draft writes its name.
+      expect(draft.header, 'Confirm {{tracking}}');
+      expect(draft.body, 'Hello {{customer_name}}, order {{order_number}}.');
+      expect(draft.footer, 'Thanks');
+      expect(draft.buttons.map((b) => b.type), ['quick_reply', 'url']);
+      // Only what replaces {{1}} is kept of a link's example.
+      expect(draft.buttons.last.example, 'abc');
+      expect(draft.examples['customer_name'], 'Amine');
+    });
 
     test('verification drafts send only their code options', () {
       const draft = MessagingTemplateDraft(
@@ -831,7 +954,7 @@ void main() {
         n++;
         if (n == 1) {
           return (
-            422,
+            400,
             {
               'code': 'validation_failed',
               'message': 'body: …',
@@ -863,7 +986,10 @@ void main() {
       );
       Future<MessagingError> failure() async {
         try {
-          await r.messaging.createTemplate('s1', draft);
+          await r.messaging.createTemplate(
+            's1',
+            const CreateTemplate.whatsapp(account: 'acc_own', draft: draft),
+          );
         } catch (e) {
           return MessagingError.of(e);
         }

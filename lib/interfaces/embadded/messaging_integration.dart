@@ -22,20 +22,6 @@ part 'messaging_integration.g.dart';
 /// Max rules a store keeps (backend `MAX_MESSAGING_RULES`).
 const kMaxMessagingRules = 20;
 
-/// Order details a template slot can take as `{{chip}}` tokens (backend `MESSAGING_VARIABLES`;
-/// the templates endpoint also returns them).
-const kMessagingVariables = [
-  'customer_name',
-  'customer_phone',
-  'order_id',
-  'total',
-  'store_name',
-  'tracking',
-  'wilaya',
-  'commune',
-  'product_name',
-];
-
 /// `store.integrations.messaging`. A null is written as null on purpose: `confirmation: null`
 /// means no confirmation question.
 @freezed
@@ -63,7 +49,7 @@ abstract class MessagingUpdates with _$MessagingUpdates {
       _$MessagingUpdatesFromJson(json);
 }
 
-/// "When the order reaches [on], send [template] in [locale]" from the updates' first account that works.
+/// "When the order reaches [on], send [template]" from the updates' first account that works.
 @freezed
 abstract class MessagingRule with _$MessagingRule {
   const MessagingRule._();
@@ -73,11 +59,9 @@ abstract class MessagingRule with _$MessagingRule {
 
     /// `phase:<draft|open|pack|ship|done|fail>`, `status:<statusId>` or `paid`.
     required String on,
-    required String template,
-    required String locale,
 
-    /// Slot values in the template's order (header, body, buttons): `{{chip}}` tokens or text.
-    @Default([]) List<String> variables,
+    /// A template id (`mtp_…`); its variables are filled from the order.
+    required String template,
 
     /// `user:<id>` of a store member: after the send, an unassigned thread goes to them.
     String? assignTo,
@@ -105,9 +89,9 @@ abstract class MessagingConfirmation with _$MessagingConfirmation {
 
     /// Always `phase:open` (placed orders; never drafts).
     @Default('phase:open') String on,
+
+    /// A template id (`mtp_…`) with quick replies; its variables are filled from the order.
     required String template,
-    required String locale,
-    @Default([]) List<String> variables,
 
     /// Quick-reply ids as Cloud reports them: `q` + position among all the template's buttons.
     required String confirmButton,

@@ -18,9 +18,10 @@ import '../realtime/realtime.dart';
 import 'accounts.dart';
 import 'inbox_repository.dart';
 
-/// Where linking a WhatsApp number by QR code stands (`GET .../accounts/:id/pairing`).
-class WhatsAppPairing {
-  const WhatsAppPairing({
+/// Where linking an account by QR code stands (`GET .../accounts/:id/pairing`): a WhatsApp
+/// number ([AccountKind.whatsappQr]) or a Telegram user ([AccountKind.telegramUser]).
+class AccountPairing {
+  const AccountPairing({
     required this.state,
     this.status,
     this.qr,
@@ -28,47 +29,54 @@ class WhatsAppPairing {
     this.code,
     this.phone,
     this.name,
+    this.passwordHint,
   });
 
-  /// `pairing` (waiting for a scan), `connected` or `logged_out`.
+  /// `pairing` (waiting for a scan), `password_needed` (`telegram_user` with two-step
+  /// verification: ask for the password, then `submitPassword`), `connected` or `logged_out`.
   final String state;
 
   /// The account's status (`connecting`, `connected`, `disconnected`).
   final String? status;
 
-  /// Raw QR payload to render as a QR code; it rotates about every 20 seconds.
+  /// Raw QR payload to render as a QR code (`2@…` for WhatsApp, `tg://login?token=…` for
+  /// Telegram); it rotates (WhatsApp about every 20 s, Telegram about 30 s): poll every 2 s.
   final String? qr;
   final DateTime? qrExpiresAt;
 
-  /// With a phone number: the 8-character code to type on the phone instead of scanning.
+  /// WhatsApp with a phone number: the 8-character code to type on the phone instead of scanning.
   final String? code;
 
-  /// The linked number (digits) once connected.
+  /// The linked number (digits for WhatsApp, `+phone` or `@username` for Telegram) once connected.
   final String? phone;
   final String? name;
 
+  /// `telegram_user`, while [state] is `password_needed`: the hint of the cloud password.
+  final String? passwordHint;
+
   bool get isConnected => state == 'connected';
   bool get isLoggedOut => state == 'logged_out';
+  bool get needsPassword => state == 'password_needed';
 
-  factory WhatsAppPairing.fromJson(Map<String, dynamic> json) =>
-      WhatsAppPairing(
-        state: json['state'] as String? ?? 'pairing',
-        status: json['status'] as String?,
-        qr: json['qr'] as String?,
-        qrExpiresAt: DateTime.tryParse(json['qr_expires_at'] as String? ?? ''),
-        code: json['code'] as String?,
-        phone: json['phone'] as String?,
-        name: json['name'] as String?,
-      );
+  factory AccountPairing.fromJson(Map<String, dynamic> json) => AccountPairing(
+    state: json['state'] as String? ?? 'pairing',
+    status: json['status'] as String?,
+    qr: json['qr'] as String?,
+    qrExpiresAt: DateTime.tryParse(json['qr_expires_at'] as String? ?? ''),
+    code: json['code'] as String?,
+    phone: json['phone'] as String?,
+    name: json['name'] as String?,
+    passwordHint: json['password_hint'] as String?,
+  );
 }
 
-/// What [MessagingRepository.connect] answers: the new [account] and, for a QR-linked WhatsApp
-/// number ([AccountKind.whatsappQr]), its first [pairing] (poll `whatsappPairing` every 2
+/// What [MessagingRepository.connect] answers: the new [account] and, for a QR-linked account
+/// ([AccountKind.whatsappQr], [AccountKind.telegramUser]), its first [pairing] (poll `pairing` every 2
 /// seconds while it is shown; the QR rotates).
 class ConnectedAccount {
   const ConnectedAccount({required this.account, this.pairing});
   final MessagingAccount account;
-  final WhatsAppPairing? pairing;
+  final AccountPairing? pairing;
 }
 
 /// One slot of a template: where it sits and Meta's example text.
@@ -775,7 +783,7 @@ class MessagingRepository {
         Map<String, dynamic>.from(body['data'] as Map),
       ),
       pairing: body['pairing'] is Map
-          ? WhatsAppPairing.fromJson(
+          ? AccountPairing.fromJson(
               Map<String, dynamic>.from(body['pairing'] as Map),
             )
           : null,
@@ -795,9 +803,9 @@ class MessagingRepository {
   }
 
   /// Pairing state of a QR-linked number. With [phone] (country code, digits) it returns the
-  /// [WhatsAppPairing.code] to type on the phone instead of a QR. On a `disconnected` number it
+  /// [AccountPairing.code] to type on the phone instead of a QR. On a `disconnected` number it
   /// restarts pairing (scan again).
-  Future<WhatsAppPairing> whatsappPairing(
+  Future<AccountPairing> pairing(
     String storeId,
     String accountId, {
     String? phone,
@@ -811,7 +819,27 @@ class MessagingRepository {
       },
       cancelToken: cancelToken,
     );
-    return WhatsAppPairing.fromJson(
+    return AccountPairing.fromJson(
+      Map<String, dynamic>.from(_map(res)['data'] as Map),
+    );
+  }
+
+  /// Telegram two-step verification: sends the account's cloud [password] once the pairing
+  /// [AccountPairing.state] is `password_needed` (`telegram_user` only). Answers the pairing
+  /// (connected, or still `password_needed` after a wrong password, which Cloud answers as a 422
+  /// on `password`). The password is never stored or logged.
+  Future<AccountPairing> submitPassword(
+    String storeId,
+    String accountId,
+    String password, {
+    CancelToken? cancelToken,
+  }) async {
+    final res = await client.post(
+      '${_base(storeId)}/accounts/${Uri.encodeComponent(accountId)}/password',
+      data: {'password': password},
+      cancelToken: cancelToken,
+    );
+    return AccountPairing.fromJson(
       Map<String, dynamic>.from(_map(res)['data'] as Map),
     );
   }

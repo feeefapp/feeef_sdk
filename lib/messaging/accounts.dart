@@ -1,5 +1,5 @@
 /// Messaging accounts: one model for every way a store talks to customers (WhatsApp Business,
-/// WhatsApp by QR code, Telegram bot, SMS), as the feeef API serves them under
+/// WhatsApp by QR code, Telegram bot, Telegram user, SMS), as the feeef API serves them under
 /// `stores/:storeId/messaging/accounts` (backend `messaging_controller.ts`; contract
 /// `docs/messaging/accounts-model.md`).
 ///
@@ -28,6 +28,11 @@ enum AccountKind {
 
   /// SMS through the store's Twilio credentials.
   sms('sms', 'sms'),
+
+  /// A person's own Telegram account, linked by scanning a `tg://login?token=…` code (Telegram's
+  /// "Link Desktop Device"; unofficial user client). It can write first. Read
+  /// [MessagingAccount.capacity] for how many new chats it may still start.
+  telegramUser('telegram_user', 'telegram'),
 
   /// Feeef's own Telegram gateway (verification codes); platform only.
   telegramGateway('telegram_gateway', 'telegram');
@@ -94,6 +99,43 @@ enum AccountFix {
   }
 }
 
+/// How much an account can still start right now (`telegram_user`; null for other kinds and
+/// while not connected).
+class AccountCapacity {
+  const AccountCapacity({
+    required this.level,
+    this.newChatsLeft,
+    this.resetsAt,
+    this.waitUntil,
+  });
+
+  /// `ok`, `low` (a quarter or less left), `empty` (nothing until [waitUntil] or [resetsAt]) or
+  /// `blocked` (the provider restricted the account).
+  final String level;
+
+  /// New chats the account may still start in the current 24 hours.
+  final int? newChatsLeft;
+
+  /// When the next slot frees up.
+  final DateTime? resetsAt;
+
+  /// Nothing can be sent before this moment (a flood wait, or the end of a restriction).
+  final DateTime? waitUntil;
+
+  bool get isOk => level == 'ok';
+  bool get isLow => level == 'low';
+  bool get isEmpty => level == 'empty';
+  bool get isBlocked => level == 'blocked';
+
+  factory AccountCapacity.fromJson(Map<String, dynamic> json) =>
+      AccountCapacity(
+        level: json['level'] as String? ?? 'ok',
+        newChatsLeft: (json['new_chats_left'] as num?)?.toInt(),
+        resetsAt: _time(json['resets_at']),
+        waitUntil: _time(json['wait_until']),
+      );
+}
+
 /// What an account can do, as Cloud publishes it per kind (never hard-code "WhatsApp needs a
 /// template": read this).
 class MessagingCapabilities {
@@ -136,9 +178,7 @@ class MessagingCapabilities {
       MessagingCapabilities(
         start: json['start'] as String? ?? 'free',
         windowHours: (json['window_hours'] as num?)?.toInt(),
-        content: [
-          for (final c in (json['content'] as List? ?? const [])) '$c',
-        ],
+        content: [for (final c in (json['content'] as List? ?? const [])) '$c'],
         voice: json['voice'] == true,
         interactive: json['interactive'] == true,
         maxSizes: {
@@ -197,6 +237,7 @@ class MessagingAccount {
     required this.status,
     this.fix,
     this.capabilities,
+    this.capacity,
     this.connection = const {},
     this.createdAt,
     this.updatedAt,
@@ -215,9 +256,12 @@ class MessagingAccount {
   final AccountFix? fix;
   final MessagingCapabilities? capabilities;
 
+  /// How much it can still start now (`telegram_user` only), or null.
+  final AccountCapacity? capacity;
+
   /// Public, kind-specific details (wire snake_case keys): `whatsapp_business` has `via`,
   /// `phone_number_id`, `waba_id`, `quality`, `templates_synced_at`, `webhook_url`; `telegram_bot`
-  /// has `username`, `link`; `sms` has `from`. Never secrets.
+  /// has `username`, `link`; `telegram_user` has `user_id`, `username`, `restricted_reason`; `sms` has `from`. Never secrets.
   final Map<String, dynamic> connection;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -239,6 +283,9 @@ class MessagingAccount {
         fix: AccountFix.tryParse(json['fix']),
         capabilities: json['capabilities'] is Map
             ? MessagingCapabilities.fromJson(_map(json['capabilities']))
+            : null,
+        capacity: json['capacity'] is Map
+            ? AccountCapacity.fromJson(_map(json['capacity']))
             : null,
         connection: _map(json['connection']),
         createdAt: _time(json['created_at']),
@@ -343,6 +390,12 @@ sealed class CreateAccount {
     String? name,
   }) = _CreateWhatsAppBusinessToken;
 
+  /// A person's own Telegram account linked by scanning a QR code; no credentials. The answer
+  /// carries the first pairing; poll `pairing` while it is shown, and send the 2FA password
+  /// with `submitPassword` when the state is `password_needed`.
+  const factory CreateAccount.telegramUser({String? name}) =
+      _CreateTelegramUser;
+
   /// A Telegram bot ([botToken] from @BotFather).
   const factory CreateAccount.telegramBot({
     required String botToken,
@@ -418,6 +471,14 @@ final class _CreateTelegramBot extends CreateAccount {
   AccountKind get kind => AccountKind.telegramBot;
   @override
   Map<String, dynamic> _fields() => {'bot_token': botToken.trim()};
+}
+
+final class _CreateTelegramUser extends CreateAccount {
+  const _CreateTelegramUser({super.name});
+  @override
+  AccountKind get kind => AccountKind.telegramUser;
+  @override
+  Map<String, dynamic> _fields() => {};
 }
 
 final class _CreateSms extends CreateAccount {

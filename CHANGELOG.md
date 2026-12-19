@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.11.0
+
+- New messaging account kind `telegram_user` (a Telegram user account linked by QR, contract `docs/messaging/accounts-model.md` section 8): `AccountKind.telegramUser`, `CreateAccount.telegramUser({name})`, `MessagingAccount.capacity` (`AccountCapacity {level, newChatsLeft, resetsAt, waitUntil}`), `messaging.submitPassword(storeId, accountId, password)` for the `password_needed` pairing state.
+- Breaking rename: `WhatsAppPairing` is `AccountPairing` (adds `passwordHint`, `needsPassword`) and `messaging.whatsappPairing` is `messaging.pairing`, since both QR kinds use them.
+
 ## 1.10.0
 
 - Messaging accounts (contract `docs/messaging/accounts-model.md`), a breaking rename: "sender" is gone everywhere. `MessagingAccount`, `AccountRef`, `AccountKind`, `AccountOwner`, `AccountStatus`, `AccountFix`, `ConnectOption`, `ConnectVia`, `MessagingAccounts {data, connect}` replace `MessagingSender`, `MessagingSenders`, `ConversationSender`, `MessagingProvider`, `MessagingHealth` (`isQr`, `own` / `platform` and the `embeddedSignup` / `qrConnect` flags are removed; filter by `owner` / `kind`, read `connect`).

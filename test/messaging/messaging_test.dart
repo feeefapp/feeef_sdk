@@ -170,91 +170,107 @@ void main() {
   });
 
   group('repository', () {
-    test('accounts parses rows (camelCase), capabilities and connect options', () async {
-      final r = _Recorder(
-        (_) => (
-          200,
-          {
-            'data': [
-              {
-                'id': 'snd_abc123',
-                'kind': 'whatsapp_business',
-                'channel': 'whatsapp',
-                'owner': 'project',
-                'name': 'Demo Shop',
-                'address': '+213555000111',
-                'status': 'restricted',
-                'fix': 'reconnect',
-                'capabilities': {
-                  'start': 'template',
-                  'window_hours': 24,
-                  'content': ['text', 'template', 'image'],
-                  'voice': true,
-                  'interactive': true,
-                  'max_sizes': {'image': 5242880},
-                  'pacing': false,
-                  'templates': 'required_outside_window',
+    test(
+      'accounts parses rows (camelCase), capabilities and connect options',
+      () async {
+        final r = _Recorder(
+          (_) => (
+            200,
+            {
+              'data': [
+                {
+                  'id': 'snd_abc123',
+                  'kind': 'whatsapp_business',
+                  'channel': 'whatsapp',
+                  'owner': 'project',
+                  'name': 'Demo Shop',
+                  'address': '+213555000111',
+                  'status': 'restricted',
+                  'fix': 'reconnect',
+                  'capabilities': {
+                    'start': 'template',
+                    'window_hours': 24,
+                    'content': ['text', 'template', 'image'],
+                    'voice': true,
+                    'interactive': true,
+                    'max_sizes': {'image': 5242880},
+                    'pacing': false,
+                    'templates': 'required_outside_window',
+                  },
+                  'connection': {
+                    'via': 'token',
+                    'phone_number_id': '1',
+                    'quality': 'green',
+                    'templates_synced_at': '2026-10-31T09:00:00.000Z',
+                  },
+                  'created_at': '2026-12-18T10:00:00Z',
+                  'updated_at': '2026-12-18T11:00:00Z',
                 },
-                'connection': {
-                  'via': 'token',
-                  'phone_number_id': '1',
-                  'quality': 'green',
-                  'templates_synced_at': '2026-10-31T09:00:00.000Z',
+                {
+                  'id': 'acc_p',
+                  'kind': 'whatsapp_business',
+                  'owner': 'platform',
+                  'name': 'Feeef',
+                  'status': 'connected',
                 },
-                'created_at': '2026-12-18T10:00:00Z',
-                'updated_at': '2026-12-18T11:00:00Z',
-              },
-              {
-                'id': 'acc_p',
-                'kind': 'whatsapp_business',
-                'owner': 'platform',
-                'name': 'Feeef',
-                'status': 'connected',
-              },
-              {'id': 'acc_future', 'kind': 'carrier_pigeon', 'owner': 'project'},
-            ],
-            'connect': [
-              {
-                'kind': 'whatsapp_business',
-                'via': ['facebook', 'token'],
-              },
-              {'kind': 'telegram_bot'},
-              {'kind': 'carrier_pigeon'},
-            ],
-          },
-        ),
-      );
-      final page = await r.messaging.accounts('st 1');
-      expect(r.calls.single.path, '/stores/st%201/messaging/accounts');
-      // A kind this client doesn't know is skipped, not a crash.
-      expect(page.data.map((a) => a.id), ['snd_abc123', 'acc_p']);
-      final own = page.data.first;
-      expect(own.kind, AccountKind.whatsappBusiness);
-      expect(own.channel, 'whatsapp');
-      expect(own.owner, AccountOwner.project);
-      expect(own.name, 'Demo Shop');
-      expect(own.status, AccountStatus.restricted);
-      expect(own.fix, AccountFix.reconnect);
-      expect(own.connection['phone_number_id'], '1');
-      expect(own.createdAt, isNotNull);
-      expect(own.ref.address, '+213555000111');
-      expect(page.data[1].owner, AccountOwner.platform);
-      expect(page.data[1].fix, isNull);
-      final caps = own.capabilities!;
-      expect(caps.templateFirst, isTrue);
-      expect(caps.customerFirst, isFalse);
-      expect(caps.windowHours, 24);
-      expect(caps.content, contains('image'));
-      expect(caps.maxSizes['image'], 5242880);
-      expect(caps.templates, 'required_outside_window');
-      expect(page.connect.map((c) => c.kind), [
-        AccountKind.whatsappBusiness,
-        AccountKind.telegramBot,
-      ]);
-      expect(page.canConnect(AccountKind.whatsappBusiness, via: ConnectVia.facebook), isTrue);
-      expect(page.canConnect(AccountKind.telegramBot, via: ConnectVia.facebook), isFalse);
-      expect(page.canConnect(AccountKind.whatsappQr), isFalse);
-    });
+                {
+                  'id': 'acc_future',
+                  'kind': 'carrier_pigeon',
+                  'owner': 'project',
+                },
+              ],
+              'connect': [
+                {
+                  'kind': 'whatsapp_business',
+                  'via': ['facebook', 'token'],
+                },
+                {'kind': 'telegram_bot'},
+                {'kind': 'carrier_pigeon'},
+              ],
+            },
+          ),
+        );
+        final page = await r.messaging.accounts('st 1');
+        expect(r.calls.single.path, '/stores/st%201/messaging/accounts');
+        // A kind this client doesn't know is skipped, not a crash.
+        expect(page.data.map((a) => a.id), ['snd_abc123', 'acc_p']);
+        final own = page.data.first;
+        expect(own.kind, AccountKind.whatsappBusiness);
+        expect(own.channel, 'whatsapp');
+        expect(own.owner, AccountOwner.project);
+        expect(own.name, 'Demo Shop');
+        expect(own.status, AccountStatus.restricted);
+        expect(own.fix, AccountFix.reconnect);
+        expect(own.connection['phone_number_id'], '1');
+        expect(own.createdAt, isNotNull);
+        expect(own.ref.address, '+213555000111');
+        expect(page.data[1].owner, AccountOwner.platform);
+        expect(page.data[1].fix, isNull);
+        final caps = own.capabilities!;
+        expect(caps.templateFirst, isTrue);
+        expect(caps.customerFirst, isFalse);
+        expect(caps.windowHours, 24);
+        expect(caps.content, contains('image'));
+        expect(caps.maxSizes['image'], 5242880);
+        expect(caps.templates, 'required_outside_window');
+        expect(page.connect.map((c) => c.kind), [
+          AccountKind.whatsappBusiness,
+          AccountKind.telegramBot,
+        ]);
+        expect(
+          page.canConnect(
+            AccountKind.whatsappBusiness,
+            via: ConnectVia.facebook,
+          ),
+          isTrue,
+        );
+        expect(
+          page.canConnect(AccountKind.telegramBot, via: ConnectVia.facebook),
+          isFalse,
+        );
+        expect(page.canConnect(AccountKind.whatsappQr), isFalse);
+      },
+    );
 
     test('connect sends each kind as a trimmed, tagged body', () async {
       final r = _Recorder(
@@ -332,7 +348,8 @@ void main() {
           200,
           {
             'data': {
-              'url': 'https://api.test/v1/integrations/whatsapp/signup?state=abc',
+              'url':
+                  'https://api.test/v1/integrations/whatsapp/signup?state=abc',
               'expiresAt': '2026-12-17T10:20:00.000Z',
             },
           },
@@ -341,7 +358,10 @@ void main() {
       final url = await r.messaging.whatsappSignup('s1');
       expect(url.queryParameters['state'], 'abc');
       expect(r.calls.single.method, 'POST');
-      expect(r.calls.single.path, '/stores/s1/messaging/accounts/whatsapp-signup');
+      expect(
+        r.calls.single.path,
+        '/stores/s1/messaging/accounts/whatsapp-signup',
+      );
     });
 
     test('connect a QR number reads the first pairing', () async {
@@ -377,42 +397,92 @@ void main() {
       expect(out.pairing!.isConnected, isFalse);
     });
 
-    test(
-      'whatsappPairing sends digits only and reads code and connected',
-      () async {
-        final r = _Recorder((o) {
-          final withPhone = o.queryParameters.containsKey('phone');
+    test('pairing sends digits only and reads code and connected', () async {
+      final r = _Recorder((o) {
+        final withPhone = o.queryParameters.containsKey('phone');
+        return (
+          200,
+          {
+            'data': withPhone
+                ? {'state': 'pairing', 'code': 'ABCD1234'}
+                : {
+                    'state': 'connected',
+                    'status': 'connected',
+                    'phone': '213555123456',
+                    'name': 'Shop',
+                  },
+          },
+        );
+      });
+      final code = await r.messaging.pairing(
+        's1',
+        'acc_qr',
+        phone: '+213 555 12 34 56',
+      );
+      expect(r.calls.last.path, '/stores/s1/messaging/accounts/acc_qr/pairing');
+      expect(r.calls.last.queryParameters, {'phone': '213555123456'});
+      expect(code.code, 'ABCD1234');
+      final done = await r.messaging.pairing('s1', 'acc_qr');
+      expect(r.calls.last.queryParameters, isEmpty);
+      expect(done.isConnected, isTrue);
+      expect(done.phone, '213555123456');
+    });
+
+    test('connect a Telegram user, read capacity, send the password', () async {
+      final r = _Recorder((o) {
+        if (o.path.endsWith('/password')) {
           return (
             200,
             {
-              'data': withPhone
-                  ? {'state': 'pairing', 'code': 'ABCD1234'}
-                  : {
-                      'state': 'connected',
-                      'status': 'connected',
-                      'phone': '213555123456',
-                      'name': 'Shop',
-                    },
+              'data': {'state': 'connected', 'phone': '@shop'},
             },
           );
-        });
-        final code = await r.messaging.whatsappPairing(
-          's1',
-          'acc_qr',
-          phone: '+213 555 12 34 56',
+        }
+        return (
+          201,
+          {
+            'data': {
+              'id': 'acc_tu',
+              'kind': 'telegram_user',
+              'owner': 'project',
+              'name': 'Me',
+              'status': 'connected',
+              'capacity': {
+                'level': 'low',
+                'new_chats_left': 4,
+                'resets_at': '2026-12-20T10:00:00Z',
+                'wait_until': null,
+              },
+            },
+            'pairing': {
+              'state': 'password_needed',
+              'qr': null,
+              'password_hint': 'my dog',
+            },
+          },
         );
-        expect(
-          r.calls.last.path,
-          '/stores/s1/messaging/accounts/acc_qr/pairing',
-        );
-        expect(r.calls.last.queryParameters, {'phone': '213555123456'});
-        expect(code.code, 'ABCD1234');
-        final done = await r.messaging.whatsappPairing('s1', 'acc_qr');
-        expect(r.calls.last.queryParameters, isEmpty);
-        expect(done.isConnected, isTrue);
-        expect(done.phone, '213555123456');
-      },
-    );
+      });
+      final out = await r.messaging.connect(
+        's1',
+        const CreateAccount.telegramUser(name: ' Me '),
+      );
+      expect(r.calls.single.data, {'kind': 'telegram_user', 'name': 'Me'});
+      expect(out.account.kind, AccountKind.telegramUser);
+      expect(out.account.channel, 'telegram');
+      expect(out.account.capacity!.isLow, isTrue);
+      expect(out.account.capacity!.newChatsLeft, 4);
+      expect(out.account.capacity!.resetsAt, isNotNull);
+      expect(out.account.capacity!.waitUntil, isNull);
+      expect(out.pairing!.needsPassword, isTrue);
+      expect(out.pairing!.passwordHint, 'my dog');
+      final done = await r.messaging.submitPassword('s1', 'acc_tu', 'secret');
+      expect(
+        r.calls.last.path,
+        '/stores/s1/messaging/accounts/acc_tu/password',
+      );
+      expect(r.calls.last.data, {'password': 'secret'});
+      expect(done.isConnected, isTrue);
+    });
 
     test('a logged-out QR account says what to do: rescan', () async {
       final r = _Recorder(
@@ -455,14 +525,20 @@ void main() {
               'name': 'Shop bot',
               'address': '@shop_bot',
               'status': 'connected',
-              'connection': {'username': 'shop_bot', 'link': 'https://t.me/shop_bot'},
+              'connection': {
+                'username': 'shop_bot',
+                'link': 'https://t.me/shop_bot',
+              },
             },
           },
         ),
       );
       final out = await r.messaging.connect(
         's1',
-        const CreateAccount.telegramBot(botToken: ' 123:abc ', name: 'Shop bot'),
+        const CreateAccount.telegramBot(
+          botToken: ' 123:abc ',
+          name: 'Shop bot',
+        ),
       );
       final call = r.calls.single;
       expect(call.method, 'POST');

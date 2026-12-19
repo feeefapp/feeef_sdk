@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.13.0
+
+- Link a `telegram_user` account by phone number: `AccountPairing.codeVia` and `needsCode` (state `code_needed`), `messaging.pairing(storeId, accountId, phone:)` makes Telegram send the login code, `messaging.submitCode(storeId, accountId, code)` finishes it (`connected`, or `password_needed` and `submitPassword`).
+
 ## 1.12.0
 
 - One templates model (contract `docs/messaging/templates-model.md`), a breaking change. `MessagingTemplate` has a `kind` (`TemplateKind`: whatsapp, message, sequence), `parts` (`TemplatePart`), `variables` (`TemplateVariable`, with the WhatsApp `slot`), `status` (`TemplateStatus`: draft, inReview, approved, rejected, paused), and `usable` / `reason` (`TemplateReason`) when listed for an `account` or `conversation`. `quickReplies` reads the buttons from Meta's components.

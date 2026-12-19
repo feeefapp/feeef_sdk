@@ -470,6 +470,35 @@ void main() {
       expect(done.isConnected, isTrue);
     });
 
+    test('a Telegram account links by phone number and login code', () async {
+      final r = _Recorder(
+        (c) => (
+          200,
+          {
+            'data': c.path.endsWith('/code')
+                ? {'state': 'password_needed', 'password_hint': 'pet'}
+                : {
+                    'state': 'code_needed',
+                    'status': 'connecting',
+                    'code_via': 'sms',
+                  },
+          },
+        ),
+      );
+      final asked = await r.messaging.pairing(
+        's1',
+        'acc_tu',
+        phone: '213770000001',
+      );
+      expect(r.calls.single.queryParameters, {'phone': '213770000001'});
+      expect(asked.needsCode, isTrue);
+      expect(asked.codeVia, 'sms');
+      final next = await r.messaging.submitCode('s1', 'acc_tu', '12345');
+      expect(r.calls.last.path, '/stores/s1/messaging/accounts/acc_tu/code');
+      expect(r.calls.last.data, {'code': '12345'});
+      expect(next.needsPassword, isTrue);
+    });
+
     test('a logged-out QR account says what to do: rescan', () async {
       final r = _Recorder(
         (_) => (

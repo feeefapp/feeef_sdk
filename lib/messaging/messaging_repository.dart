@@ -31,9 +31,11 @@ class AccountPairing {
     this.phone,
     this.name,
     this.passwordHint,
+    this.codeVia,
   });
 
-  /// `pairing` (waiting for a scan), `password_needed` (`telegram_user` with two-step
+  /// `pairing` (waiting for a scan), `code_needed` (`telegram_user` linked by phone number: ask
+  /// for the login code, then `submitCode`), `password_needed` (`telegram_user` with two-step
   /// verification: ask for the password, then `submitPassword`), `connected` or `logged_out`.
   final String state;
 
@@ -55,8 +57,13 @@ class AccountPairing {
   /// `telegram_user`, while [state] is `password_needed`: the hint of the cloud password.
   final String? passwordHint;
 
+  /// `telegram_user`, while [state] is `code_needed`: where Telegram sent the login code
+  /// (`app`, `sms` or `call`).
+  final String? codeVia;
+
   bool get isConnected => state == 'connected';
   bool get isLoggedOut => state == 'logged_out';
+  bool get needsCode => state == 'code_needed';
   bool get needsPassword => state == 'password_needed';
 
   factory AccountPairing.fromJson(Map<String, dynamic> json) => AccountPairing(
@@ -68,6 +75,7 @@ class AccountPairing {
     phone: json['phone'] as String?,
     name: json['name'] as String?,
     passwordHint: json['password_hint'] as String?,
+    codeVia: json['code_via'] as String?,
   );
 }
 
@@ -305,7 +313,9 @@ class MessagingRepository {
   }
 
   /// Pairing state of a QR-linked number. With [phone] (country code, digits) it returns the
-  /// [AccountPairing.code] to type on the phone instead of a QR. On a `disconnected` number it
+  /// [AccountPairing.code] to type on the phone instead of a QR; on a `telegram_user` Telegram
+  /// sends a login code to the number instead (state `code_needed`, then [submitCode]), and every
+  /// call with [phone] sends a new one. On a `disconnected` number it
   /// restarts pairing (scan again).
   Future<AccountPairing> pairing(
     String storeId,
@@ -319,6 +329,27 @@ class MessagingRepository {
       queryParameters: {
         if (digits != null && digits.isNotEmpty) 'phone': digits,
       },
+      cancelToken: cancelToken,
+    );
+    return AccountPairing.fromJson(
+      Map<String, dynamic>.from(_map(res)['data'] as Map),
+    );
+  }
+
+  /// Telegram login by phone number: sends the login [code] Telegram sent, once the pairing
+  /// [AccountPairing.state] is `code_needed` (`telegram_user` only). Answers the pairing
+  /// (connected, or `password_needed`). A wrong code is a 422 on `code` and the login stays open;
+  /// an expired one is `messaging_connect_session_expired` (ask again with [pairing] and `phone`).
+  /// The code is never stored or logged.
+  Future<AccountPairing> submitCode(
+    String storeId,
+    String accountId,
+    String code, {
+    CancelToken? cancelToken,
+  }) async {
+    final res = await client.post(
+      '${_base(storeId)}/accounts/${Uri.encodeComponent(accountId)}/code',
+      data: {'code': code},
       cancelToken: cancelToken,
     );
     return AccountPairing.fromJson(

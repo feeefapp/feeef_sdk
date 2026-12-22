@@ -179,7 +179,7 @@ void main() {
                     'content': ['text', 'template', 'image'],
                     'voice': true,
                     'interactive': true,
-                    'max_sizes': {'image': 5242880},
+                    'media': {'image': {'max_bytes': 5242880, 'types': ['image/jpeg']}},
                     'pacing': false,
                     'templates': 'required_outside_window',
                   },
@@ -237,7 +237,8 @@ void main() {
         expect(caps.customerFirst, isFalse);
         expect(caps.windowHours, 24);
         expect(caps.content, contains('image'));
-        expect(caps.maxSizes['image'], 5242880);
+        expect(caps.media['image']!.takes('image/jpeg', 5242880), isTrue);
+        expect(caps.media['image']!.takes('image/webp', 10), isFalse);
         expect(caps.templates, 'required_outside_window');
         expect(page.connect.map((c) => c.kind), [
           AccountKind.whatsappBusiness,

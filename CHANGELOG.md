@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.14.0
+
+- Files in messages: `messaging.files` (`MessagingFilesRepository`) and `ResumableUpload` send a file in 512 KB parts through feeef and resume with only the missing parts; `files.read` reads a file, or a range of it.
+- Reactions and replies: `conversations.react`, `InboxMessage.reactions` (`MessageReaction`) and `quote` (`MessageQuote`).
+- `MessagingCapabilities` says what an account carries: `media` (`MediaRule` per kind), `reactions`, `replies`, `native`; also on a conversation. Breaking: `maxSizes` is gone, read `media[kind]?.maxBytes`.
+- `messaging.call` reaches the platform's own API as an account.
+
 ## 1.13.0
 
 - Link a `telegram_user` account by phone number: `AccountPairing.codeVia` and `needsCode` (state `code_needed`), `messaging.pairing(storeId, accountId, phone:)` makes Telegram send the login code, `messaging.submitCode(storeId, accountId, code)` finishes it (`connected`, or `password_needed` and `submitPassword`).

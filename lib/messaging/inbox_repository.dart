@@ -169,6 +169,7 @@ class InboxConversation {
     required this.account,
     this.windowExpiresAt,
     this.canSend = const CanSend(freeText: false),
+    this.capabilities,
     this.lastMessage,
     this.lastInboundAt,
     this.unreadInbound = 0,
@@ -208,6 +209,9 @@ class InboxConversation {
 
   /// What the composer can offer now.
   final CanSend canSend;
+
+  /// What its account carries (files, reactions, replies); only on [ConversationsRepository.get].
+  final MessagingCapabilities? capabilities;
   final ConversationLastMessage? lastMessage;
   final DateTime? lastInboundAt;
   final int unreadInbound;
@@ -220,6 +224,33 @@ class InboxConversation {
 
   /// Orders of this store the refs name, by order id.
   final Map<String, EmbeddedOrder> orders;
+
+  /// This conversation with another unread count, or the capabilities a list row or a patch
+  /// answer leaves out.
+  InboxConversation copyWith({int? unreadInbound, MessagingCapabilities? capabilities}) =>
+      InboxConversation(
+        id: id,
+        contact: contact,
+        contactName: contactName,
+        contactPhone: contactPhone,
+        telegramUsername: telegramUsername,
+        status: status,
+        assignee: assignee,
+        labels: labels,
+        refs: refs,
+        account: account,
+        windowExpiresAt: windowExpiresAt,
+        canSend: canSend,
+        capabilities: capabilities ?? this.capabilities,
+        lastMessage: lastMessage,
+        lastInboundAt: lastInboundAt,
+        unreadInbound: unreadInbound ?? this.unreadInbound,
+        metadata: metadata,
+        revision: revision,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        orders: orders,
+      );
 
   /// The user id of [assignee] (`user:7` -> `7`).
   String? get assigneeUserId =>
@@ -244,6 +275,9 @@ class InboxConversation {
       account: AccountRef.fromJson(_json(json['account'])),
       windowExpiresAt: _date(json['window_expires_at']),
       canSend: CanSend.fromJson(_json(json['can_send'])),
+      capabilities: json['capabilities'] is Map
+          ? MessagingCapabilities.fromJson(_json(json['capabilities']))
+          : null,
       lastMessage: json['last_message'] is Map
           ? ConversationLastMessage.fromJson(_json(json['last_message']))
           : null,
@@ -272,6 +306,44 @@ class InboxPage<T> {
   bool get hasMore => nextCursor != null;
 }
 
+/// A reaction on a message: at most one per side.
+class MessageReaction {
+  const MessageReaction({required this.emoji, required this.ours, this.actor});
+
+  final String emoji;
+
+  /// The store's (true) or the customer's.
+  final bool ours;
+
+  /// Who of the team reacted last (`user:<id>`).
+  final String? actor;
+
+  factory MessageReaction.fromJson(Json json) => MessageReaction(
+    emoji: '${json['emoji'] ?? ''}',
+    ours: json['by'] == 'business',
+    actor: json['actor'] as String?,
+  );
+}
+
+/// The message a reply answers, short enough to draw above it.
+class MessageQuote {
+  const MessageQuote({required this.id, required this.direction, this.actor, this.content});
+
+  final String id;
+
+  /// `inbound` or `outbound`.
+  final String direction;
+  final String? actor;
+  final Json? content;
+
+  factory MessageQuote.fromJson(Json json) => MessageQuote(
+    id: '${json['id']}',
+    direction: '${json['direction'] ?? ''}',
+    actor: json['actor'] as String?,
+    content: json['content'] is Map ? _json(json['content']) : null,
+  );
+}
+
 /// One message of a thread (either direction).
 class InboxMessage {
   const InboxMessage({
@@ -282,6 +354,8 @@ class InboxMessage {
     required this.status,
     this.content,
     this.replyTo,
+    this.quote,
+    this.reactions = const [],
     this.actor,
     this.createdAt,
     this.readAt,
@@ -300,11 +374,41 @@ class InboxMessage {
   final Json? content;
   final String? replyTo;
 
+  /// The message [replyTo] names, whether or not its page is loaded.
+  final MessageQuote? quote;
+  final List<MessageReaction> reactions;
+
   /// Who sent an outbound message (`user:<id>`, `system`, …).
   final String? actor;
   final DateTime? createdAt;
   final DateTime? readAt;
   final Json raw;
+
+  /// The reaction of [ours] (the store) or of the customer.
+  MessageReaction? reactionOf({required bool ours}) =>
+      reactions.where((r) => r.ours == ours).firstOrNull;
+
+  /// This message with the store's reaction set to [emoji] (empty = none), before the server
+  /// answers.
+  InboxMessage withReaction(String emoji, {String? actor}) => InboxMessage(
+    id: id,
+    direction: direction,
+    conversation: conversation,
+    refs: refs,
+    status: status,
+    content: content,
+    replyTo: replyTo,
+    quote: quote,
+    reactions: [
+      for (final r in reactions)
+        if (!r.ours) r,
+      if (emoji.isNotEmpty) MessageReaction(emoji: emoji, ours: true, actor: actor),
+    ],
+    actor: this.actor,
+    createdAt: createdAt,
+    readAt: readAt,
+    raw: raw,
+  );
 
   factory InboxMessage.fromJson(Json json) => InboxMessage(
     id: '${json['id']}',
@@ -314,6 +418,11 @@ class InboxMessage {
     status: '${json['status'] ?? ''}',
     content: json['content'] is Map ? _json(json['content']) : null,
     replyTo: json['reply_to'] as String?,
+    quote: json['quote'] is Map ? MessageQuote.fromJson(_json(json['quote'])) : null,
+    reactions: [
+      for (final r in (json['reactions'] as List? ?? const []))
+        MessageReaction.fromJson(_json(r)),
+    ],
     actor: json['actor'] as String?,
     createdAt: _date(json['created_at']),
     readAt: _date(json['read_at']),
@@ -673,7 +782,8 @@ class ConversationsRepository {
 
   /// Replies in the thread as the signed-in user, through the thread's own account. [content] is Cloud's message content
   /// (`{'type': 'text', 'body': '…'}`, a template, media…). Retry with the same [idempotencyKey]. Answers with every
-  /// message it created, in order: one, or one per part of a saved-messages template.
+  /// message it created, in order: one, or one per part of a saved-messages template. [platform] adds
+  /// options of one platform's own API, by account kind (`{'telegram_bot': {'disable_notification': true}}`).
   Future<List<InboxMessage>> send(
     String storeId,
     String id, {
@@ -681,6 +791,7 @@ class ConversationsRepository {
     String? replyTo,
     List<String>? refs,
     String? purpose,
+    Json? platform,
     String? idempotencyKey,
   }) async {
     final res = await client.post(
@@ -690,6 +801,7 @@ class ConversationsRepository {
         'reply_to': ?replyTo,
         'refs': ?refs,
         'purpose': ?purpose,
+        'platform': ?platform,
       },
       options: _key(idempotencyKey),
     );
@@ -701,6 +813,23 @@ class ConversationsRepository {
         if (r['message'] is Map)
           InboxMessage.fromJson((r['message'] as Map).cast<String, dynamic>()),
     ];
+  }
+
+  /// The store's reaction on a message: one emoji its account takes
+  /// ([MessagingCapabilities.reactions]), or an empty string to remove it.
+  Future<InboxMessage> react(
+    String storeId,
+    String id,
+    String messageId,
+    String emoji, {
+    String? idempotencyKey,
+  }) async {
+    final res = await client.post(
+      '${_base(storeId)}/conversations/${Uri.encodeComponent(id)}/messages/${Uri.encodeComponent(messageId)}/reactions',
+      data: {'emoji': emoji},
+      options: _key(idempotencyKey),
+    );
+    return InboxMessage.fromJson(_body(res));
   }
 
   /// The thread [phone] already has on [account] (an account id), or null when there is none

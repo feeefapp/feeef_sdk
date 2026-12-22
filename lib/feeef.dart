@@ -76,6 +76,7 @@ export 'reviews/reviews_repository.dart';
 export 'metrics/metrics_repository.dart';
 export 'team/team_repository.dart';
 export 'messaging/accounts.dart';
+export 'messaging/files_repository.dart';
 export 'messaging/inbox_repository.dart';
 export 'messaging/messaging_repository.dart';
 export 'messaging/templates.dart';

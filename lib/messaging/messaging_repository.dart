@@ -16,6 +16,7 @@ import 'package:dio/dio.dart';
 
 import '../realtime/realtime.dart';
 import 'accounts.dart';
+import 'files_repository.dart';
 import 'inbox_repository.dart';
 import 'templates.dart';
 
@@ -227,6 +228,7 @@ class MessagingRepository {
       contacts = ContactsRepository(client),
       messages = InboxMessagesRepository(client),
       batch = MessagingBatchRepository(client),
+      files = MessagingFilesRepository(client),
       spend = MessagingSpendRepository(client);
 
   final Dio client;
@@ -242,6 +244,9 @@ class MessagingRepository {
 
   /// Message history across threads, e.g. one order's by `ref: ['order:<id>']`.
   final InboxMessagesRepository messages;
+
+  /// Pictures, videos, voice notes and files of the threads.
+  final MessagingFilesRepository files;
 
   /// Batch sends (`inbox.bulk`).
   final MessagingBatchRepository batch;
@@ -404,6 +409,26 @@ class MessagingRepository {
     );
     final data = _map(res)['data'];
     return data is Map ? Map<String, dynamic>.from(data) : const {};
+  }
+
+  /// The platform's own API as this account, for what the common schema lacks
+  /// ([MessagingCapabilities.native]): a Bot API method (`getChat`), or [method] `GET`/`POST` with
+  /// a Graph API [path] on WhatsApp Business. Messages go through [conversations].
+  Future<dynamic> call(
+    String storeId,
+    String accountId, {
+    required String method,
+    String? path,
+    Map<String, dynamic>? payload,
+    CancelToken? cancelToken,
+  }) async {
+    final res = await client.post(
+      '${_base(storeId)}/accounts/${Uri.encodeComponent(accountId)}/call',
+      data: {'method': method, 'path': ?path, 'payload': ?payload},
+      cancelToken: cancelToken,
+    );
+    final data = _map(res)['data'];
+    return data is Map ? data['result'] : null;
   }
 
   /// Templates of every kind, one page ([TemplatePage.nextCursor] for the next). Give [account]

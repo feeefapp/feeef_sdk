@@ -136,6 +136,25 @@ class AccountCapacity {
       );
 }
 
+/// The files of one kind an account takes.
+class MediaRule {
+  const MediaRule({required this.maxBytes, this.types = const []});
+
+  /// The largest, in bytes.
+  final int maxBytes;
+
+  /// MIME types it takes; empty = any.
+  final List<String> types;
+
+  bool takes(String mimeType, int size) =>
+      size <= maxBytes && (types.isEmpty || types.contains(mimeType));
+
+  factory MediaRule.fromJson(Map<String, dynamic> json) => MediaRule(
+    maxBytes: (json['max_bytes'] as num?)?.toInt() ?? 0,
+    types: [for (final t in (json['types'] as List? ?? const [])) '$t'],
+  );
+}
+
 /// What an account can do, as Cloud publishes it per kind (never hard-code "WhatsApp needs a
 /// template": read this).
 class MessagingCapabilities {
@@ -145,7 +164,10 @@ class MessagingCapabilities {
     this.content = const [],
     this.voice = false,
     this.interactive = false,
-    this.maxSizes = const {},
+    this.media = const {},
+    this.reactions,
+    this.replies = false,
+    this.native = false,
     this.pacing = false,
     this.templates = 'none',
   });
@@ -162,8 +184,17 @@ class MessagingCapabilities {
   final bool voice;
   final bool interactive;
 
-  /// Largest file in bytes per media kind.
-  final Map<String, int> maxSizes;
+  /// The files it takes, per media kind (`image`, `video`, `audio`, `voice`, `document`…).
+  final Map<String, MediaRule> media;
+
+  /// The emojis it takes as a reaction: null = no reactions, empty = any emoji.
+  final List<String>? reactions;
+
+  /// Whether a message can quote another (`reply_to`).
+  final bool replies;
+
+  /// Whether it takes `native` content and `MessagingRepository.call`.
+  final bool native;
 
   /// The account paces new chats (a gap between first messages and a daily cap).
   final bool pacing;
@@ -181,10 +212,17 @@ class MessagingCapabilities {
         content: [for (final c in (json['content'] as List? ?? const [])) '$c'],
         voice: json['voice'] == true,
         interactive: json['interactive'] == true,
-        maxSizes: {
-          for (final e in _map(json['max_sizes']).entries)
-            e.key: (e.value as num).toInt(),
+        media: {
+          for (final e in _map(json['media']).entries)
+            e.key: MediaRule.fromJson(_map(e.value)),
         },
+        reactions: json['reactions'] is Map
+            ? [
+                for (final e in (_map(json['reactions'])['emojis'] as List? ?? const [])) '$e',
+              ]
+            : null,
+        replies: json['replies'] == true,
+        native: json['native'] == true,
         pacing: json['pacing'] == true,
         templates: json['templates'] as String? ?? 'none',
       );

@@ -16,6 +16,28 @@ enum StoreCloudProvider {
   }
 }
 
+/// A manual method (BaridiMob, CCP, bank transfer…) checkout offers; its receipts are reviewed.
+class StoreManualMethod {
+  const StoreManualMethod({
+    required this.key,
+    required this.kind,
+    required this.name,
+  });
+
+  final String key;
+
+  /// `baridimob` · `ccp` · `bank` · `wallet` · `crypto` · `other`.
+  final String kind;
+  final String name;
+
+  factory StoreManualMethod.fromJson(Map<String, dynamic> json) =>
+      StoreManualMethod(
+        key: json['key'] as String,
+        kind: json['kind'] as String? ?? 'other',
+        name: json['name'] as String? ?? '',
+      );
+}
+
 /// Link state of a store's Feeef Cloud project (`GET stores/:id/cloud-payments`).
 class StoreCloudPayments {
   const StoreCloudPayments({
@@ -28,6 +50,8 @@ class StoreCloudPayments {
     this.projectName,
     this.consoleUrl,
     this.enabledConnectionIds = const [],
+    this.manualMethods = const [],
+    this.canReview = false,
     this.connectedAt,
   });
 
@@ -45,6 +69,12 @@ class StoreCloudPayments {
 
   /// `pcn_` ids offered at checkout, in order.
   final List<String> enabledConnectionIds;
+
+  /// Manual methods published in the Cloud project, all offered at checkout.
+  final List<StoreManualMethod> manualMethods;
+
+  /// False: reconnect to accept manual methods (feeef must review their receipts).
+  final bool canReview;
   final DateTime? connectedAt;
 
   bool get isActive => connected && status == 'active';
@@ -66,6 +96,11 @@ class StoreCloudPayments {
       enabledConnectionIds: (json['enabledConnectionIds'] as List? ?? const [])
           .map((e) => e.toString())
           .toList(),
+      manualMethods: (json['manualMethods'] as List? ?? const [])
+          .whereType<Map>()
+          .map((e) => StoreManualMethod.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
+      canReview: json['canReview'] == true,
       connectedAt: DateTime.tryParse(json['connectedAt'] as String? ?? ''),
     );
   }

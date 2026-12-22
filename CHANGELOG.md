@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.0
+
+- `StoreCloudPayments.manualMethods` (`StoreManualMethod`: BaridiMob, CCP, bank transfer…) and `canReview`: the manual methods checkout offers, and whether feeef may review their receipts.
+
 ## 1.15.0
 
 - Digital products: `Product.digital` (`DigitalDelivery`: files, links, keys, instructions), `products.uploadDigitalFile` / `digitalFileDownloadUrl` / `deleteDigitalFile`, the key pool `products.listKeys` / `importKeys` / `deleteKey`, and on orders `digitalDelivery` / `resendDigitalEmail` / `revokeDigitalAccess`.

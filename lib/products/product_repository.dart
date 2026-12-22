@@ -1,5 +1,6 @@
 import 'dart:developer' as developer;
 
+import 'package:dio/dio.dart';
 import 'package:feeef/core/list_response.dart';
 import 'package:feeef/core/resource_repository.dart';
 import 'package:feeef/orders/models/lite_orders_report.dart';
@@ -96,4 +97,107 @@ class ProductRepository
     );
     return LiteOrdersReport.fromApiResponse(response.data);
   }
+
+  // ── Digital products: private files and the license key pool ──
+
+  String _product(String storeId, String productId) =>
+      '/stores/$storeId/$table/$productId';
+
+  DigitalDelivery _digital(Response<dynamic> response) =>
+      DigitalDelivery.fromJson(
+        Map<String, dynamic>.from((response.data as Map)['digital'] as Map),
+      );
+
+  /// Sends [bytes] straight to private storage, then lists the file on the product.
+  Future<DigitalDelivery> uploadDigitalFile({
+    required String storeId,
+    required String productId,
+    required String name,
+    required int size,
+    required String mime,
+    required Stream<List<int>> bytes,
+    ProgressCallback? onProgress,
+  }) async {
+    final meta = {'name': name, 'size': size, 'mime': mime};
+    final files = '${_product(storeId, productId)}/digital/files';
+    final upload = (await client.post(files, data: meta)).data as Map;
+    // The signed URL is not feeef's: no account headers.
+    await Dio().put<void>(
+      upload['uploadUrl'] as String,
+      data: bytes,
+      options: Options(
+        headers: {
+          ...Map<String, dynamic>.from(upload['headers'] as Map),
+          Headers.contentLengthHeader: size,
+        },
+      ),
+      onSendProgress: onProgress,
+    );
+    return _digital(
+      await client.post('$files/${upload['id']}/confirm', data: meta),
+    );
+  }
+
+  /// A download link that works for a few minutes.
+  Future<String> digitalFileDownloadUrl({
+    required String storeId,
+    required String productId,
+    required String fileId,
+  }) async {
+    final response = await client.get(
+      '${_product(storeId, productId)}/digital/files/$fileId/download',
+    );
+    return (response.data as Map)['url'] as String;
+  }
+
+  Future<DigitalDelivery> deleteDigitalFile({
+    required String storeId,
+    required String productId,
+    required String fileId,
+  }) async => _digital(
+    await client.delete(
+      '${_product(storeId, productId)}/digital/files/$fileId',
+    ),
+  );
+
+  /// Masked keys of one [state], and how many there are in each.
+  Future<ProductKeysPage> listKeys({
+    required String storeId,
+    required String productId,
+    required ProductKeyState state,
+    int page = 1,
+    int limit = 50,
+  }) async {
+    final response = await client.get(
+      '${_product(storeId, productId)}/keys',
+      queryParameters: {'state': state.name, 'page': page, 'limit': limit},
+    );
+    return ProductKeysPage.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
+  }
+
+  /// Blank and duplicate codes are skipped.
+  Future<({int added, int skipped})> importKeys({
+    required String storeId,
+    required String productId,
+    required List<String> codes,
+  }) async {
+    final response = await client.post(
+      '${_product(storeId, productId)}/keys',
+      data: {'codes': codes},
+    );
+    final json = response.data as Map;
+    return (
+      added: (json['added'] as num).toInt(),
+      skipped: (json['skipped'] as num).toInt(),
+    );
+  }
+
+  /// Only a key that is still available.
+  Future<void> deleteKey({
+    required String storeId,
+    required String productId,
+    required String keyId,
+  }) => client.delete('${_product(storeId, productId)}/keys/$keyId');
 }

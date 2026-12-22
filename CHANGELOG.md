@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.0
+
+- Digital products: `Product.digital` (`DigitalDelivery`: files, links, keys, instructions), `products.uploadDigitalFile` / `digitalFileDownloadUrl` / `deleteDigitalFile`, the key pool `products.listKeys` / `importKeys` / `deleteKey`, and on orders `digitalDelivery` / `resendDigitalEmail` / `revokeDigitalAccess`.
+- `storeDeposits` (`StoreDepositsRepository`): receipts buyers send for their orders, `list`, `get`, `evidence`, `approve`, `reject`, `requestInformation`.
+
 ## 1.14.0
 
 - Files in messages: `messaging.files` (`MessagingFilesRepository`) and `ResumableUpload` send a file in 512 KB parts through feeef and resume with only the missing parts; `files.read` reads a file, or a range of it.

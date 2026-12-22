@@ -9,6 +9,7 @@ import 'package:feeef/interfaces/embadded/orders_dispatch_strategy.dart';
 import 'package:feeef/interfaces/order.dart';
 import 'package:feeef/mixins/repository_mixins.dart';
 import 'package:feeef/orders/models/order.dart';
+import 'package:feeef/products/models/digital.dart';
 
 /// Repository for Order CRUD and order-specific API (calculate, assign, dispatch).
 class OrderRepository extends ModelRepository<Order>
@@ -467,6 +468,34 @@ class OrderRepository extends ModelRepository<Order>
       rethrow;
     }
   }
+
+  // ── Digital delivery ──
+
+  String _digital(String storeId, String orderId) =>
+      '/stores/$storeId/orders/$orderId/digital';
+
+  /// What the buyer of a digital order got, and their purchase page.
+  Future<OrderDigitalDelivery> digitalDelivery({
+    required String storeId,
+    required String orderId,
+  }) async {
+    final response = await client.get(_digital(storeId, orderId));
+    return OrderDigitalDelivery.fromJson(
+      Map<String, dynamic>.from(response.data as Map),
+    );
+  }
+
+  /// Sends the purchase email again.
+  Future<void> resendDigitalEmail({
+    required String storeId,
+    required String orderId,
+  }) => client.post('${_digital(storeId, orderId)}/resend');
+
+  /// The purchase page stops showing keys, links and files.
+  Future<void> revokeDigitalAccess({
+    required String storeId,
+    required String orderId,
+  }) => client.post('${_digital(storeId, orderId)}/revoke');
 }
 
 /// Result of a confirmation queue claim.

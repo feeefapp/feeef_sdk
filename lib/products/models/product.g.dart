@@ -61,6 +61,9 @@ _Product _$ProductFromJson(Map<String, dynamic> json) => _Product(
   type:
       $enumDecodeNullable(_$ProductTypeEnumMap, json['type']) ??
       ProductType.physical,
+  digital: json['digital'] == null
+      ? null
+      : DigitalDelivery.fromJson(json['digital'] as Map<String, dynamic>),
   integrationsData: json['integrationsData'] == null
       ? null
       : IntegrationsData.fromJson(
@@ -115,6 +118,7 @@ Map<String, dynamic> _$ProductToJson(_Product instance) => <String, dynamic>{
   'dislikes': instance.dislikes,
   'status': _$ProductStatusEnumMap[instance.status]!,
   'type': _$ProductTypeEnumMap[instance.type]!,
+  'digital': instance.digital?.toJson(),
   'integrationsData': instance.integrationsData?.toJson(),
   'verifiedAt': instance.verifiedAt?.toIso8601String(),
   'blockedAt': instance.blockedAt?.toIso8601String(),
@@ -341,6 +345,9 @@ _ProductCreate _$ProductCreateFromJson(Map<String, dynamic> json) =>
       type:
           $enumDecodeNullable(_$ProductTypeEnumMap, json['type']) ??
           ProductType.physical,
+      digital: json['digital'] == null
+          ? null
+          : DigitalDelivery.fromJson(json['digital'] as Map<String, dynamic>),
       metadata: json['metadata'] as Map<String, dynamic>? ?? const {},
     );
 
@@ -375,6 +382,7 @@ Map<String, dynamic> _$ProductCreateToJson(_ProductCreate instance) =>
       'integrationsData': instance.integrationsData?.toJson(),
       'status': _$ProductStatusEnumMap[instance.status]!,
       'type': _$ProductTypeEnumMap[instance.type]!,
+      'digital': instance.digital?.toJson(),
       'metadata': instance.metadata,
     };
 
@@ -422,6 +430,9 @@ _ProductUpdate _$ProductUpdateFromJson(Map<String, dynamic> json) =>
             ),
       status: $enumDecodeNullable(_$ProductStatusEnumMap, json['status']),
       type: $enumDecodeNullable(_$ProductTypeEnumMap, json['type']),
+      digital: json['digital'] == null
+          ? null
+          : DigitalDelivery.fromJson(json['digital'] as Map<String, dynamic>),
       metadata: json['metadata'] as Map<String, dynamic>?,
     );
 
@@ -455,6 +466,7 @@ Map<String, dynamic> _$ProductUpdateToJson(_ProductUpdate instance) =>
       'integrationsData': instance.integrationsData?.toJson(),
       'status': _$ProductStatusEnumMap[instance.status],
       'type': _$ProductTypeEnumMap[instance.type],
+      'digital': instance.digital?.toJson(),
       'metadata': instance.metadata,
     };
 

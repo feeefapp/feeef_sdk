@@ -9,8 +9,10 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../interfaces/helpers.dart';
 import 'custom_shipping_fee.dart';
+import 'digital.dart';
 
 export 'custom_shipping_fee.dart';
+export 'digital.dart';
 
 part 'product.freezed.dart';
 part 'product.g.dart';
@@ -90,6 +92,9 @@ abstract class Product extends ProductEntity
     @Default(0) num dislikes,
     @Default(ProductStatus.draft) ProductStatus status,
     @Default(ProductType.physical) ProductType type,
+
+    /// What a buyer of a digital product gets.
+    DigitalDelivery? digital,
     IntegrationsData? integrationsData,
     DateTime? verifiedAt,
     DateTime? blockedAt,
@@ -326,6 +331,9 @@ abstract class ProductCreate with _$ProductCreate implements ModelCreate {
     IntegrationsData? integrationsData,
     @Default(ProductStatus.draft) ProductStatus status,
     @Default(ProductType.physical) ProductType type,
+
+    /// What a buyer of a digital product gets.
+    DigitalDelivery? digital,
     @Default({}) Map<String, dynamic> metadata,
   }) = _ProductCreate;
 
@@ -380,6 +388,9 @@ abstract class ProductUpdate with _$ProductUpdate implements ModelUpdate {
     IntegrationsData? integrationsData,
     ProductStatus? status,
     ProductType? type,
+
+    /// What a buyer of a digital product gets.
+    DigitalDelivery? digital,
     Map<String, dynamic>? metadata,
     @JsonKey(includeFromJson: false) @Default([]) List<String> setToNull,
   }) = _ProductUpdate;

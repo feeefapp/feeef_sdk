@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.17.0
+
+- Delete messages: `conversations.deleteMessage` (from the inbox, or for the contact too), `InboxMessage.deleted` (`MessageDeletion`) and `AccountCapabilities.delete` (`DeleteCapability`).
+- Contact presence: `conversations.presence` (`ContactPresence`) and `AccountCapabilities.presence`.
+
 ## 1.16.0
 
 - `StoreCloudPayments.manualMethods` (`StoreManualMethod`: BaridiMob, CCP, bank transfer…) and `canReview`: the manual methods checkout offers, and whether feeef may review their receipts.

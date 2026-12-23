@@ -594,4 +594,57 @@ void main() {
       );
     });
   });
+
+  test('delete and presence: requests and answers', () async {
+    final r = _Recorder(
+      (o) => o.path.endsWith('/presence')
+          ? {
+              'object': 'messaging.presence',
+              'state': 'typing',
+              'last_seen_at': null,
+            }
+          : {
+              'id': 'mmsg_1',
+              'direction': 'outbound',
+              'status': 'sent',
+              'content': null,
+              'deleted': {
+                'for': 'everyone',
+                'at': '2026-12-22T10:00:00Z',
+                'by': 'user:7',
+              },
+            },
+    );
+    final gone = await r.messaging.conversations.deleteMessage(
+      's1',
+      'cvs_1',
+      'mmsg_1',
+      everyone: true,
+    );
+    await r.messaging.conversations.deleteMessage('s1', 'cvs_1', 'mmsg_1');
+    final presence = await r.messaging.conversations.presence('s1', 'cvs_1');
+
+    expect(
+      r.row(0),
+      'DELETE /stores/s1/messaging/conversations/cvs_1/messages/mmsg_1',
+    );
+    expect(r.calls[0].queryParameters, {'for': 'everyone'});
+    expect(r.calls[1].queryParameters, {'for': 'me'});
+    expect(r.row(2), 'GET /stores/s1/messaging/conversations/cvs_1/presence');
+    expect(gone.content, isNull);
+    expect(gone.deleted!.everyone, isTrue);
+    expect(gone.deleted!.by, 'user:7');
+    expect(presence.online, isTrue);
+    expect(presence.typing, isTrue);
+    expect(presence.lastSeenAt, isNull);
+
+    final caps = MessagingCapabilities.fromJson({
+      'presence': true,
+      'delete': {'everyone': true, 'hours': 48, 'inbound': false},
+    });
+    expect(caps.presence, isTrue);
+    expect(caps.delete!.hours, 48);
+    expect(MessagingCapabilities.fromJson({'delete': null}).delete, isNull);
+    expect(MessagingCapabilities.fromJson({}).presence, isFalse);
+  });
 }

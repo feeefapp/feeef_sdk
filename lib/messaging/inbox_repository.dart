@@ -344,6 +344,40 @@ class MessageQuote {
   );
 }
 
+/// A message deleted for everyone: it stays in the thread with no content.
+class MessageDeletion {
+  const MessageDeletion({this.everyone = true, this.at, this.by});
+
+  final bool everyone;
+  final DateTime? at;
+
+  /// Who deleted it: `user:<id>` of the team, or `contact`.
+  final String? by;
+
+  factory MessageDeletion.fromJson(Json json) => MessageDeletion(
+    everyone: json['for'] == 'everyone',
+    at: _date(json['at']),
+    by: json['by'] as String?,
+  );
+}
+
+/// Whether the contact is there now.
+class ContactPresence {
+  const ContactPresence({this.state = 'unknown', this.lastSeenAt});
+
+  /// `online`, `offline`, `typing` or `unknown` (the account or the contact does not say).
+  final String state;
+  final DateTime? lastSeenAt;
+
+  bool get online => state == 'online' || typing;
+  bool get typing => state == 'typing';
+
+  factory ContactPresence.fromJson(Json json) => ContactPresence(
+    state: json['state'] as String? ?? 'unknown',
+    lastSeenAt: _date(json['last_seen_at']),
+  );
+}
+
 /// One message of a thread (either direction).
 class InboxMessage {
   const InboxMessage({
@@ -359,6 +393,7 @@ class InboxMessage {
     this.actor,
     this.createdAt,
     this.readAt,
+    this.deleted,
     this.raw = const {},
   });
 
@@ -382,6 +417,9 @@ class InboxMessage {
   final String? actor;
   final DateTime? createdAt;
   final DateTime? readAt;
+
+  /// Set once it was deleted for everyone; [content] is then null.
+  final MessageDeletion? deleted;
   final Json raw;
 
   /// The reaction of [ours] (the store) or of the customer.
@@ -407,6 +445,7 @@ class InboxMessage {
     actor: this.actor,
     createdAt: createdAt,
     readAt: readAt,
+    deleted: deleted,
     raw: raw,
   );
 
@@ -426,6 +465,9 @@ class InboxMessage {
     actor: json['actor'] as String?,
     createdAt: _date(json['created_at']),
     readAt: _date(json['read_at']),
+    deleted: json['deleted'] is Map
+        ? MessageDeletion.fromJson(_json(json['deleted']))
+        : null,
     raw: json,
   );
 }
@@ -830,6 +872,31 @@ class ConversationsRepository {
       options: _key(idempotencyKey),
     );
     return InboxMessage.fromJson(_body(res));
+  }
+
+  /// Removes a message from the store's inbox only, or with [everyone] deletes it for the
+  /// contact too ([MessagingCapabilities.delete] says when; 4xx when it cannot). The answer
+  /// of a delete for everyone is the tombstone ([InboxMessage.deleted]).
+  Future<InboxMessage> deleteMessage(
+    String storeId,
+    String id,
+    String messageId, {
+    bool everyone = false,
+  }) async {
+    final res = await client.delete(
+      '${_base(storeId)}/conversations/${Uri.encodeComponent(id)}/messages/${Uri.encodeComponent(messageId)}',
+      queryParameters: {'for': everyone ? 'everyone' : 'me'},
+    );
+    return InboxMessage.fromJson(_body(res));
+  }
+
+  /// Whether the contact is online, on accounts with [MessagingCapabilities.presence]. Cheap:
+  /// ask only while the thread is open.
+  Future<ContactPresence> presence(String storeId, String id) async {
+    final res = await client.get(
+      '${_base(storeId)}/conversations/${Uri.encodeComponent(id)}/presence',
+    );
+    return ContactPresence.fromJson(_body(res));
   }
 
   /// The thread [phone] already has on [account] (an account id), or null when there is none

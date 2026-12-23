@@ -155,6 +155,26 @@ class MediaRule {
   );
 }
 
+/// What an account can delete for the contact too.
+class DeleteCapability {
+  const DeleteCapability({this.everyone = false, this.hours, this.inbound = false});
+
+  final bool everyone;
+
+  /// How long after sending it stays possible; null without a limit.
+  final int? hours;
+
+  /// Whether the contact's messages can be deleted too.
+  final bool inbound;
+
+  factory DeleteCapability.fromJson(Map<String, dynamic> json) =>
+      DeleteCapability(
+        everyone: json['everyone'] == true,
+        hours: (json['hours'] as num?)?.toInt(),
+        inbound: json['inbound'] == true,
+      );
+}
+
 /// What an account can do, as Cloud publishes it per kind (never hard-code "WhatsApp needs a
 /// template": read this).
 class MessagingCapabilities {
@@ -170,6 +190,8 @@ class MessagingCapabilities {
     this.native = false,
     this.pacing = false,
     this.templates = 'none',
+    this.delete,
+    this.presence = false,
   });
 
   /// How a chat with a new person starts: `free`, `template` (only an approved template) or
@@ -202,6 +224,12 @@ class MessagingCapabilities {
   /// `required_outside_window`, `optional` or `none`.
   final String templates;
 
+  /// What it can delete for everyone; null = only from the store's own inbox.
+  final DeleteCapability? delete;
+
+  /// Whether it can tell if the contact is online (`ConversationsRepository.presence`).
+  final bool presence;
+
   bool get customerFirst => start == 'customer_first';
   bool get templateFirst => start == 'template';
 
@@ -225,6 +253,10 @@ class MessagingCapabilities {
         native: json['native'] == true,
         pacing: json['pacing'] == true,
         templates: json['templates'] as String? ?? 'none',
+        delete: json['delete'] is Map
+            ? DeleteCapability.fromJson(_map(json['delete']))
+            : null,
+        presence: json['presence'] == true,
       );
 }
 

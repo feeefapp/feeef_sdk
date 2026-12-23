@@ -9496,7 +9496,9 @@ as Map<String, dynamic>,
 /// @nodoc
 mixin _$SecurityOption {
 
- bool get active;@JsonKey(includeIfNull: false) int? get ttl; SecurityTreatment get treatment;@JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) SecurityMatch? get match;
+ bool get active;@JsonKey(includeIfNull: false) int? get ttl; SecurityTreatment get treatment;@JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) SecurityMatch? get match;/// `hostingNetwork` with [SecurityTreatment.block] only: also hide the
+/// store's pages from these visitors.
+@JsonKey(includeIfNull: false) bool? get page;
 /// Create a copy of SecurityOption
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -9510,20 +9512,20 @@ $SecurityOptionCopyWith<SecurityOption> get copyWith => _$SecurityOptionCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as SecurityOption;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityOption&&(identical(other.active, _this.active) || other.active == _this.active)&&(identical(other.ttl, _this.ttl) || other.ttl == _this.ttl)&&(identical(other.treatment, _this.treatment) || other.treatment == _this.treatment)&&(identical(other.match, _this.match) || other.match == _this.match));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityOption&&(identical(other.active, _this.active) || other.active == _this.active)&&(identical(other.ttl, _this.ttl) || other.ttl == _this.ttl)&&(identical(other.treatment, _this.treatment) || other.treatment == _this.treatment)&&(identical(other.match, _this.match) || other.match == _this.match)&&(identical(other.page, _this.page) || other.page == _this.page));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SecurityOption;
-  return Object.hash(runtimeType,_this.active,_this.ttl,_this.treatment,_this.match);
+  return Object.hash(runtimeType,_this.active,_this.ttl,_this.treatment,_this.match,_this.page);
 }
 
 @override
 String toString() {
   final _this = this as SecurityOption;
-  return 'SecurityOption(active: ${_this.active}, ttl: ${_this.ttl}, treatment: ${_this.treatment}, match: ${_this.match})';
+  return 'SecurityOption(active: ${_this.active}, ttl: ${_this.ttl}, treatment: ${_this.treatment}, match: ${_this.match}, page: ${_this.page})';
 }
 
 
@@ -9534,7 +9536,7 @@ abstract mixin class $SecurityOptionCopyWith<$Res>  {
   factory $SecurityOptionCopyWith(SecurityOption value, $Res Function(SecurityOption) _then) = _$SecurityOptionCopyWithImpl;
 @useResult
 $Res call({
- bool active,@JsonKey(includeIfNull: false) int? ttl, SecurityTreatment treatment,@JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) SecurityMatch? match
+ bool active,@JsonKey(includeIfNull: false) int? ttl, SecurityTreatment treatment,@JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) SecurityMatch? match,@JsonKey(includeIfNull: false) bool? page
 });
 
 
@@ -9551,13 +9553,14 @@ class _$SecurityOptionCopyWithImpl<$Res>
 
 /// Create a copy of SecurityOption
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? active = null,Object? ttl = freezed,Object? treatment = null,Object? match = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? active = null,Object? ttl = freezed,Object? treatment = null,Object? match = freezed,Object? page = freezed,}) {
   return _then(SecurityOption(
 active: null == active ? _self.active : active // ignore: cast_nullable_to_non_nullable
 as bool,ttl: freezed == ttl ? _self.ttl : ttl // ignore: cast_nullable_to_non_nullable
 as int?,treatment: null == treatment ? _self.treatment : treatment // ignore: cast_nullable_to_non_nullable
 as SecurityTreatment,match: freezed == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
-as SecurityMatch?,
+as SecurityMatch?,page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -9642,10 +9645,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool active, @JsonKey(includeIfNull: false)  int? ttl,  SecurityTreatment treatment, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct)  SecurityMatch? match)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool active, @JsonKey(includeIfNull: false)  int? ttl,  SecurityTreatment treatment, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct)  SecurityMatch? match, @JsonKey(includeIfNull: false)  bool? page)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecurityOption() when $default != null:
-return $default(_that.active,_that.ttl,_that.treatment,_that.match);case _:
+return $default(_that.active,_that.ttl,_that.treatment,_that.match,_that.page);case _:
   return orElse();
 
 }
@@ -9663,10 +9666,10 @@ return $default(_that.active,_that.ttl,_that.treatment,_that.match);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool active, @JsonKey(includeIfNull: false)  int? ttl,  SecurityTreatment treatment, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct)  SecurityMatch? match)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool active, @JsonKey(includeIfNull: false)  int? ttl,  SecurityTreatment treatment, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct)  SecurityMatch? match, @JsonKey(includeIfNull: false)  bool? page)  $default,) {final _that = this;
 switch (_that) {
 case _SecurityOption():
-return $default(_that.active,_that.ttl,_that.treatment,_that.match);case _:
+return $default(_that.active,_that.ttl,_that.treatment,_that.match,_that.page);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -9683,10 +9686,10 @@ return $default(_that.active,_that.ttl,_that.treatment,_that.match);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool active, @JsonKey(includeIfNull: false)  int? ttl,  SecurityTreatment treatment, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct)  SecurityMatch? match)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool active, @JsonKey(includeIfNull: false)  int? ttl,  SecurityTreatment treatment, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct)  SecurityMatch? match, @JsonKey(includeIfNull: false)  bool? page)?  $default,) {final _that = this;
 switch (_that) {
 case _SecurityOption() when $default != null:
-return $default(_that.active,_that.ttl,_that.treatment,_that.match);case _:
+return $default(_that.active,_that.ttl,_that.treatment,_that.match,_that.page);case _:
   return null;
 
 }
@@ -9698,13 +9701,16 @@ return $default(_that.active,_that.ttl,_that.treatment,_that.match);case _:
 @JsonSerializable()
 
 class _SecurityOption extends SecurityOption {
-  const _SecurityOption({this.active = false, @JsonKey(includeIfNull: false) this.ttl, this.treatment = SecurityTreatment.block, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) this.match}): super._();
+  const _SecurityOption({this.active = false, @JsonKey(includeIfNull: false) this.ttl, this.treatment = SecurityTreatment.block, @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) this.match, @JsonKey(includeIfNull: false) this.page}): super._();
   factory _SecurityOption.fromJson(Map<String, dynamic> json) => _$SecurityOptionFromJson(json);
 
 @override@JsonKey() final  bool active;
 @override@JsonKey(includeIfNull: false) final  int? ttl;
 @override@JsonKey() final  SecurityTreatment treatment;
 @override@JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) final  SecurityMatch? match;
+/// `hostingNetwork` with [SecurityTreatment.block] only: also hide the
+/// store's pages from these visitors.
+@override@JsonKey(includeIfNull: false) final  bool? page;
 
 /// Create a copy of SecurityOption
 /// with the given fields replaced by the non-null parameter values.
@@ -9719,18 +9725,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityOption&&(identical(other.active, active) || other.active == active)&&(identical(other.ttl, ttl) || other.ttl == ttl)&&(identical(other.treatment, treatment) || other.treatment == treatment)&&(identical(other.match, match) || other.match == match));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityOption&&(identical(other.active, active) || other.active == active)&&(identical(other.ttl, ttl) || other.ttl == ttl)&&(identical(other.treatment, treatment) || other.treatment == treatment)&&(identical(other.match, match) || other.match == match)&&(identical(other.page, page) || other.page == page));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,active,ttl,treatment,match);
+    return Object.hash(runtimeType,active,ttl,treatment,match,page);
 }
 
 @override
 String toString() {
-    return 'SecurityOption(active: $active, ttl: $ttl, treatment: $treatment, match: $match)';
+    return 'SecurityOption(active: $active, ttl: $ttl, treatment: $treatment, match: $match, page: $page)';
 }
 
 
@@ -9741,7 +9747,7 @@ abstract mixin class _$SecurityOptionCopyWith<$Res> implements $SecurityOptionCo
   factory _$SecurityOptionCopyWith(_SecurityOption value, $Res Function(_SecurityOption) _then) = __$SecurityOptionCopyWithImpl;
 @override @useResult
 $Res call({
- bool active,@JsonKey(includeIfNull: false) int? ttl, SecurityTreatment treatment,@JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) SecurityMatch? match
+ bool active,@JsonKey(includeIfNull: false) int? ttl, SecurityTreatment treatment,@JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct) SecurityMatch? match,@JsonKey(includeIfNull: false) bool? page
 });
 
 
@@ -9758,13 +9764,14 @@ class __$SecurityOptionCopyWithImpl<$Res>
 
 /// Create a copy of SecurityOption
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? active = null,Object? ttl = freezed,Object? treatment = null,Object? match = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? active = null,Object? ttl = freezed,Object? treatment = null,Object? match = freezed,Object? page = freezed,}) {
   return _then(_SecurityOption(
 active: null == active ? _self.active : active // ignore: cast_nullable_to_non_nullable
 as bool,ttl: freezed == ttl ? _self.ttl : ttl // ignore: cast_nullable_to_non_nullable
 as int?,treatment: null == treatment ? _self.treatment : treatment // ignore: cast_nullable_to_non_nullable
 as SecurityTreatment,match: freezed == match ? _self.match : match // ignore: cast_nullable_to_non_nullable
-as SecurityMatch?,
+as SecurityMatch?,page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -10600,7 +10607,9 @@ as int,
 /// @nodoc
 mixin _$SecurityCountriesOption {
 
- bool get active; SecurityTreatment get treatment; List<String>? get allowed; List<String> get blocked;
+ bool get active; SecurityTreatment get treatment; List<String>? get allowed; List<String> get blocked;/// With [SecurityTreatment.block] only: also hide the store's pages from
+/// these visitors.
+@JsonKey(includeIfNull: false) bool? get page;
 /// Create a copy of SecurityCountriesOption
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -10614,20 +10623,20 @@ $SecurityCountriesOptionCopyWith<SecurityCountriesOption> get copyWith => _$Secu
 @override
 bool operator ==(Object other) {
   final _this = this as SecurityCountriesOption;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityCountriesOption&&(identical(other.active, _this.active) || other.active == _this.active)&&(identical(other.treatment, _this.treatment) || other.treatment == _this.treatment)&&const DeepCollectionEquality().equals(other.allowed, _this.allowed)&&const DeepCollectionEquality().equals(other.blocked, _this.blocked));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityCountriesOption&&(identical(other.active, _this.active) || other.active == _this.active)&&(identical(other.treatment, _this.treatment) || other.treatment == _this.treatment)&&const DeepCollectionEquality().equals(other.allowed, _this.allowed)&&const DeepCollectionEquality().equals(other.blocked, _this.blocked)&&(identical(other.page, _this.page) || other.page == _this.page));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SecurityCountriesOption;
-  return Object.hash(runtimeType,_this.active,_this.treatment,const DeepCollectionEquality().hash(_this.allowed),const DeepCollectionEquality().hash(_this.blocked));
+  return Object.hash(runtimeType,_this.active,_this.treatment,const DeepCollectionEquality().hash(_this.allowed),const DeepCollectionEquality().hash(_this.blocked),_this.page);
 }
 
 @override
 String toString() {
   final _this = this as SecurityCountriesOption;
-  return 'SecurityCountriesOption(active: ${_this.active}, treatment: ${_this.treatment}, allowed: ${_this.allowed}, blocked: ${_this.blocked})';
+  return 'SecurityCountriesOption(active: ${_this.active}, treatment: ${_this.treatment}, allowed: ${_this.allowed}, blocked: ${_this.blocked}, page: ${_this.page})';
 }
 
 
@@ -10638,7 +10647,7 @@ abstract mixin class $SecurityCountriesOptionCopyWith<$Res>  {
   factory $SecurityCountriesOptionCopyWith(SecurityCountriesOption value, $Res Function(SecurityCountriesOption) _then) = _$SecurityCountriesOptionCopyWithImpl;
 @useResult
 $Res call({
- bool active, SecurityTreatment treatment, List<String>? allowed, List<String> blocked
+ bool active, SecurityTreatment treatment, List<String>? allowed, List<String> blocked,@JsonKey(includeIfNull: false) bool? page
 });
 
 
@@ -10655,13 +10664,14 @@ class _$SecurityCountriesOptionCopyWithImpl<$Res>
 
 /// Create a copy of SecurityCountriesOption
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? active = null,Object? treatment = null,Object? allowed = freezed,Object? blocked = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? active = null,Object? treatment = null,Object? allowed = freezed,Object? blocked = null,Object? page = freezed,}) {
   return _then(SecurityCountriesOption(
 active: null == active ? _self.active : active // ignore: cast_nullable_to_non_nullable
 as bool,treatment: null == treatment ? _self.treatment : treatment // ignore: cast_nullable_to_non_nullable
 as SecurityTreatment,allowed: freezed == allowed ? _self.allowed : allowed // ignore: cast_nullable_to_non_nullable
 as List<String>?,blocked: null == blocked ? _self.blocked : blocked // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as bool?,
   ));
 }
 
@@ -10746,10 +10756,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool active,  SecurityTreatment treatment,  List<String>? allowed,  List<String> blocked)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool active,  SecurityTreatment treatment,  List<String>? allowed,  List<String> blocked, @JsonKey(includeIfNull: false)  bool? page)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecurityCountriesOption() when $default != null:
-return $default(_that.active,_that.treatment,_that.allowed,_that.blocked);case _:
+return $default(_that.active,_that.treatment,_that.allowed,_that.blocked,_that.page);case _:
   return orElse();
 
 }
@@ -10767,10 +10777,10 @@ return $default(_that.active,_that.treatment,_that.allowed,_that.blocked);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool active,  SecurityTreatment treatment,  List<String>? allowed,  List<String> blocked)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool active,  SecurityTreatment treatment,  List<String>? allowed,  List<String> blocked, @JsonKey(includeIfNull: false)  bool? page)  $default,) {final _that = this;
 switch (_that) {
 case _SecurityCountriesOption():
-return $default(_that.active,_that.treatment,_that.allowed,_that.blocked);case _:
+return $default(_that.active,_that.treatment,_that.allowed,_that.blocked,_that.page);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -10787,10 +10797,10 @@ return $default(_that.active,_that.treatment,_that.allowed,_that.blocked);case _
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool active,  SecurityTreatment treatment,  List<String>? allowed,  List<String> blocked)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool active,  SecurityTreatment treatment,  List<String>? allowed,  List<String> blocked, @JsonKey(includeIfNull: false)  bool? page)?  $default,) {final _that = this;
 switch (_that) {
 case _SecurityCountriesOption() when $default != null:
-return $default(_that.active,_that.treatment,_that.allowed,_that.blocked);case _:
+return $default(_that.active,_that.treatment,_that.allowed,_that.blocked,_that.page);case _:
   return null;
 
 }
@@ -10802,7 +10812,7 @@ return $default(_that.active,_that.treatment,_that.allowed,_that.blocked);case _
 @JsonSerializable()
 
 class _SecurityCountriesOption implements SecurityCountriesOption {
-  const _SecurityCountriesOption({this.active = false, this.treatment = SecurityTreatment.block,  List<String>? allowed,  List<String> blocked = const []}): _allowed = allowed,_blocked = blocked;
+  const _SecurityCountriesOption({this.active = false, this.treatment = SecurityTreatment.block,  List<String>? allowed,  List<String> blocked = const [], @JsonKey(includeIfNull: false) this.page}): _allowed = allowed,_blocked = blocked;
   factory _SecurityCountriesOption.fromJson(Map<String, dynamic> json) => _$SecurityCountriesOptionFromJson(json);
 
 @override@JsonKey() final  bool active;
@@ -10823,6 +10833,9 @@ class _SecurityCountriesOption implements SecurityCountriesOption {
   return EqualUnmodifiableListView(_blocked);
 }
 
+/// With [SecurityTreatment.block] only: also hide the store's pages from
+/// these visitors.
+@override@JsonKey(includeIfNull: false) final  bool? page;
 
 /// Create a copy of SecurityCountriesOption
 /// with the given fields replaced by the non-null parameter values.
@@ -10837,18 +10850,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityCountriesOption&&(identical(other.active, active) || other.active == active)&&(identical(other.treatment, treatment) || other.treatment == treatment)&&const DeepCollectionEquality().equals(other.allowed, _allowed)&&const DeepCollectionEquality().equals(other.blocked, _blocked));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityCountriesOption&&(identical(other.active, active) || other.active == active)&&(identical(other.treatment, treatment) || other.treatment == treatment)&&const DeepCollectionEquality().equals(other.allowed, _allowed)&&const DeepCollectionEquality().equals(other.blocked, _blocked)&&(identical(other.page, page) || other.page == page));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,active,treatment,const DeepCollectionEquality().hash(_allowed),const DeepCollectionEquality().hash(_blocked));
+    return Object.hash(runtimeType,active,treatment,const DeepCollectionEquality().hash(_allowed),const DeepCollectionEquality().hash(_blocked),page);
 }
 
 @override
 String toString() {
-    return 'SecurityCountriesOption(active: $active, treatment: $treatment, allowed: $allowed, blocked: $blocked)';
+    return 'SecurityCountriesOption(active: $active, treatment: $treatment, allowed: $allowed, blocked: $blocked, page: $page)';
 }
 
 
@@ -10859,7 +10872,7 @@ abstract mixin class _$SecurityCountriesOptionCopyWith<$Res> implements $Securit
   factory _$SecurityCountriesOptionCopyWith(_SecurityCountriesOption value, $Res Function(_SecurityCountriesOption) _then) = __$SecurityCountriesOptionCopyWithImpl;
 @override @useResult
 $Res call({
- bool active, SecurityTreatment treatment, List<String>? allowed, List<String> blocked
+ bool active, SecurityTreatment treatment, List<String>? allowed, List<String> blocked,@JsonKey(includeIfNull: false) bool? page
 });
 
 
@@ -10876,13 +10889,291 @@ class __$SecurityCountriesOptionCopyWithImpl<$Res>
 
 /// Create a copy of SecurityCountriesOption
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? active = null,Object? treatment = null,Object? allowed = freezed,Object? blocked = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? active = null,Object? treatment = null,Object? allowed = freezed,Object? blocked = null,Object? page = freezed,}) {
   return _then(_SecurityCountriesOption(
 active: null == active ? _self.active : active // ignore: cast_nullable_to_non_nullable
 as bool,treatment: null == treatment ? _self.treatment : treatment // ignore: cast_nullable_to_non_nullable
 as SecurityTreatment,allowed: freezed == allowed ? _self._allowed : allowed // ignore: cast_nullable_to_non_nullable
 as List<String>?,blocked: null == blocked ? _self._blocked : blocked // ignore: cast_nullable_to_non_nullable
-as List<String>,
+as List<String>,page: freezed == page ? _self.page : page // ignore: cast_nullable_to_non_nullable
+as bool?,
+  ));
+}
+
+
+}
+
+
+/// @nodoc
+mixin _$SecurityCrawlersOption {
+
+/// Search engines (Google, Bing…). Off: the store is also `noindex`.
+ bool get search;/// Ad reviewers and link previews (Meta, TikTok, WhatsApp…).
+ bool get ads;
+/// Create a copy of SecurityCrawlersOption
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SecurityCrawlersOptionCopyWith<SecurityCrawlersOption> get copyWith => _$SecurityCrawlersOptionCopyWithImpl<SecurityCrawlersOption>(this as SecurityCrawlersOption, _$identity);
+
+  /// Serializes this SecurityCrawlersOption to a JSON map.
+  Map<String, dynamic> toJson();
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as SecurityCrawlersOption;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityCrawlersOption&&(identical(other.search, _this.search) || other.search == _this.search)&&(identical(other.ads, _this.ads) || other.ads == _this.ads));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+  final _this = this as SecurityCrawlersOption;
+  return Object.hash(runtimeType,_this.search,_this.ads);
+}
+
+@override
+String toString() {
+  final _this = this as SecurityCrawlersOption;
+  return 'SecurityCrawlersOption(search: ${_this.search}, ads: ${_this.ads})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SecurityCrawlersOptionCopyWith<$Res>  {
+  factory $SecurityCrawlersOptionCopyWith(SecurityCrawlersOption value, $Res Function(SecurityCrawlersOption) _then) = _$SecurityCrawlersOptionCopyWithImpl;
+@useResult
+$Res call({
+ bool search, bool ads
+});
+
+
+
+
+}
+/// @nodoc
+class _$SecurityCrawlersOptionCopyWithImpl<$Res>
+    implements $SecurityCrawlersOptionCopyWith<$Res> {
+  _$SecurityCrawlersOptionCopyWithImpl(this._self, this._then);
+
+  final SecurityCrawlersOption _self;
+  final $Res Function(SecurityCrawlersOption) _then;
+
+/// Create a copy of SecurityCrawlersOption
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? search = null,Object? ads = null,}) {
+  return _then(SecurityCrawlersOption(
+search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as bool,ads: null == ads ? _self.ads : ads // ignore: cast_nullable_to_non_nullable
+as bool,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [SecurityCrawlersOption].
+extension SecurityCrawlersOptionPatterns on SecurityCrawlersOption {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _SecurityCrawlersOption value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _SecurityCrawlersOption() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _SecurityCrawlersOption value)  $default,){
+final _that = this;
+switch (_that) {
+case _SecurityCrawlersOption():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _SecurityCrawlersOption value)?  $default,){
+final _that = this;
+switch (_that) {
+case _SecurityCrawlersOption() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( bool search,  bool ads)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _SecurityCrawlersOption() when $default != null:
+return $default(_that.search,_that.ads);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( bool search,  bool ads)  $default,) {final _that = this;
+switch (_that) {
+case _SecurityCrawlersOption():
+return $default(_that.search,_that.ads);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( bool search,  bool ads)?  $default,) {final _that = this;
+switch (_that) {
+case _SecurityCrawlersOption() when $default != null:
+return $default(_that.search,_that.ads);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+@JsonSerializable()
+
+class _SecurityCrawlersOption implements SecurityCrawlersOption {
+  const _SecurityCrawlersOption({this.search = true, this.ads = true});
+  factory _SecurityCrawlersOption.fromJson(Map<String, dynamic> json) => _$SecurityCrawlersOptionFromJson(json);
+
+/// Search engines (Google, Bing…). Off: the store is also `noindex`.
+@override@JsonKey() final  bool search;
+/// Ad reviewers and link previews (Meta, TikTok, WhatsApp…).
+@override@JsonKey() final  bool ads;
+
+/// Create a copy of SecurityCrawlersOption
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$SecurityCrawlersOptionCopyWith<_SecurityCrawlersOption> get copyWith => __$SecurityCrawlersOptionCopyWithImpl<_SecurityCrawlersOption>(this, _$identity);
+
+@override
+Map<String, dynamic> toJson() {
+  return _$SecurityCrawlersOptionToJson(this, );
+}
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityCrawlersOption&&(identical(other.search, search) || other.search == search)&&(identical(other.ads, ads) || other.ads == ads));
+}
+
+@JsonKey(includeFromJson: false, includeToJson: false)
+@override
+int get hashCode {
+    return Object.hash(runtimeType,search,ads);
+}
+
+@override
+String toString() {
+    return 'SecurityCrawlersOption(search: $search, ads: $ads)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$SecurityCrawlersOptionCopyWith<$Res> implements $SecurityCrawlersOptionCopyWith<$Res> {
+  factory _$SecurityCrawlersOptionCopyWith(_SecurityCrawlersOption value, $Res Function(_SecurityCrawlersOption) _then) = __$SecurityCrawlersOptionCopyWithImpl;
+@override @useResult
+$Res call({
+ bool search, bool ads
+});
+
+
+
+
+}
+/// @nodoc
+class __$SecurityCrawlersOptionCopyWithImpl<$Res>
+    implements _$SecurityCrawlersOptionCopyWith<$Res> {
+  __$SecurityCrawlersOptionCopyWithImpl(this._self, this._then);
+
+  final _SecurityCrawlersOption _self;
+  final $Res Function(_SecurityCrawlersOption) _then;
+
+/// Create a copy of SecurityCrawlersOption
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? search = null,Object? ads = null,}) {
+  return _then(_SecurityCrawlersOption(
+search: null == search ? _self.search : search // ignore: cast_nullable_to_non_nullable
+as bool,ads: null == ads ? _self.ads : ads // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -12047,7 +12338,8 @@ as List<SecurityCityRef>,
 /// @nodoc
 mixin _$SecurityOptions {
 
- SecurityOption? get phone; SecurityOption? get fingerprint; SecurityOption? get ip; SecurityMinTimeOption? get minTimeInPage; SecurityOption? get unverified;@JsonKey(includeIfNull: false) SecurityOption? get bots;@JsonKey(includeIfNull: false) SecurityBotScoreOption? get botScore;@JsonKey(includeIfNull: false) SecurityOption? get hostingNetwork;@JsonKey(includeIfNull: false) SecurityOption? get visit;@JsonKey(includeIfNull: false) SecurityChallengeOption? get challenge; SecurityOption? get history; SecurityCountriesOption? get countries; SecuritySourcesOption? get sources;/// Visitor wilaya rule (ISO 3166-2 codes). Omitted from JSON when null;
+ SecurityOption? get phone; SecurityOption? get fingerprint; SecurityOption? get ip; SecurityMinTimeOption? get minTimeInPage; SecurityOption? get unverified;@JsonKey(includeIfNull: false) SecurityOption? get bots;@JsonKey(includeIfNull: false) SecurityBotScoreOption? get botScore;@JsonKey(includeIfNull: false) SecurityOption? get hostingNetwork;@JsonKey(includeIfNull: false) SecurityOption? get visit;@JsonKey(includeIfNull: false) SecurityChallengeOption? get challenge; SecurityOption? get history; SecurityCountriesOption? get countries; SecuritySourcesOption? get sources;/// Let through while a rule hides the store's pages; null = all of them.
+@JsonKey(includeIfNull: false) SecurityCrawlersOption? get crawlers;/// Visitor wilaya rule (ISO 3166-2 codes). Omitted from JSON when null;
 /// a non-object value parses as null.
 @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? get regions;/// Visitor city rule (`{name, id?}` entries). Omitted from JSON when null.
 @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? get cities;
@@ -12064,20 +12356,20 @@ $SecurityOptionsCopyWith<SecurityOptions> get copyWith => _$SecurityOptionsCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as SecurityOptions;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityOptions&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.minTimeInPage, _this.minTimeInPage) || other.minTimeInPage == _this.minTimeInPage)&&(identical(other.unverified, _this.unverified) || other.unverified == _this.unverified)&&(identical(other.bots, _this.bots) || other.bots == _this.bots)&&(identical(other.botScore, _this.botScore) || other.botScore == _this.botScore)&&(identical(other.hostingNetwork, _this.hostingNetwork) || other.hostingNetwork == _this.hostingNetwork)&&(identical(other.visit, _this.visit) || other.visit == _this.visit)&&(identical(other.challenge, _this.challenge) || other.challenge == _this.challenge)&&(identical(other.history, _this.history) || other.history == _this.history)&&(identical(other.countries, _this.countries) || other.countries == _this.countries)&&(identical(other.sources, _this.sources) || other.sources == _this.sources)&&(identical(other.regions, _this.regions) || other.regions == _this.regions)&&(identical(other.cities, _this.cities) || other.cities == _this.cities));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SecurityOptions&&(identical(other.phone, _this.phone) || other.phone == _this.phone)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.ip, _this.ip) || other.ip == _this.ip)&&(identical(other.minTimeInPage, _this.minTimeInPage) || other.minTimeInPage == _this.minTimeInPage)&&(identical(other.unverified, _this.unverified) || other.unverified == _this.unverified)&&(identical(other.bots, _this.bots) || other.bots == _this.bots)&&(identical(other.botScore, _this.botScore) || other.botScore == _this.botScore)&&(identical(other.hostingNetwork, _this.hostingNetwork) || other.hostingNetwork == _this.hostingNetwork)&&(identical(other.visit, _this.visit) || other.visit == _this.visit)&&(identical(other.challenge, _this.challenge) || other.challenge == _this.challenge)&&(identical(other.history, _this.history) || other.history == _this.history)&&(identical(other.countries, _this.countries) || other.countries == _this.countries)&&(identical(other.sources, _this.sources) || other.sources == _this.sources)&&(identical(other.crawlers, _this.crawlers) || other.crawlers == _this.crawlers)&&(identical(other.regions, _this.regions) || other.regions == _this.regions)&&(identical(other.cities, _this.cities) || other.cities == _this.cities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SecurityOptions;
-  return Object.hash(runtimeType,_this.phone,_this.fingerprint,_this.ip,_this.minTimeInPage,_this.unverified,_this.bots,_this.botScore,_this.hostingNetwork,_this.visit,_this.challenge,_this.history,_this.countries,_this.sources,_this.regions,_this.cities);
+  return Object.hash(runtimeType,_this.phone,_this.fingerprint,_this.ip,_this.minTimeInPage,_this.unverified,_this.bots,_this.botScore,_this.hostingNetwork,_this.visit,_this.challenge,_this.history,_this.countries,_this.sources,_this.crawlers,_this.regions,_this.cities);
 }
 
 @override
 String toString() {
   final _this = this as SecurityOptions;
-  return 'SecurityOptions(phone: ${_this.phone}, fingerprint: ${_this.fingerprint}, ip: ${_this.ip}, minTimeInPage: ${_this.minTimeInPage}, unverified: ${_this.unverified}, bots: ${_this.bots}, botScore: ${_this.botScore}, hostingNetwork: ${_this.hostingNetwork}, visit: ${_this.visit}, challenge: ${_this.challenge}, history: ${_this.history}, countries: ${_this.countries}, sources: ${_this.sources}, regions: ${_this.regions}, cities: ${_this.cities})';
+  return 'SecurityOptions(phone: ${_this.phone}, fingerprint: ${_this.fingerprint}, ip: ${_this.ip}, minTimeInPage: ${_this.minTimeInPage}, unverified: ${_this.unverified}, bots: ${_this.bots}, botScore: ${_this.botScore}, hostingNetwork: ${_this.hostingNetwork}, visit: ${_this.visit}, challenge: ${_this.challenge}, history: ${_this.history}, countries: ${_this.countries}, sources: ${_this.sources}, crawlers: ${_this.crawlers}, regions: ${_this.regions}, cities: ${_this.cities})';
 }
 
 
@@ -12088,11 +12380,11 @@ abstract mixin class $SecurityOptionsCopyWith<$Res>  {
   factory $SecurityOptionsCopyWith(SecurityOptions value, $Res Function(SecurityOptions) _then) = _$SecurityOptionsCopyWithImpl;
 @useResult
 $Res call({
- SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityOption? visit,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
+ SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityOption? visit,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(includeIfNull: false) SecurityCrawlersOption? crawlers,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
 });
 
 
-$SecurityOptionCopyWith<$Res>? get phone;$SecurityOptionCopyWith<$Res>? get fingerprint;$SecurityOptionCopyWith<$Res>? get ip;$SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;$SecurityOptionCopyWith<$Res>? get unverified;$SecurityOptionCopyWith<$Res>? get bots;$SecurityBotScoreOptionCopyWith<$Res>? get botScore;$SecurityOptionCopyWith<$Res>? get hostingNetwork;$SecurityOptionCopyWith<$Res>? get visit;$SecurityChallengeOptionCopyWith<$Res>? get challenge;$SecurityOptionCopyWith<$Res>? get history;$SecurityCountriesOptionCopyWith<$Res>? get countries;$SecuritySourcesOptionCopyWith<$Res>? get sources;$SecurityGeoListOptionCopyWith<$Res>? get regions;$SecurityCityListOptionCopyWith<$Res>? get cities;
+$SecurityOptionCopyWith<$Res>? get phone;$SecurityOptionCopyWith<$Res>? get fingerprint;$SecurityOptionCopyWith<$Res>? get ip;$SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;$SecurityOptionCopyWith<$Res>? get unverified;$SecurityOptionCopyWith<$Res>? get bots;$SecurityBotScoreOptionCopyWith<$Res>? get botScore;$SecurityOptionCopyWith<$Res>? get hostingNetwork;$SecurityOptionCopyWith<$Res>? get visit;$SecurityChallengeOptionCopyWith<$Res>? get challenge;$SecurityOptionCopyWith<$Res>? get history;$SecurityCountriesOptionCopyWith<$Res>? get countries;$SecuritySourcesOptionCopyWith<$Res>? get sources;$SecurityCrawlersOptionCopyWith<$Res>? get crawlers;$SecurityGeoListOptionCopyWith<$Res>? get regions;$SecurityCityListOptionCopyWith<$Res>? get cities;
 
 }
 /// @nodoc
@@ -12105,7 +12397,7 @@ class _$SecurityOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? visit = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? regions = freezed,Object? cities = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? visit = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? crawlers = freezed,Object? regions = freezed,Object? cities = freezed,}) {
   return _then(SecurityOptions(
 phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,fingerprint: freezed == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
@@ -12120,7 +12412,8 @@ as SecurityOption?,challenge: freezed == challenge ? _self.challenge : challenge
 as SecurityChallengeOption?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,countries: freezed == countries ? _self.countries : countries // ignore: cast_nullable_to_non_nullable
 as SecurityCountriesOption?,sources: freezed == sources ? _self.sources : sources // ignore: cast_nullable_to_non_nullable
-as SecuritySourcesOption?,regions: freezed == regions ? _self.regions : regions // ignore: cast_nullable_to_non_nullable
+as SecuritySourcesOption?,crawlers: freezed == crawlers ? _self.crawlers : crawlers // ignore: cast_nullable_to_non_nullable
+as SecurityCrawlersOption?,regions: freezed == regions ? _self.regions : regions // ignore: cast_nullable_to_non_nullable
 as SecurityGeoListOption?,cities: freezed == cities ? _self.cities : cities // ignore: cast_nullable_to_non_nullable
 as SecurityCityListOption?,
   ));
@@ -12280,6 +12573,18 @@ $SecuritySourcesOptionCopyWith<$Res>? get sources {
 
   return $SecuritySourcesOptionCopyWith<$Res>(_self.sources!, (value) {
     return _then(_self.copyWith(sources: value));
+  });
+}/// Create a copy of SecurityOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SecurityCrawlersOptionCopyWith<$Res>? get crawlers {
+    if (_self.crawlers == null) {
+    return null;
+  }
+
+  return $SecurityCrawlersOptionCopyWith<$Res>(_self.crawlers!, (value) {
+    return _then(_self.copyWith(crawlers: value));
   });
 }/// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.
@@ -12387,10 +12692,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(includeIfNull: false)  SecurityCrawlersOption? crawlers, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SecurityOptions() when $default != null:
-return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
+return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.crawlers,_that.regions,_that.cities);case _:
   return orElse();
 
 }
@@ -12408,10 +12713,10 @@ return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(includeIfNull: false)  SecurityCrawlersOption? crawlers, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)  $default,) {final _that = this;
 switch (_that) {
 case _SecurityOptions():
-return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
+return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.crawlers,_that.regions,_that.cities);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -12428,10 +12733,10 @@ return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( SecurityOption? phone,  SecurityOption? fingerprint,  SecurityOption? ip,  SecurityMinTimeOption? minTimeInPage,  SecurityOption? unverified, @JsonKey(includeIfNull: false)  SecurityOption? bots, @JsonKey(includeIfNull: false)  SecurityBotScoreOption? botScore, @JsonKey(includeIfNull: false)  SecurityOption? hostingNetwork, @JsonKey(includeIfNull: false)  SecurityOption? visit, @JsonKey(includeIfNull: false)  SecurityChallengeOption? challenge,  SecurityOption? history,  SecurityCountriesOption? countries,  SecuritySourcesOption? sources, @JsonKey(includeIfNull: false)  SecurityCrawlersOption? crawlers, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false)  SecurityGeoListOption? regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false)  SecurityCityListOption? cities)?  $default,) {final _that = this;
 switch (_that) {
 case _SecurityOptions() when $default != null:
-return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.regions,_that.cities);case _:
+return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that.unverified,_that.bots,_that.botScore,_that.hostingNetwork,_that.visit,_that.challenge,_that.history,_that.countries,_that.sources,_that.crawlers,_that.regions,_that.cities);case _:
   return null;
 
 }
@@ -12443,7 +12748,7 @@ return $default(_that.phone,_that.fingerprint,_that.ip,_that.minTimeInPage,_that
 @JsonSerializable()
 
 class _SecurityOptions extends SecurityOptions {
-  const _SecurityOptions({this.phone, this.fingerprint, this.ip, this.minTimeInPage, this.unverified, @JsonKey(includeIfNull: false) this.bots, @JsonKey(includeIfNull: false) this.botScore, @JsonKey(includeIfNull: false) this.hostingNetwork, @JsonKey(includeIfNull: false) this.visit, @JsonKey(includeIfNull: false) this.challenge, this.history, this.countries, this.sources, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) this.regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) this.cities}): super._();
+  const _SecurityOptions({this.phone, this.fingerprint, this.ip, this.minTimeInPage, this.unverified, @JsonKey(includeIfNull: false) this.bots, @JsonKey(includeIfNull: false) this.botScore, @JsonKey(includeIfNull: false) this.hostingNetwork, @JsonKey(includeIfNull: false) this.visit, @JsonKey(includeIfNull: false) this.challenge, this.history, this.countries, this.sources, @JsonKey(includeIfNull: false) this.crawlers, @JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) this.regions, @JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) this.cities}): super._();
   factory _SecurityOptions.fromJson(Map<String, dynamic> json) => _$SecurityOptionsFromJson(json);
 
 @override final  SecurityOption? phone;
@@ -12459,6 +12764,8 @@ class _SecurityOptions extends SecurityOptions {
 @override final  SecurityOption? history;
 @override final  SecurityCountriesOption? countries;
 @override final  SecuritySourcesOption? sources;
+/// Let through while a rule hides the store's pages; null = all of them.
+@override@JsonKey(includeIfNull: false) final  SecurityCrawlersOption? crawlers;
 /// Visitor wilaya rule (ISO 3166-2 codes). Omitted from JSON when null;
 /// a non-object value parses as null.
 @override@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) final  SecurityGeoListOption? regions;
@@ -12478,18 +12785,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityOptions&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.minTimeInPage, minTimeInPage) || other.minTimeInPage == minTimeInPage)&&(identical(other.unverified, unverified) || other.unverified == unverified)&&(identical(other.bots, bots) || other.bots == bots)&&(identical(other.botScore, botScore) || other.botScore == botScore)&&(identical(other.hostingNetwork, hostingNetwork) || other.hostingNetwork == hostingNetwork)&&(identical(other.visit, visit) || other.visit == visit)&&(identical(other.challenge, challenge) || other.challenge == challenge)&&(identical(other.history, history) || other.history == history)&&(identical(other.countries, countries) || other.countries == countries)&&(identical(other.sources, sources) || other.sources == sources)&&(identical(other.regions, regions) || other.regions == regions)&&(identical(other.cities, cities) || other.cities == cities));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SecurityOptions&&(identical(other.phone, phone) || other.phone == phone)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.ip, ip) || other.ip == ip)&&(identical(other.minTimeInPage, minTimeInPage) || other.minTimeInPage == minTimeInPage)&&(identical(other.unverified, unverified) || other.unverified == unverified)&&(identical(other.bots, bots) || other.bots == bots)&&(identical(other.botScore, botScore) || other.botScore == botScore)&&(identical(other.hostingNetwork, hostingNetwork) || other.hostingNetwork == hostingNetwork)&&(identical(other.visit, visit) || other.visit == visit)&&(identical(other.challenge, challenge) || other.challenge == challenge)&&(identical(other.history, history) || other.history == history)&&(identical(other.countries, countries) || other.countries == countries)&&(identical(other.sources, sources) || other.sources == sources)&&(identical(other.crawlers, crawlers) || other.crawlers == crawlers)&&(identical(other.regions, regions) || other.regions == regions)&&(identical(other.cities, cities) || other.cities == cities));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phone,fingerprint,ip,minTimeInPage,unverified,bots,botScore,hostingNetwork,visit,challenge,history,countries,sources,regions,cities);
+    return Object.hash(runtimeType,phone,fingerprint,ip,minTimeInPage,unverified,bots,botScore,hostingNetwork,visit,challenge,history,countries,sources,crawlers,regions,cities);
 }
 
 @override
 String toString() {
-    return 'SecurityOptions(phone: $phone, fingerprint: $fingerprint, ip: $ip, minTimeInPage: $minTimeInPage, unverified: $unverified, bots: $bots, botScore: $botScore, hostingNetwork: $hostingNetwork, visit: $visit, challenge: $challenge, history: $history, countries: $countries, sources: $sources, regions: $regions, cities: $cities)';
+    return 'SecurityOptions(phone: $phone, fingerprint: $fingerprint, ip: $ip, minTimeInPage: $minTimeInPage, unverified: $unverified, bots: $bots, botScore: $botScore, hostingNetwork: $hostingNetwork, visit: $visit, challenge: $challenge, history: $history, countries: $countries, sources: $sources, crawlers: $crawlers, regions: $regions, cities: $cities)';
 }
 
 
@@ -12500,11 +12807,11 @@ abstract mixin class _$SecurityOptionsCopyWith<$Res> implements $SecurityOptions
   factory _$SecurityOptionsCopyWith(_SecurityOptions value, $Res Function(_SecurityOptions) _then) = __$SecurityOptionsCopyWithImpl;
 @override @useResult
 $Res call({
- SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityOption? visit,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
+ SecurityOption? phone, SecurityOption? fingerprint, SecurityOption? ip, SecurityMinTimeOption? minTimeInPage, SecurityOption? unverified,@JsonKey(includeIfNull: false) SecurityOption? bots,@JsonKey(includeIfNull: false) SecurityBotScoreOption? botScore,@JsonKey(includeIfNull: false) SecurityOption? hostingNetwork,@JsonKey(includeIfNull: false) SecurityOption? visit,@JsonKey(includeIfNull: false) SecurityChallengeOption? challenge, SecurityOption? history, SecurityCountriesOption? countries, SecuritySourcesOption? sources,@JsonKey(includeIfNull: false) SecurityCrawlersOption? crawlers,@JsonKey(name: SecurityGeoJsonKeys.regions, fromJson: securityGeoListOptionFromJson, includeIfNull: false) SecurityGeoListOption? regions,@JsonKey(name: SecurityGeoJsonKeys.cities, fromJson: securityCityListOptionFromJson, includeIfNull: false) SecurityCityListOption? cities
 });
 
 
-@override $SecurityOptionCopyWith<$Res>? get phone;@override $SecurityOptionCopyWith<$Res>? get fingerprint;@override $SecurityOptionCopyWith<$Res>? get ip;@override $SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;@override $SecurityOptionCopyWith<$Res>? get unverified;@override $SecurityOptionCopyWith<$Res>? get bots;@override $SecurityBotScoreOptionCopyWith<$Res>? get botScore;@override $SecurityOptionCopyWith<$Res>? get hostingNetwork;@override $SecurityOptionCopyWith<$Res>? get visit;@override $SecurityChallengeOptionCopyWith<$Res>? get challenge;@override $SecurityOptionCopyWith<$Res>? get history;@override $SecurityCountriesOptionCopyWith<$Res>? get countries;@override $SecuritySourcesOptionCopyWith<$Res>? get sources;@override $SecurityGeoListOptionCopyWith<$Res>? get regions;@override $SecurityCityListOptionCopyWith<$Res>? get cities;
+@override $SecurityOptionCopyWith<$Res>? get phone;@override $SecurityOptionCopyWith<$Res>? get fingerprint;@override $SecurityOptionCopyWith<$Res>? get ip;@override $SecurityMinTimeOptionCopyWith<$Res>? get minTimeInPage;@override $SecurityOptionCopyWith<$Res>? get unverified;@override $SecurityOptionCopyWith<$Res>? get bots;@override $SecurityBotScoreOptionCopyWith<$Res>? get botScore;@override $SecurityOptionCopyWith<$Res>? get hostingNetwork;@override $SecurityOptionCopyWith<$Res>? get visit;@override $SecurityChallengeOptionCopyWith<$Res>? get challenge;@override $SecurityOptionCopyWith<$Res>? get history;@override $SecurityCountriesOptionCopyWith<$Res>? get countries;@override $SecuritySourcesOptionCopyWith<$Res>? get sources;@override $SecurityCrawlersOptionCopyWith<$Res>? get crawlers;@override $SecurityGeoListOptionCopyWith<$Res>? get regions;@override $SecurityCityListOptionCopyWith<$Res>? get cities;
 
 }
 /// @nodoc
@@ -12517,7 +12824,7 @@ class __$SecurityOptionsCopyWithImpl<$Res>
 
 /// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? visit = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? regions = freezed,Object? cities = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phone = freezed,Object? fingerprint = freezed,Object? ip = freezed,Object? minTimeInPage = freezed,Object? unverified = freezed,Object? bots = freezed,Object? botScore = freezed,Object? hostingNetwork = freezed,Object? visit = freezed,Object? challenge = freezed,Object? history = freezed,Object? countries = freezed,Object? sources = freezed,Object? crawlers = freezed,Object? regions = freezed,Object? cities = freezed,}) {
   return _then(_SecurityOptions(
 phone: freezed == phone ? _self.phone : phone // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,fingerprint: freezed == fingerprint ? _self.fingerprint : fingerprint // ignore: cast_nullable_to_non_nullable
@@ -12532,7 +12839,8 @@ as SecurityOption?,challenge: freezed == challenge ? _self.challenge : challenge
 as SecurityChallengeOption?,history: freezed == history ? _self.history : history // ignore: cast_nullable_to_non_nullable
 as SecurityOption?,countries: freezed == countries ? _self.countries : countries // ignore: cast_nullable_to_non_nullable
 as SecurityCountriesOption?,sources: freezed == sources ? _self.sources : sources // ignore: cast_nullable_to_non_nullable
-as SecuritySourcesOption?,regions: freezed == regions ? _self.regions : regions // ignore: cast_nullable_to_non_nullable
+as SecuritySourcesOption?,crawlers: freezed == crawlers ? _self.crawlers : crawlers // ignore: cast_nullable_to_non_nullable
+as SecurityCrawlersOption?,regions: freezed == regions ? _self.regions : regions // ignore: cast_nullable_to_non_nullable
 as SecurityGeoListOption?,cities: freezed == cities ? _self.cities : cities // ignore: cast_nullable_to_non_nullable
 as SecurityCityListOption?,
   ));
@@ -12693,6 +13001,18 @@ $SecuritySourcesOptionCopyWith<$Res>? get sources {
 
   return $SecuritySourcesOptionCopyWith<$Res>(_self.sources!, (value) {
     return _then(_self.copyWith(sources: value));
+  });
+}/// Create a copy of SecurityOptions
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$SecurityCrawlersOptionCopyWith<$Res>? get crawlers {
+    if (_self.crawlers == null) {
+    return null;
+  }
+
+  return $SecurityCrawlersOptionCopyWith<$Res>(_self.crawlers!, (value) {
+    return _then(_self.copyWith(crawlers: value));
   });
 }/// Create a copy of SecurityOptions
 /// with the given fields replaced by the non-null parameter values.

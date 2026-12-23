@@ -880,6 +880,7 @@ _SecurityOption _$SecurityOptionFromJson(Map<String, dynamic> json) =>
         json['match'],
         unknownValue: SecurityMatch.anyProduct,
       ),
+      page: json['page'] as bool?,
     );
 
 Map<String, dynamic> _$SecurityOptionToJson(_SecurityOption instance) =>
@@ -888,6 +889,7 @@ Map<String, dynamic> _$SecurityOptionToJson(_SecurityOption instance) =>
       'ttl': ?instance.ttl,
       'treatment': _$SecurityTreatmentEnumMap[instance.treatment]!,
       'match': ?_$SecurityMatchEnumMap[instance.match],
+      'page': ?instance.page,
     };
 
 const _$SecurityTreatmentEnumMap = {
@@ -964,6 +966,7 @@ _SecurityCountriesOption _$SecurityCountriesOptionFromJson(
   blocked:
       (json['blocked'] as List<dynamic>?)?.map((e) => e as String).toList() ??
       const [],
+  page: json['page'] as bool?,
 );
 
 Map<String, dynamic> _$SecurityCountriesOptionToJson(
@@ -973,7 +976,19 @@ Map<String, dynamic> _$SecurityCountriesOptionToJson(
   'treatment': _$SecurityTreatmentEnumMap[instance.treatment]!,
   'allowed': instance.allowed,
   'blocked': instance.blocked,
+  'page': ?instance.page,
 };
+
+_SecurityCrawlersOption _$SecurityCrawlersOptionFromJson(
+  Map<String, dynamic> json,
+) => _SecurityCrawlersOption(
+  search: json['search'] as bool? ?? true,
+  ads: json['ads'] as bool? ?? true,
+);
+
+Map<String, dynamic> _$SecurityCrawlersOptionToJson(
+  _SecurityCrawlersOption instance,
+) => <String, dynamic>{'search': instance.search, 'ads': instance.ads};
 
 _SecuritySourcesOption _$SecuritySourcesOptionFromJson(
   Map<String, dynamic> json,
@@ -1106,6 +1121,11 @@ _SecurityOptions _$SecurityOptionsFromJson(
   sources: json['sources'] == null
       ? null
       : SecuritySourcesOption.fromJson(json['sources'] as Map<String, dynamic>),
+  crawlers: json['crawlers'] == null
+      ? null
+      : SecurityCrawlersOption.fromJson(
+          json['crawlers'] as Map<String, dynamic>,
+        ),
   regions: securityGeoListOptionFromJson(json['regions']),
   cities: securityCityListOptionFromJson(json['cities']),
 );
@@ -1125,6 +1145,7 @@ Map<String, dynamic> _$SecurityOptionsToJson(_SecurityOptions instance) =>
       'history': instance.history?.toJson(),
       'countries': instance.countries?.toJson(),
       'sources': instance.sources?.toJson(),
+      'crawlers': ?instance.crawlers?.toJson(),
       'regions': ?instance.regions?.toJson(),
       'cities': ?instance.cities?.toJson(),
     };

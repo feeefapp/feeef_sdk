@@ -946,6 +946,10 @@ abstract class SecurityOption with _$SecurityOption {
     @Default(SecurityTreatment.block) SecurityTreatment treatment,
     @JsonKey(includeIfNull: false, unknownEnumValue: SecurityMatch.anyProduct)
     SecurityMatch? match,
+
+    /// `hostingNetwork` with [SecurityTreatment.block] only: also hide the
+    /// store's pages from these visitors.
+    @JsonKey(includeIfNull: false) bool? page,
   }) = _SecurityOption;
 
   factory SecurityOption.fromJson(Map<String, dynamic> json) =>
@@ -1001,10 +1005,29 @@ abstract class SecurityCountriesOption with _$SecurityCountriesOption {
     @Default(SecurityTreatment.block) SecurityTreatment treatment,
     List<String>? allowed, // ISO codes; null/empty = allow all
     @Default([]) List<String> blocked, // Blocked wins over allowed
+
+    /// With [SecurityTreatment.block] only: also hide the store's pages from
+    /// these visitors.
+    @JsonKey(includeIfNull: false) bool? page,
   }) = _SecurityCountriesOption;
 
   factory SecurityCountriesOption.fromJson(Map<String, dynamic> json) =>
       _$SecurityCountriesOptionFromJson(json);
+}
+
+/// Crawlers that may open the store while a rule hides its pages (`page`).
+@freezed
+abstract class SecurityCrawlersOption with _$SecurityCrawlersOption {
+  const factory SecurityCrawlersOption({
+    /// Search engines (Google, Bing…). Off: the store is also `noindex`.
+    @Default(true) bool search,
+
+    /// Ad reviewers and link previews (Meta, TikTok, WhatsApp…).
+    @Default(true) bool ads,
+  }) = _SecurityCrawlersOption;
+
+  factory SecurityCrawlersOption.fromJson(Map<String, dynamic> json) =>
+      _$SecurityCrawlersOptionFromJson(json);
 }
 
 /// Traffic source filtering option with allowed/blocked lists.
@@ -1322,6 +1345,9 @@ abstract class SecurityOptions with _$SecurityOptions {
     // Location and traffic
     SecurityCountriesOption? countries,
     SecuritySourcesOption? sources,
+
+    /// Let through while a rule hides the store's pages; null = all of them.
+    @JsonKey(includeIfNull: false) SecurityCrawlersOption? crawlers,
 
     /// Visitor wilaya rule (ISO 3166-2 codes). Omitted from JSON when null;
     /// a non-object value parses as null.

@@ -82,6 +82,9 @@ abstract class StoreIntegrations with _$StoreIntegrations {
     /// Finance module (procurement, accounting).
     StoreFinanceIntegration? finance,
 
+    /// Point of sale: the tills (`feeef_pos`). Needs [inventory] and [finance].
+    StorePosIntegration? pos,
+
     /// Store-owned website pages (monthly integration).
     StorePagesIntegration? pages,
 
@@ -1450,6 +1453,21 @@ abstract class StoreFinanceIntegration with _$StoreFinanceIntegration {
 
   factory StoreFinanceIntegration.fromJson(Map<String, dynamic> json) =>
       _$StoreFinanceIntegrationFromJson(json);
+}
+
+// ===================== POINT OF SALE INTEGRATION =====================
+
+/// Point of sale toggle (the tills). Billing + active flag.
+@freezed
+abstract class StorePosIntegration with _$StorePosIntegration {
+  const StorePosIntegration._();
+  const factory StorePosIntegration({
+    @Default(false) bool active,
+    @Default({}) Map<String, dynamic> metadata,
+  }) = _StorePosIntegration;
+
+  factory StorePosIntegration.fromJson(Map<String, dynamic> json) =>
+      _$StorePosIntegrationFromJson(json);
 }
 
 // ===================== GOOGLE SHEETS INTEGRATION =====================

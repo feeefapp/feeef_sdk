@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.19.0
+
+- `StoreIntegrations.pos` (`StorePosIntegration`): the point of sale integration.
+
 ## 1.18.0
 
 - Order protection can hide the store's pages, not only refuse the order: `SecurityOption.page` (`hostingNetwork`) and `SecurityCountriesOption.page`, with `SecurityOptions.crawlers` (`SecurityCrawlersOption`: `search`, `ads`) for the crawlers that may still open them.

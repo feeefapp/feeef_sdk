@@ -142,6 +142,9 @@ _StoreIntegrations _$StoreIntegrationsFromJson(
       : StoreFinanceIntegration.fromJson(
           json['finance'] as Map<String, dynamic>,
         ),
+  pos: json['pos'] == null
+      ? null
+      : StorePosIntegration.fromJson(json['pos'] as Map<String, dynamic>),
   pages: json['pages'] == null
       ? null
       : StorePagesIntegration.fromJson(json['pages'] as Map<String, dynamic>),
@@ -192,6 +195,7 @@ Map<String, dynamic> _$StoreIntegrationsToJson(_StoreIntegrations instance) =>
       'dispatcher': instance.dispatcher?.toJson(),
       'inventory': instance.inventory?.toJson(),
       'finance': instance.finance?.toJson(),
+      'pos': instance.pos?.toJson(),
       'pages': instance.pages?.toJson(),
       'connectors': instance.connectors?.toJson(),
       'messaging': instance.messaging?.toJson(),
@@ -1193,6 +1197,19 @@ _StoreFinanceIntegration _$StoreFinanceIntegrationFromJson(
 
 Map<String, dynamic> _$StoreFinanceIntegrationToJson(
   _StoreFinanceIntegration instance,
+) => <String, dynamic>{
+  'active': instance.active,
+  'metadata': instance.metadata,
+};
+
+_StorePosIntegration _$StorePosIntegrationFromJson(Map<String, dynamic> json) =>
+    _StorePosIntegration(
+      active: json['active'] as bool? ?? false,
+      metadata: json['metadata'] as Map<String, dynamic>? ?? const {},
+    );
+
+Map<String, dynamic> _$StorePosIntegrationToJson(
+  _StorePosIntegration instance,
 ) => <String, dynamic>{
   'active': instance.active,
   'metadata': instance.metadata,

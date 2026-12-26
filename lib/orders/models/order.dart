@@ -4,12 +4,14 @@ import 'package:feeef/interfaces/order.dart';
 import 'package:feeef/stores/models/store.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'order_buyer_report.dart';
 import 'order_geo_match.dart';
 import 'shipping_breakdown.dart';
 
 /// Typed `claims.security` (incl. trusted visitor geo) and the
 /// `order.securityClaims` / `order.securityGeo` extension.
 export 'order_security_claims.dart';
+export 'order_buyer_report.dart';
 export 'order_geo_match.dart';
 export 'shipping_breakdown.dart';
 
@@ -120,6 +122,14 @@ abstract class Order extends OrderEntity
     String? closeAs,
     String? cash,
     String? stock,
+
+    /// What the buyer said about the order in Feeef Store. Sent when orders are
+    /// read; null in the answer to an update, so keep the ones you have.
+    @JsonKey(
+      fromJson: orderBuyerReportsFromJson,
+      toJson: orderBuyerReportsToJson,
+    )
+    List<OrderBuyerReport>? buyerReports,
 
     @Default({}) Map<String, dynamic>? customFields,
     @JsonKey(fromJson: _storeFromJson, toJson: _storeToJson) Store? store,

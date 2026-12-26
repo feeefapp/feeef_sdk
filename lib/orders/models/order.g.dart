@@ -82,6 +82,7 @@ _Order _$OrderFromJson(Map<String, dynamic> json) => _Order(
   closeAs: json['closeAs'] as String?,
   cash: json['cash'] as String?,
   stock: json['stock'] as String?,
+  buyerReports: orderBuyerReportsFromJson(json['buyerReports']),
   customFields: json['customFields'] as Map<String, dynamic>? ?? const {},
   store: _storeFromJson(json['store'] as Map<String, dynamic>?),
 );
@@ -140,6 +141,7 @@ Map<String, dynamic> _$OrderToJson(_Order instance) => <String, dynamic>{
   'closeAs': instance.closeAs,
   'cash': instance.cash,
   'stock': instance.stock,
+  'buyerReports': orderBuyerReportsToJson(instance.buyerReports),
   'customFields': instance.customFields,
   'store': _storeToJson(instance.store),
 };

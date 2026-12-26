@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.20.0
+
+- `Order.buyerReports` (`OrderBuyerReport`): what the buyer said in Feeef Store ("I didn't order this", or a problem), and `orders.resolveBuyerReport`.
+
 ## 1.19.0
 
 - `StoreIntegrations.pos` (`StorePosIntegration`): the point of sale integration.

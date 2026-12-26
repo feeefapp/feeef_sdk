@@ -471,6 +471,18 @@ class OrderRepository extends ModelRepository<Order>
 
   // ── Digital delivery ──
 
+  /// Marks what the buyer said about the order as handled. Returns the reports.
+  Future<List<OrderBuyerReport>> resolveBuyerReport({
+    required String orderId,
+    required OrderBuyerReportKind kind,
+  }) async {
+    final response = await client.post(
+      '/orders/$orderId/reports/${kind.value}/resolve',
+    );
+    return orderBuyerReportsFromJson((response.data as Map)['buyerReports']) ??
+        const [];
+  }
+
   String _digital(String storeId, String orderId) =>
       '/stores/$storeId/orders/$orderId/digital';
 

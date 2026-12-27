@@ -38,6 +38,85 @@ class StoreManualMethod {
       );
 }
 
+/// A manual method with what the buyer is shown, for editing.
+class StoreManualMethodDetail {
+  const StoreManualMethodDetail({
+    this.key,
+    required this.kind,
+    required this.name,
+    required this.beneficiary,
+    required this.account,
+    this.bankName,
+    this.instructions,
+    this.minAmount,
+    this.maxAmount,
+    this.proofRequired = true,
+    this.enabled = true,
+  });
+
+  /// Null until first saved.
+  final String? key;
+
+  /// `baridimob` · `ccp` · `bank` · `wallet` · `crypto` · `other`.
+  final String kind;
+  final String name;
+  final String beneficiary;
+
+  /// Account number, RIP, phone or address the buyer pays to.
+  final String account;
+  final String? bankName;
+  final String? instructions;
+  final num? minAmount;
+  final num? maxAmount;
+  final bool proofRequired;
+
+  /// Offered at checkout.
+  final bool enabled;
+
+  StoreManualMethodDetail copyWith({String? key, bool? enabled}) =>
+      StoreManualMethodDetail(
+        key: key ?? this.key,
+        kind: kind,
+        name: name,
+        beneficiary: beneficiary,
+        account: account,
+        bankName: bankName,
+        instructions: instructions,
+        minAmount: minAmount,
+        maxAmount: maxAmount,
+        proofRequired: proofRequired,
+        enabled: enabled ?? this.enabled,
+      );
+
+  factory StoreManualMethodDetail.fromJson(Map<String, dynamic> json) =>
+      StoreManualMethodDetail(
+        key: json['key'] as String,
+        kind: json['kind'] as String? ?? 'other',
+        name: json['name'] as String? ?? '',
+        beneficiary: json['beneficiary'] as String? ?? '',
+        account: json['account'] as String? ?? '',
+        bankName: json['bankName'] as String?,
+        instructions: json['instructions'] as String?,
+        minAmount: json['minAmount'] as num?,
+        maxAmount: json['maxAmount'] as num?,
+        proofRequired: json['proofRequired'] != false,
+        enabled: json['enabled'] == true,
+      );
+
+  Map<String, dynamic> toJson() => {
+    'key': ?key,
+    'kind': kind,
+    'name': name,
+    'beneficiary': beneficiary,
+    'account': account,
+    'bankName': ?bankName,
+    'instructions': ?instructions,
+    'minAmount': minAmount,
+    'maxAmount': maxAmount,
+    'proofRequired': proofRequired,
+  };
+}
+
 /// Link state of a store's Feeef Cloud project (`GET stores/:id/cloud-payments`).
 class StoreCloudPayments {
   const StoreCloudPayments({
@@ -270,5 +349,42 @@ class StoreCloudPaymentsRepository {
     return ((response.data as Map)['enabledConnectionIds'] as List? ?? const [])
         .map((e) => e.toString())
         .toList();
+  }
+
+  /// Every manual method of the Cloud project, switched off ones included.
+  Future<List<StoreManualMethodDetail>> manualMethods(String storeId) async {
+    final response = await client.get('${_base(storeId)}/manual-methods');
+    return ((response.data as Map)['data'] as List? ?? const [])
+        .whereType<Map>()
+        .map(
+          (row) =>
+              StoreManualMethodDetail.fromJson(Map<String, dynamic>.from(row)),
+        )
+        .toList();
+  }
+
+  /// Adds [method], or edits the one with its `key`.
+  Future<StoreManualMethodDetail> saveManualMethod(
+    String storeId,
+    StoreManualMethodDetail method,
+  ) async {
+    final response = await client.put(
+      '${_base(storeId)}/manual-methods',
+      data: method.toJson(),
+    );
+    return StoreManualMethodDetail.fromJson(
+      Map<String, dynamic>.from((response.data as Map)['data'] as Map),
+    );
+  }
+
+  Future<void> setManualMethodEnabled(
+    String storeId,
+    String key, {
+    required bool enabled,
+  }) async {
+    await client.patch(
+      '${_base(storeId)}/manual-methods/${Uri.encodeComponent(key)}',
+      data: {'enabled': enabled},
+    );
   }
 }

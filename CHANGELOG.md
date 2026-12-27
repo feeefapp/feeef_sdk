@@ -1,3 +1,7 @@
+## 1.22.0
+
+- Store Cloud payments: list, save and switch manual methods (BaridiMob, CCP, bank transfer).
+
 # Changelog
 
 ## 1.21.0

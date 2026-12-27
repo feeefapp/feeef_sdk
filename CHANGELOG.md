@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.21.0
+
+- `OrderBuyerReportKind.cancel`: the buyer asks the shop to cancel the order.
+
 ## 1.20.0
 
 - `Order.buyerReports` (`OrderBuyerReport`): what the buyer said in Feeef Store ("I didn't order this", or a problem), and `orders.resolveBuyerReport`.

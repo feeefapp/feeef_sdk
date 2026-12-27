@@ -2,7 +2,10 @@
 enum OrderBuyerReportKind {
   /// "I didn't order this".
   notMe('not_me'),
-  problem('problem');
+  problem('problem'),
+
+  /// "Please cancel it", once the shop has started on it.
+  cancel('cancel');
 
   const OrderBuyerReportKind(this.value);
 

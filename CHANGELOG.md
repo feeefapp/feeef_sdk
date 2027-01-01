@@ -1,3 +1,7 @@
+## 1.23.0
+
+- **Breaking:** removed the Ecomanager client, which sent the store's key from the app. The feeef API talks to Ecomanager now.
+
 ## 1.22.0
 
 - Store Cloud payments: list, save and switch manual methods (BaridiMob, CCP, bank transfer).

@@ -162,4 +162,30 @@ class FileService {
       queryParameters: {'source': source, 'destination': destination},
     );
   }
+
+  /// What the store's pictures weigh in bytes; null for one that is not on our storage.
+  Future<List<({String url, int? size})>> weighPictures(
+    List<String> urls,
+  ) async {
+    final response = await client.post(
+      '/services/files/weights',
+      data: {'urls': urls},
+    );
+    return [
+      for (final p in response.data['pictures'] as List)
+        (url: p['url'] as String, size: (p['size'] as num?)?.toInt()),
+    ];
+  }
+
+  /// A lighter copy of a picture on our storage.
+  Future<({String url, int size})> shrinkPicture(String url) async {
+    final response = await client.post(
+      '/services/files/shrink',
+      data: {'url': url},
+    );
+    return (
+      url: response.data['url'] as String,
+      size: (response.data['size'] as num).toInt(),
+    );
+  }
 }

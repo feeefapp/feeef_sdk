@@ -130,6 +130,27 @@ class PackagesApi {
     'GET',
     '${_pkg(storeId, packageId)}/versions/${Uri.encodeComponent(versionId)}/files',
   );
+  /// How a version shows in History: `{message?, starred?, pictureUrl?}`.
+  Future<Map<String, dynamic>> updateVersion(
+    String storeId,
+    String packageId,
+    String versionId,
+    Map<String, dynamic> fields,
+  ) => _call(
+    'PATCH',
+    '${_pkg(storeId, packageId)}/versions/${Uri.encodeComponent(versionId)}',
+    body: fields,
+  );
+
+  /// A preview of a past version: `{token, artifactHash, expiresIn}`.
+  Future<Map<String, dynamic>> previewVersion(
+    String storeId,
+    String packageId,
+    String versionId,
+  ) => _call(
+    'POST',
+    '${_pkg(storeId, packageId)}/versions/${Uri.encodeComponent(versionId)}/preview',
+  );
   Future<Map<String, dynamic>> setPublished(
     String storeId,
     String packageId,

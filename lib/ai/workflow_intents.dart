@@ -17,7 +17,7 @@ class CloudAiWorkflowIntents extends QueuedInterceptor {
   /// backend `workflow_routes.ts`).
   static final _paths = [
     RegExp(
-      r'^text/(product-draft|shipping-price-draft|order-draft|list-filter|date-preset|custom-fields-draft|review-reply|review-summary)$',
+      r'^text/(product-draft|shipping-price-draft|order-draft|list-filter|date-preset|custom-fields-draft|review-reply|review-summary|rewrite)$',
     ),
     RegExp(r'^code/(snippet|package-edit)$'),
     RegExp(r'^images/(sync|assist)$'),

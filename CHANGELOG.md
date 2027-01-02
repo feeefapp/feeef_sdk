@@ -1,3 +1,9 @@
+## 1.24.0
+
+- Packages: `updateVersion` (message, star, picture) and `previewVersion`.
+- Files: `weighPictures` and `shrinkPicture`.
+- AI: the `text/rewrite` workflow.
+
 ## 1.23.0
 
 - **Breaking:** removed the Ecomanager client, which sent the store's key from the app. The feeef API talks to Ecomanager now.

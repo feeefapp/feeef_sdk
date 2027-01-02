@@ -130,6 +130,7 @@ class PackagesApi {
     'GET',
     '${_pkg(storeId, packageId)}/versions/${Uri.encodeComponent(versionId)}/files',
   );
+
   /// How a version shows in History: `{message?, starred?, pictureUrl?}`.
   Future<Map<String, dynamic>> updateVersion(
     String storeId,

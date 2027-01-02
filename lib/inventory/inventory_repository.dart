@@ -92,17 +92,6 @@ class InventoryRepository {
     );
   }
 
-  /// Wipes all project-scoped inventory data (owner-only). Requires [confirm] == `RESET`.
-  Future<void> resetData({
-    required String projectId,
-    String confirm = 'RESET',
-  }) async {
-    await client.post(
-      '/inventory/reset',
-      data: {'projectId': projectId, 'confirm': confirm},
-    );
-  }
-
   /// Posts a multi-leg inventory operation (transfer, receive, adjust, …).
   ///
   /// Proxies to `POST /inventory/operations` on the Feeef backend, which forwards

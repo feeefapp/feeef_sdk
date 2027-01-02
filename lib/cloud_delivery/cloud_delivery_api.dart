@@ -116,7 +116,11 @@ class CloudCarrierAccount implements Model {
     this.updatedAt,
     this.joinedExisting = false,
     this.deliveryPolicy,
+    this.openShipments = 0,
   });
+
+  /// This store's orders still on the road with the account (account list only).
+  final int openShipments;
 
   /// This store's delivery override for the account; null = store default.
   final DeliveryPolicy? deliveryPolicy;
@@ -169,6 +173,7 @@ class CloudCarrierAccount implements Model {
       updatedAt: _cloudStringOrNull(json['updatedAt']),
       joinedExisting: json['joinedExisting'] == true,
       deliveryPolicy: DeliveryPolicy.fromJsonOrNull(json['deliveryPolicy']),
+      openShipments: (json['openShipments'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -188,6 +193,7 @@ class CloudCarrierAccount implements Model {
     'createdAt': createdAt,
     'updatedAt': updatedAt,
     'joinedExisting': joinedExisting,
+    'openShipments': openShipments,
   };
 
   CloudCarrierAccount copyWith({
@@ -217,6 +223,7 @@ class CloudCarrierAccount implements Model {
       deliveryPolicy: clearDeliveryPolicy
           ? null
           : (deliveryPolicy ?? this.deliveryPolicy),
+      openShipments: openShipments,
     );
   }
 
@@ -827,7 +834,11 @@ class CloudSendPlanOrder {
     this.source,
     this.mixed = const [],
     this.unlinkedAccountId,
+    this.codAmount,
   });
+
+  /// Cash the courier will collect (0 when paid); null from an older server.
+  final num? codAmount;
 
   final String orderId;
 
@@ -857,6 +868,7 @@ class CloudSendPlanOrder {
             if (id != null && id.toString().isNotEmpty) id.toString(),
         ],
         unlinkedAccountId: _cloudStringOrNull(json['unlinkedAccountId']),
+        codAmount: json['codAmount'] as num?,
       );
 }
 

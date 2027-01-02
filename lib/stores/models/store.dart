@@ -67,8 +67,6 @@ const _storeIntegrationKeys = [
   'customFields',
   'payment',
   'dispatcher',
-  'sms',
-  'telegram',
 ];
 
 /// Parses [StoreIntegrations] from JSON with legacy compatibility: any key

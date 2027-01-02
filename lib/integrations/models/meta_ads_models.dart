@@ -233,6 +233,38 @@ class MetaInsights {
 
   static const zero = MetaInsights();
 
+  /// Rows added up. Rates are recomputed from the totals (averaging them is wrong); `reach`
+  /// and `frequency` can count a person twice.
+  factory MetaInsights.sum(Iterable<MetaInsights?> rows) {
+    var spend = 0.0, weighted = 0.0;
+    var impressions = 0, reach = 0, clicks = 0, linkClicks = 0, views = 0;
+    for (final row in rows) {
+      if (row == null) continue;
+      spend += row.spend;
+      impressions += row.impressions;
+      reach += row.reach;
+      clicks += row.clicks;
+      linkClicks += row.linkClicks;
+      views += row.landingPageViews;
+      weighted += row.frequency * row.impressions;
+    }
+    double per(num a, int b, [int scale = 1]) => b > 0 ? a / b * scale : 0;
+    return MetaInsights(
+      spend: spend,
+      impressions: impressions,
+      reach: reach,
+      clicks: clicks,
+      linkClicks: linkClicks,
+      landingPageViews: views,
+      frequency: per(weighted, impressions),
+      ctr: per(clicks, impressions, 100),
+      linkCtr: per(linkClicks, impressions, 100),
+      cpc: per(spend, clicks),
+      cpm: per(spend, impressions, 1000),
+      cpp: per(spend, reach, 1000),
+    );
+  }
+
   factory MetaInsights.fromJson(Map<String, dynamic>? json) {
     if (json == null) return MetaInsights.zero;
     return MetaInsights(
@@ -295,12 +327,14 @@ class MetaFeeefAttribution {
   }
 }
 
-/// Feeef-side totals for a whole list, de-duplicated by product.
+/// Feeef-side totals for a whole list, each order counted once.
 class MetaFeeefTotals {
   final double spend;
   final int orders;
   final int delivered;
   final double revenue;
+
+  /// Null when nothing was spent, or the ad account bills in another currency.
   final double? roas;
 
   const MetaFeeefTotals({
@@ -311,10 +345,9 @@ class MetaFeeefTotals {
     this.roas,
   });
 
-  static const zero = MetaFeeefTotals();
-
-  factory MetaFeeefTotals.fromJson(Map<String, dynamic>? json) {
-    if (json == null) return MetaFeeefTotals.zero;
+  /// Null when no ad in the list is linked to a product: unknown, not zero.
+  static MetaFeeefTotals? fromJson(Map<String, dynamic>? json) {
+    if (json == null) return null;
     return MetaFeeefTotals(
       spend: _toDouble(json['spend']),
       orders: _toInt(json['orders']),
@@ -752,7 +785,15 @@ class MetaAdsPage<T> {
   final String? after;
   final bool hasMore;
   final MetaInsights totals;
-  final MetaFeeefTotals feeefTotals;
+  final MetaFeeefTotals? feeefTotals;
+
+  /// True when [totals] cover only the rows returned (a search or a status filter), not the
+  /// whole account, campaign or ad set.
+  final bool totalsOfRows;
+
+  /// What the ad account bills in, and what the store sells in.
+  final String? accountCurrency;
+  final String? storeCurrency;
 
   /// Null when the response omitted capabilities — callers must not treat
   /// that as "disconnected" or they will kick the merchant back to connect.
@@ -763,7 +804,10 @@ class MetaAdsPage<T> {
     required this.hasMore,
     this.after,
     this.totals = MetaInsights.zero,
-    this.feeefTotals = MetaFeeefTotals.zero,
+    this.feeefTotals,
+    this.totalsOfRows = false,
+    this.accountCurrency,
+    this.storeCurrency,
     this.capabilities,
   });
 
@@ -774,6 +818,7 @@ class MetaAdsPage<T> {
     final meta = _asStringKeyedMap(json['meta']) ?? const {};
     final paging = _asStringKeyedMap(json['paging']) ?? const {};
     final caps = _asStringKeyedMap(meta['capabilities']);
+    final currency = _asStringKeyedMap(meta['currency']);
     return MetaAdsPage(
       data:
           (json['data'] as List?)
@@ -787,6 +832,9 @@ class MetaAdsPage<T> {
       feeefTotals: MetaFeeefTotals.fromJson(
         _asStringKeyedMap(meta['feeefTotals']),
       ),
+      totalsOfRows: meta['totalsScope'] == 'page',
+      accountCurrency: _toStringOrNull(currency?['account']),
+      storeCurrency: _toStringOrNull(currency?['store']),
       capabilities: caps != null ? MetaAdsCapabilities.fromJson(caps) : null,
     );
   }

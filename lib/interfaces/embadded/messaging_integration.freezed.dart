@@ -335,7 +335,7 @@ $MessagingUpdatesCopyWith<$Res> get updates {
 mixin _$MessagingUpdates {
 
 /// Account ids, in order (`MessagingAccount.id`).
- List<String> get accounts; List<MessagingRule> get rules;
+ List<String> get accounts; List<MessagingRule> get rules;@JsonKey(includeIfNull: false) QuietHours? get quietHours;
 /// Create a copy of MessagingUpdates
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -349,20 +349,20 @@ $MessagingUpdatesCopyWith<MessagingUpdates> get copyWith => _$MessagingUpdatesCo
 @override
 bool operator ==(Object other) {
   final _this = this as MessagingUpdates;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessagingUpdates&&const DeepCollectionEquality().equals(other.accounts, _this.accounts)&&const DeepCollectionEquality().equals(other.rules, _this.rules));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MessagingUpdates&&const DeepCollectionEquality().equals(other.accounts, _this.accounts)&&const DeepCollectionEquality().equals(other.rules, _this.rules)&&(identical(other.quietHours, _this.quietHours) || other.quietHours == _this.quietHours));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as MessagingUpdates;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.accounts),const DeepCollectionEquality().hash(_this.rules));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.accounts),const DeepCollectionEquality().hash(_this.rules),_this.quietHours);
 }
 
 @override
 String toString() {
   final _this = this as MessagingUpdates;
-  return 'MessagingUpdates(accounts: ${_this.accounts}, rules: ${_this.rules})';
+  return 'MessagingUpdates(accounts: ${_this.accounts}, rules: ${_this.rules}, quietHours: ${_this.quietHours})';
 }
 
 
@@ -373,7 +373,7 @@ abstract mixin class $MessagingUpdatesCopyWith<$Res>  {
   factory $MessagingUpdatesCopyWith(MessagingUpdates value, $Res Function(MessagingUpdates) _then) = _$MessagingUpdatesCopyWithImpl;
 @useResult
 $Res call({
- List<String> accounts, List<MessagingRule> rules
+ List<String> accounts, List<MessagingRule> rules,@JsonKey(includeIfNull: false) QuietHours? quietHours
 });
 
 
@@ -390,11 +390,12 @@ class _$MessagingUpdatesCopyWithImpl<$Res>
 
 /// Create a copy of MessagingUpdates
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? accounts = null,Object? rules = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? accounts = null,Object? rules = null,Object? quietHours = freezed,}) {
   return _then(MessagingUpdates(
 accounts: null == accounts ? _self.accounts : accounts // ignore: cast_nullable_to_non_nullable
 as List<String>,rules: null == rules ? _self.rules : rules // ignore: cast_nullable_to_non_nullable
-as List<MessagingRule>,
+as List<MessagingRule>,quietHours: freezed == quietHours ? _self.quietHours : quietHours // ignore: cast_nullable_to_non_nullable
+as QuietHours?,
   ));
 }
 
@@ -479,10 +480,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> accounts,  List<MessagingRule> rules)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<String> accounts,  List<MessagingRule> rules, @JsonKey(includeIfNull: false)  QuietHours? quietHours)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _MessagingUpdates() when $default != null:
-return $default(_that.accounts,_that.rules);case _:
+return $default(_that.accounts,_that.rules,_that.quietHours);case _:
   return orElse();
 
 }
@@ -500,10 +501,10 @@ return $default(_that.accounts,_that.rules);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> accounts,  List<MessagingRule> rules)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<String> accounts,  List<MessagingRule> rules, @JsonKey(includeIfNull: false)  QuietHours? quietHours)  $default,) {final _that = this;
 switch (_that) {
 case _MessagingUpdates():
-return $default(_that.accounts,_that.rules);case _:
+return $default(_that.accounts,_that.rules,_that.quietHours);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -520,10 +521,10 @@ return $default(_that.accounts,_that.rules);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> accounts,  List<MessagingRule> rules)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<String> accounts,  List<MessagingRule> rules, @JsonKey(includeIfNull: false)  QuietHours? quietHours)?  $default,) {final _that = this;
 switch (_that) {
 case _MessagingUpdates() when $default != null:
-return $default(_that.accounts,_that.rules);case _:
+return $default(_that.accounts,_that.rules,_that.quietHours);case _:
   return null;
 
 }
@@ -535,7 +536,7 @@ return $default(_that.accounts,_that.rules);case _:
 @JsonSerializable()
 
 class _MessagingUpdates implements MessagingUpdates {
-  const _MessagingUpdates({ List<String> accounts = const [],  List<MessagingRule> rules = const []}): _accounts = accounts,_rules = rules;
+  const _MessagingUpdates({ List<String> accounts = const [],  List<MessagingRule> rules = const [], @JsonKey(includeIfNull: false) this.quietHours}): _accounts = accounts,_rules = rules;
   factory _MessagingUpdates.fromJson(Map<String, dynamic> json) => _$MessagingUpdatesFromJson(json);
 
 /// Account ids, in order (`MessagingAccount.id`).
@@ -554,6 +555,8 @@ class _MessagingUpdates implements MessagingUpdates {
   return EqualUnmodifiableListView(_rules);
 }
 
+@override@JsonKey(includeIfNull: false) final  QuietHours? quietHours;
+
 
 /// Create a copy of MessagingUpdates
 /// with the given fields replaced by the non-null parameter values.
@@ -568,18 +571,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessagingUpdates&&const DeepCollectionEquality().equals(other.accounts, _accounts)&&const DeepCollectionEquality().equals(other.rules, _rules));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MessagingUpdates&&const DeepCollectionEquality().equals(other.accounts, _accounts)&&const DeepCollectionEquality().equals(other.rules, _rules)&&(identical(other.quietHours, quietHours) || other.quietHours == quietHours));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_accounts),const DeepCollectionEquality().hash(_rules));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_accounts),const DeepCollectionEquality().hash(_rules),quietHours);
 }
 
 @override
 String toString() {
-    return 'MessagingUpdates(accounts: $accounts, rules: $rules)';
+    return 'MessagingUpdates(accounts: $accounts, rules: $rules, quietHours: $quietHours)';
 }
 
 
@@ -590,7 +593,7 @@ abstract mixin class _$MessagingUpdatesCopyWith<$Res> implements $MessagingUpdat
   factory _$MessagingUpdatesCopyWith(_MessagingUpdates value, $Res Function(_MessagingUpdates) _then) = __$MessagingUpdatesCopyWithImpl;
 @override @useResult
 $Res call({
- List<String> accounts, List<MessagingRule> rules
+ List<String> accounts, List<MessagingRule> rules,@JsonKey(includeIfNull: false) QuietHours? quietHours
 });
 
 
@@ -607,11 +610,12 @@ class __$MessagingUpdatesCopyWithImpl<$Res>
 
 /// Create a copy of MessagingUpdates
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? accounts = null,Object? rules = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? accounts = null,Object? rules = null,Object? quietHours = freezed,}) {
   return _then(_MessagingUpdates(
 accounts: null == accounts ? _self._accounts : accounts // ignore: cast_nullable_to_non_nullable
 as List<String>,rules: null == rules ? _self._rules : rules // ignore: cast_nullable_to_non_nullable
-as List<MessagingRule>,
+as List<MessagingRule>,quietHours: freezed == quietHours ? _self.quietHours : quietHours // ignore: cast_nullable_to_non_nullable
+as QuietHours?,
   ));
 }
 

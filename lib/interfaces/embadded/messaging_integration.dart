@@ -43,10 +43,33 @@ abstract class MessagingUpdates with _$MessagingUpdates {
     /// Account ids, in order (`MessagingAccount.id`).
     @Default([]) List<String> accounts,
     @Default([]) List<MessagingRule> rules,
+
+    /// Status messages due inside them wait until they end; null = send any time.
+    @JsonKey(includeIfNull: false) QuietHours? quietHours,
   }) = _MessagingUpdates;
 
   factory MessagingUpdates.fromJson(Map<String, dynamic> json) =>
       _$MessagingUpdatesFromJson(json);
+}
+
+/// `HH:mm` in Algiers time, possibly across midnight.
+class QuietHours {
+  const QuietHours({required this.from, required this.to});
+
+  factory QuietHours.fromJson(Map<String, dynamic> json) =>
+      QuietHours(from: json['from'] as String, to: json['to'] as String);
+
+  final String from;
+  final String to;
+
+  Map<String, dynamic> toJson() => {'from': from, 'to': to};
+
+  @override
+  bool operator ==(Object other) =>
+      other is QuietHours && other.from == from && other.to == to;
+
+  @override
+  int get hashCode => Object.hash(from, to);
 }
 
 /// "When the order reaches [on], send [template]" from the updates' first account that works.

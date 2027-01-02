@@ -41,6 +41,8 @@ class StoreDeposit {
     this.orderId,
     this.customerName,
     this.customerPhone,
+    this.orderTotal,
+    this.orderPaymentStatus,
     this.canReview = false,
     this.evidence = const [],
     this.lastReason,
@@ -63,6 +65,10 @@ class StoreDeposit {
   final String? orderId;
   final String? customerName;
   final String? customerPhone;
+  final num? orderTotal;
+
+  /// `unpaid`, `paid` or `received`, as the order says now.
+  final String? orderPaymentStatus;
 
   /// The rest is only set by [StoreDepositsRepository.get].
   final bool canReview;
@@ -93,6 +99,8 @@ class StoreDeposit {
       orderId: order['id'] as String?,
       customerName: order['customerName'] as String?,
       customerPhone: order['customerPhone'] as String?,
+      orderTotal: order['total'] as num?,
+      orderPaymentStatus: order['paymentStatus'] as String?,
       canReview: json['canReview'] == true,
       evidence: [
         for (final file in json['evidence'] as List? ?? const [])
@@ -175,15 +183,29 @@ class StoreDepositsRepository {
     );
   }
 
-  /// The order becomes paid, and its digital products are sent.
-  Future<void> approve(
+  /// Receipts waiting for the merchant, and payments buyers started and did not finish.
+  Future<({int receipts, int inProgress})> pending(String storeId) async {
+    final response = await client.get('${_base(storeId)}/pending');
+    final json = response.data as Map;
+    return (
+      receipts: json['receipts'] as int? ?? 0,
+      inProgress: json['inProgress'] as int? ?? 0,
+    );
+  }
+
+  /// The order becomes paid, and its digital products are sent. Returns what happened to
+  /// the order (`partially_paid` when the receipt is less than its total).
+  Future<String?> approve(
     String storeId,
     String depositId, {
     required StoreDepositBasis basis,
-  }) => client.post(
-    '${_one(storeId, depositId)}/approve',
-    data: {'basis': basis.wire},
-  );
+  }) async {
+    final response = await client.post(
+      '${_one(storeId, depositId)}/approve',
+      data: {'basis': basis.wire},
+    );
+    return (response.data as Map?)?['outcome'] as String?;
+  }
 
   /// The buyer reads [reason].
   Future<void> reject(String storeId, String depositId, String reason) => client

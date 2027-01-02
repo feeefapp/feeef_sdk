@@ -380,7 +380,7 @@ class Actions {
         data: {
           "storeId": storeId,
           "pixelId": pixel.id,
-          "code": testCode ?? 'FEEEF_TEST_CODE',
+          if (testCode != null) "code": testCode,
         },
       );
       return response.data;
@@ -421,7 +421,7 @@ class Actions {
         data: {
           "storeId": storeId,
           "pixelId": pixel.id,
-          "testCode": testCode ?? 'FEEEF_TEST_CODE',
+          if (testCode != null) "testCode": testCode,
         },
       );
       return response.data;

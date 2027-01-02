@@ -40,12 +40,16 @@ _MessagingUpdates _$MessagingUpdatesFromJson(Map<String, dynamic> json) =>
               ?.map((e) => MessagingRule.fromJson(e as Map<String, dynamic>))
               .toList() ??
           const [],
+      quietHours: json['quietHours'] == null
+          ? null
+          : QuietHours.fromJson(json['quietHours'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$MessagingUpdatesToJson(_MessagingUpdates instance) =>
     <String, dynamic>{
       'accounts': instance.accounts,
       'rules': instance.rules.map((e) => e.toJson()).toList(),
+      'quietHours': ?instance.quietHours?.toJson(),
     };
 
 _MessagingRule _$MessagingRuleFromJson(Map<String, dynamic> json) =>
